@@ -1,0 +1,42 @@
+.root {
+  padding-top: var(--sp-10);
+  padding-bottom: var(--sp-8);
+}
+
+.head {
+  row-gap: var(--sp-5);
+  padding-bottom: var(--sp-7);
+}
+
+.kicker {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  color: var(--surface-muted);
+}
+
+.kicker span {
+  color: var(--c-film-red);
+}
+
+.title {
+  grid-column: 1 / -1;
+}
+
+.title em {
+  padding-right: 0.05em;
+}
+
+.lead {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1024px) {
+  .title {
+    grid-column: 1 / span 9;
+  }
+  .lead {
+    grid-column: 8 / span 5;
+  }
+}

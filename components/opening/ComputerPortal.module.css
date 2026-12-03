@@ -1,0 +1,496 @@
+/* ==========================================================================
+   Computer portal (3D)
+   html.portal-cinematic → sticky stage, 3D computer, hero mapped onto the CRT
+   html.portal-static    → one still 3D frame (100svh), then the hero in flow
+   html.portal-collapsed → the hero only
+   no class (no JS)      → hero in flow after an empty grain canvas
+   ========================================================================== */
+
+.portal {
+  position: relative;
+}
+
+.stage {
+  position: relative;
+}
+
+.scene {
+  position: relative;
+  height: 100svh;
+  min-height: 30rem;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.heroLayer {
+  position: relative;
+}
+
+/* ---- cinematic ------------------------------------------------------ */
+:global(html.portal-cinematic) .portal {
+  height: calc(100svh + 160svh); /* ~1.6 viewport heights of camera travel */
+}
+
+:global(html.portal-cinematic) .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+:global(html.portal-cinematic) .scene {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+}
+
+/* the real hero, sized to the viewport and projected onto the glass */
+:global(html.portal-cinematic) .heroLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+:global(html.portal-cinematic) .heroInner {
+  position: absolute;
+  inset: 0;
+}
+
+:global(html.portal-cinematic) .heroInner > :global(section) {
+  min-height: 100%;
+}
+
+
+/* CRT glass over the page: scanlines, curvature shading, a reflection */
+.glass {
+  display: none;
+}
+
+:global(html.portal-cinematic) .glass {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 95% at 28% 14%, rgb(255 255 255 / 0.28), transparent 38%),
+    radial-gradient(130% 120% at 50% 50%, transparent 55%, rgb(20 21 18 / 0.42) 100%),
+    repeating-linear-gradient(180deg, rgb(20 21 18 / 0.16) 0 2px, transparent 2px 5px);
+}
+
+/* ---- collapsed ------------------------------------------------------ */
+:global(html.portal-collapsed) .scene {
+  display: none;
+}
+
+/* ---- the canvas: light, noisy, grungy — and alive ------------------- */
+.canvasBg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 18% 22%, var(--c-pastel-green) 0%, transparent 70%),
+    radial-gradient(55% 60% at 86% 30%, var(--c-pastel-blue) 0%, transparent 72%),
+    radial-gradient(70% 50% at 55% 92%, var(--c-pastel-warm) 0%, transparent 70%),
+    radial-gradient(40% 40% at 50% 50%, #f4f2ea 0%, transparent 100%),
+    var(--c-pastel-paper);
+}
+
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---- skip: invisible until focused (the landing shows only the computer) */
+.skip {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  padding: 0.75rem 1rem;
+  background: var(--c-electric-lime);
+  color: var(--c-film-black);
+  border: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skip:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* static / reduced-motion visitors get one plain way down */
+.continue {
+  display: none;
+}
+
+:global(html.portal-static) .continue {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+:global(html:not(.js)) .scene {
+  height: 40svh;
+}
+
+/* blotchy stains and paper fibre — low frequency turbulence, multiplied */
+.grunge,
+.leak,
+.noise {
+  position: absolute;
+  pointer-events: none;
+}
+
+.grunge {
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .4  0 0 0 0 .33  0 0 0 2.4 -1.1'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='f'><feTurbulence type='turbulence' baseFrequency='.04 .9' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .28  0 0 0 0 .24  0 0 0 1.6 -0.9'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+  background-size: 900px 900px, 400px 400px;
+  animation: grunge-drift 60s linear infinite alternate;
+}
+
+/* a slow light leak wandering across the paper */
+.leak {
+  inset: -20%;
+  background:
+    radial-gradient(28% 24% at 30% 30%, rgb(255 246 214 / 0.55), transparent 70%),
+    radial-gradient(22% 26% at 72% 64%, rgb(214 232 226 / 0.5), transparent 70%);
+  animation: leak 28s var(--ease-in-out) infinite alternate;
+}
+
+/* film grain that actually moves (stepped, cheap: one transform) */
+.noise {
+  inset: -60%;
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .08  0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.9s steps(6) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-7%, 4%); }
+  33% { transform: translate(5%, -6%); }
+  50% { transform: translate(-3%, 8%); }
+  67% { transform: translate(8%, 2%); }
+  83% { transform: translate(-6%, -5%); }
+  100% { transform: translate(2%, 6%); }
+}
+
+@keyframes grunge-drift {
+  to { background-position: 160px 90px, -120px 60px; }
+}
+
+@keyframes leak {
+  0% { transform: translate(-4%, -2%) scale(1); }
+  100% { transform: translate(6%, 4%) scale(1.12); }
+}
+
+/* ---- the monitor before the portfolio: BIOS → popup ---------------- */
+.os {
+  display: none;
+}
+
+:global(html.portal-cinematic) .os {
+  /* fixed 4:3 surface (OS_W × OS_H) mapped onto the whole glass */
+  --os-fs: 50px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 900px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  z-index: 4;
+  display: block;
+  background: #141613;
+  color: #c9d6c2;
+  font-family: var(--font-pixel);
+  font-size: var(--os-fs);
+  transition: opacity 420ms linear, visibility 0s linear 420ms;
+}
+
+.portal[data-phase="boot"] .os,
+.portal[data-phase="popup"] .os,
+.portal[data-phase="loading"] .os {
+  background: #080a08;
+}
+
+.portal[data-phase="portfolio"] .os {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.boot {
+  position: absolute;
+  inset: 0;
+  padding: 7% 9%;
+  font-size: 0.52em;
+  line-height: 1.55;
+  opacity: 0;
+}
+
+.boot p {
+  margin: 0;
+  opacity: 0;
+  white-space: nowrap;
+}
+
+.portal[data-phase="boot"] .boot {
+  opacity: 1;
+  animation: crt-on 520ms var(--ease-out);
+}
+
+.portal[data-phase="boot"] .boot p {
+  animation: line-in 1ms linear forwards;
+}
+
+.boot p:nth-child(1) { animation-delay: 250ms !important; }
+.boot p:nth-child(2) { animation-delay: 520ms !important; }
+.boot p:nth-child(3) { animation-delay: 760ms !important; }
+.boot p:nth-child(4) { animation-delay: 1250ms !important; }
+.boot p:nth-child(5) { animation-delay: 1550ms !important; }
+.boot p:nth-child(6) { animation-delay: 1850ms !important; }
+.boot p:nth-child(7) { animation-delay: 1900ms !important; }
+.boot p:nth-child(8) { animation-delay: 300ms !important; }
+
+.bootHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 2em;
+  margin-bottom: 1.2em !important;
+  color: #f2efe6;
+}
+
+.bootBar {
+  position: relative;
+  width: 60%;
+  height: 0.8em;
+  margin-top: 0.5em !important;
+  border: 2px solid #c9d6c2;
+}
+
+.bootBar i {
+  position: absolute;
+  inset: 2px;
+  background: var(--c-electric-lime);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.portal[data-phase="boot"] .bootBar i {
+  animation: fill 1.5s steps(14) 1.95s forwards;
+}
+
+.bootFoot {
+  position: absolute;
+  left: 9%;
+  bottom: 7%;
+  color: #8e9a88;
+}
+
+@keyframes line-in { to { opacity: 1; } }
+@keyframes fill { to { transform: scaleX(1); } }
+@keyframes crt-on {
+  0% { clip-path: inset(49.6% 0 49.6% 0); filter: brightness(3); }
+  45% { clip-path: inset(49.6% 0 49.6% 0); filter: brightness(2); }
+  100% { clip-path: inset(0 0 0 0); filter: none; }
+}
+
+/* the popup */
+.popupWrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 6%;
+  opacity: 0;
+  visibility: hidden;
+  background:
+    radial-gradient(60% 60% at 50% 45%, rgb(36 70 56 / 0.55), transparent 75%),
+    #080a08;
+}
+
+.portal[data-phase="popup"] .popupWrap,
+.portal[data-phase="loading"] .popupWrap {
+  opacity: 1;
+  visibility: visible;
+}
+
+.win {
+  width: min(90%, 19em);
+  background: #d4d0c8;
+  color: #141512;
+  padding: 0.18em;
+  box-shadow: inset -0.08em -0.08em 0 #404040, inset 0.08em 0.08em 0 #fff, 0.5em 0.6em 0 rgb(0 0 0 / 0.45);
+  transform: scale(0.7);
+  opacity: 0;
+  transition: transform 260ms cubic-bezier(0.2, 1.6, 0.4, 1), opacity 120ms linear;
+}
+
+.portal[data-phase="popup"] .win,
+.portal[data-phase="loading"] .win {
+  transform: none;
+  opacity: 1;
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.2em 0.4em;
+  background: linear-gradient(90deg, #244638, #19b879);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.8em;
+}
+
+.winBtns {
+  display: flex;
+  gap: 0.2em;
+}
+
+.winBtns i {
+  display: grid;
+  place-items: center;
+  width: 1.2em;
+  height: 1.05em;
+  background: #d4d0c8;
+  color: #141512;
+  font-style: normal;
+  line-height: 1;
+  box-shadow: inset -0.06em -0.06em 0 #404040, inset 0.06em 0.06em 0 #fff;
+}
+
+.winBody {
+  display: flex;
+  gap: 0.9em;
+  padding: 1em 1em 0.9em;
+}
+
+.winIcon {
+  flex: none;
+  width: 2.6em;
+  height: 2.6em;
+}
+
+.winTitle {
+  margin: 0;
+  font-size: 1.05em;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.winText {
+  margin: 0.35em 0 0;
+  font-size: 0.78em;
+  line-height: 1.35;
+  color: #3b3c36;
+}
+
+.winLoad {
+  display: none;
+  position: relative;
+  height: 0.75em;
+  margin-top: 0.7em;
+  box-shadow: inset 0.06em 0.06em 0 #808080, inset -0.06em -0.06em 0 #fff;
+  background: #fff;
+}
+
+.winLoad i {
+  position: absolute;
+  inset: 0.12em;
+  background: repeating-linear-gradient(90deg, #244638 0 0.55em, transparent 0.55em 0.7em);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.portal[data-phase="loading"] .winLoad {
+  display: block;
+}
+
+.portal[data-phase="loading"] .winLoad i {
+  animation: fill 0.95s steps(12) forwards;
+}
+
+.portal[data-phase="loading"] .winActions {
+  visibility: hidden;
+}
+
+.winActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 1em;
+  margin-top: 0.8em;
+}
+
+.openBtn {
+  padding: 0.35em 0.9em;
+  background: #d4d0c8;
+  color: #141512;
+  border: 0;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  cursor: pointer;
+  outline: 0.08em solid #141512;
+  box-shadow: inset -0.08em -0.08em 0 #404040, inset 0.08em 0.08em 0 #fff, inset -0.16em -0.16em 0 #808080;
+}
+
+.openBtn:hover,
+.openBtn:focus-visible {
+  background: var(--c-electric-lime);
+}
+
+.openBtn:active {
+  box-shadow: inset 0.08em 0.08em 0 #404040, inset -0.08em -0.08em 0 #fff;
+}
+
+.soundCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.7em;
+  cursor: pointer;
+}
+
+.soundCheck input {
+  width: 1em;
+  height: 1em;
+  accent-color: #244638;
+}
+
+@media (max-width: 639px) {
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noise,
+  .leak,
+  .grunge {
+    animation: none;
+  }
+}

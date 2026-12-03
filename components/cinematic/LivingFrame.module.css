@@ -1,0 +1,671 @@
+/* ==========================================================================
+   THE LIVING FRAME
+   ========================================================================== */
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+/* ---- Stage ------------------------------------------------------------ */
+.stageCol {
+  position: sticky;
+  top: 4.25rem;
+  z-index: 2;
+  background: var(--surface-bg);
+  border-bottom: 1px solid var(--surface-line);
+  margin-inline: calc(var(--page-margin) * -1);
+  padding-inline: var(--page-margin);
+}
+
+.sticky {
+  display: flex;
+  flex-direction: column;
+}
+
+.stage {
+  position: relative;
+  height: 40svh;
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+}
+
+.frame {
+  position: relative;
+  width: 72%;
+  height: 56%;
+  border: 16px solid #e6dfcb;
+  border-radius: 26px;
+  background: #0d0f0c;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  box-shadow: 0 30px 60px -30px rgb(20 21 18 / 0.45);
+  will-change: width, height, transform;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.layer + .layer {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* corner brackets for the open frame — live on the stage, outside the frame */
+.brackets {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 92%;
+  height: 64%;
+  max-height: 90%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  --c: var(--c-film-black);
+  --l: 28px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 2px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 2px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px var(--l) no-repeat;
+}
+
+.caption {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0 0.875rem;
+}
+
+.capNum {
+  color: var(--c-film-red);
+}
+
+.capLabel {
+  justify-self: end;
+}
+
+.ticks {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.ticks i {
+  height: 2px;
+  background: var(--surface-line);
+  transition: background-color var(--dur-component) var(--ease-out);
+}
+
+.ticks i[data-on] {
+  background: var(--surface-fg);
+}
+
+/* ---- Chapters --------------------------------------------------------- */
+.chapters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter {
+  position: relative;
+  min-height: 62svh;
+  padding: var(--sp-7) 0 var(--sp-6) 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-4);
+  border-left: 1px solid var(--surface-line);
+}
+
+/* active chapter: a lime marker on the rule, number turns red */
+.chapter::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  background: var(--c-film-black);
+  transform: translateY(-50%);
+  transition: height var(--dur-component) var(--ease-out);
+}
+
+.chapter[data-active]::before {
+  height: 4.5rem;
+}
+
+.chNum {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+}
+
+.chapter[data-active] .chNum span:first-child {
+  color: var(--c-film-red);
+}
+
+.chName {
+  margin: 0;
+}
+
+.chDesc {
+  margin: 0;
+  max-width: 34rem;
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+}
+
+.chDl {
+  display: grid;
+  gap: 0.75rem;
+  margin: var(--sp-2) 0 0;
+  max-width: 34rem;
+  font-size: var(--fs-body-sm);
+}
+
+.chDl div {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--surface-line);
+}
+
+.chDl dt {
+  margin-bottom: 0.25rem;
+}
+
+.chDl dd {
+  margin: 0;
+}
+
+.chOpenLine {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: 1.1;
+  max-width: 18ch;
+}
+
+.chapterOpen {
+  min-height: 70svh;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+
+  .stageCol {
+    grid-column: 6 / span 7;
+    grid-row: 1;
+    align-self: stretch;
+    position: relative;
+    top: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .sticky {
+    position: sticky;
+    top: 5.5rem;
+    height: calc(100svh - 7rem);
+  }
+
+  .stage {
+    flex: 1;
+    height: auto;
+  }
+
+  .chapters {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .chapter {
+    min-height: 78svh;
+    padding-left: 2rem;
+  }
+}
+
+/* ======================================================================
+   Frame contents
+   ====================================================================== */
+
+/* 0 · CRT */
+.crt {
+  padding: 9% 10%;
+  font-family: var(--font-mono);
+  font-size: clamp(0.625rem, 1.1vw, 0.9375rem);
+  line-height: 1.7;
+  color: #cfe9a9;
+  text-shadow: 0 0 6px rgb(215 254 66 / 0.45);
+}
+
+.crt p {
+  margin: 0;
+}
+
+.crtReady {
+  color: var(--c-electric-lime);
+}
+
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+.scan {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.6) 100%);
+}
+
+/* 1 · Edit timeline */
+.nle {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.nleViewer {
+  position: relative;
+  margin: 6px 6px 0;
+  background: #0b0b0a;
+  overflow: hidden;
+}
+
+.nleImg {
+  position: absolute;
+  inset: 8% 22%;
+  background: url("/images/photos/kerala-backwaters-wide.jpg") center / cover;
+  filter: grayscale(1) contrast(1.1);
+}
+
+.nleTc {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--c-warm-ivory);
+}
+
+.nleTracks {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 8px 6px 8px;
+}
+
+.nleTrack {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  align-items: center;
+  gap: 4px;
+  height: clamp(12px, 2.4vw, 22px);
+}
+
+.nleTrack > span {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  color: var(--c-paper-muted);
+}
+
+.nleTrack > div {
+  position: relative;
+  height: 100%;
+  background: #262722;
+}
+
+.nleTrack i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.5rem;
+  line-height: 1;
+  padding: 3px 4px;
+  color: var(--c-film-black);
+  overflow: hidden;
+}
+
+.c1 { background: #b9b5a9; }
+.c2 { background: var(--c-warm-ivory); }
+.c3 { background: #7fa08f; }
+.c4 { background: #3d6b56; }
+
+.playhead {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 46%;
+  width: 1.5px;
+  background: var(--c-film-red);
+}
+
+.playhead::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -4px;
+  border: 5px solid transparent;
+  border-top-color: var(--c-film-red);
+}
+
+/* 2 · Design canvas */
+.canvas {
+  background-image: radial-gradient(rgb(20 21 18 / 0.18) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.artA,
+.artB {
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 1px 0 rgb(20 21 18 / 0.1);
+}
+
+.artA {
+  left: 9%;
+  top: 22%;
+  width: 30%;
+  height: 58%;
+  padding: 6%;
+  display: flex;
+  flex-direction: column;
+  gap: 6%;
+}
+
+.artA b {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.25rem, 3vw, 2.75rem);
+  line-height: 1;
+}
+
+.artA i {
+  height: 4px;
+  background: rgb(20 21 18 / 0.2);
+}
+
+.artA i:last-child {
+  width: 60%;
+}
+
+.artB {
+  left: 46%;
+  top: 22%;
+  width: 44%;
+  height: 58%;
+  display: grid;
+  place-items: center;
+  outline: 1.5px solid #141512;
+  outline-offset: 0;
+}
+
+.artLabel {
+  position: absolute;
+  left: 0;
+  top: -1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  color: var(--c-ink-muted);
+  white-space: nowrap;
+}
+
+.artMark {
+  width: 34%;
+  aspect-ratio: 1;
+  background: var(--c-kerala-forest);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.handles {
+  position: absolute;
+  inset: -4px;
+  --h: var(--c-electric-lime);
+  background:
+    linear-gradient(var(--h), var(--h)) top left / 8px 8px no-repeat,
+    linear-gradient(var(--h), var(--h)) top right / 8px 8px no-repeat,
+    linear-gradient(var(--h), var(--h)) bottom left / 8px 8px no-repeat,
+    linear-gradient(var(--h), var(--h)) bottom right / 8px 8px no-repeat;
+  outline: 1px solid #141512;
+}
+
+.cursor {
+  position: absolute;
+  left: 74%;
+  top: 70%;
+  width: 14px;
+}
+
+/* 3 · Product interface */
+.ui {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  font-family: var(--font-mono);
+}
+
+.uiBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgb(20 21 18 / 0.12);
+}
+
+.uiBar i {
+  width: 18px;
+  height: 6px;
+  background: var(--c-film-black);
+}
+
+.uiBar span {
+  width: 28%;
+  height: 6px;
+  margin-left: auto;
+  background: rgb(20 21 18 / 0.12);
+}
+
+.uiBody {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+}
+
+.uiSide {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 10px;
+  border-right: 1px solid rgb(20 21 18 / 0.12);
+  background: #f2efe6;
+}
+
+.uiSide i {
+  height: 5px;
+  background: rgb(20 21 18 / 0.25);
+}
+
+.uiMain {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+}
+
+.uiRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  border-bottom: 1px solid rgb(20 21 18 / 0.08);
+}
+
+.uiRow i {
+  height: 5px;
+  background: rgb(20 21 18 / 0.2);
+}
+
+.uiRow[data-flag] {
+  background: rgb(217 74 56 / 0.08);
+  box-shadow: inset 2px 0 0 var(--c-film-red);
+}
+
+.uiFlag {
+  position: absolute;
+  right: 18%;
+  font-size: 0.5625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #b8382a;
+}
+
+/* 4 · Phone */
+.phone {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  padding: 10% 10% 14%;
+  gap: 8%;
+}
+
+.notch {
+  justify-self: center;
+  width: 32%;
+  height: 6px;
+  border-radius: 999px;
+  background: #000;
+}
+
+.phoneRings {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.phoneRings i {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgb(242 239 230 / 0.2);
+}
+
+.phoneRings i:nth-child(1) { width: 92%; }
+.phoneRings i:nth-child(2) { width: 68%; }
+.phoneRings i:nth-child(3) { width: 44%; border-color: rgb(215 254 66 / 0.6); }
+
+.phoneRings b {
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--c-electric-lime);
+}
+
+.phoneWave {
+  display: flex;
+  align-items: center;
+  gap: 3%;
+  height: 34px;
+}
+
+.phoneWave i {
+  flex: 1;
+  background: rgb(242 239 230 / 0.55);
+}
+
+.phoneLines {
+  display: grid;
+  gap: 6px;
+}
+
+.phoneLines i {
+  height: 6px;
+  background: rgb(242 239 230 / 0.3);
+}
+
+.phoneLines i:first-child {
+  width: 70%;
+  background: rgb(242 239 230 / 0.8);
+}
+
+/* 5 · Spatial */
+.spatial {
+  perspective: 500px;
+  background: radial-gradient(80% 70% at 50% 30%, #23251f, #141512);
+}
+
+.floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -40%;
+  height: 100%;
+  background-image:
+    linear-gradient(rgb(215 254 66 / 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(215 254 66 / 0.35) 1px, transparent 1px);
+  background-size: 36px 36px;
+  transform: rotateX(72deg);
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(transparent, #000 60%);
+}
+
+.cube {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 26%;
+  transform: translate(-50%, -50%);
+}
+
+.spatialTag {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  color: var(--c-electric-lime);
+}
+
+/* 6 · Open */
+.open {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+}
+
+.openWord {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 9vw, 9rem);
+  line-height: 0.85;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--c-film-black);
+}
+
+.openMeta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--c-ink-muted);
+}

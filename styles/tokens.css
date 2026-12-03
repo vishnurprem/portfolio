@@ -1,0 +1,189 @@
+/* ==========================================================================
+   THE NEXT FRAME — design tokens
+   One source of truth for colour, type, space, motion, layering and ratios.
+   ========================================================================== */
+
+:root {
+  /* ---- Colour: brand palette ------------------------------------------- */
+  --c-film-black: #141512;
+  --c-warm-ivory: #f2efe6;
+  --c-kerala-forest: #244638;
+  --c-electric-lime: #d7fe42;
+  --c-film-red: #d94a38;
+
+  /* ---- Colour: derived neutrals (tints of the two primaries) ----------- */
+  --c-black-90: #1d1e1a;
+  --c-black-80: #262722;
+  --c-black-60: #4a4b45;
+  --c-ivory-80: #e4e0d4;
+  --c-ivory-60: #b9b5a9;
+  --c-forest-deep: #1a3329;
+
+  /* ---- Colour: illustration palette (Fragments of Me, mascot, accents) -- */
+  --c-monsoon-blue: #64b7d7;
+  --c-golden-harvest: #e7b94f;
+  --c-tropical-green: #19b879;
+  --c-terracotta: #e76a42;
+  --c-sand: #ddd2be;
+
+  /* ---- Colour: opening canvas (soft pastel grain) ---------------------- */
+  --c-pastel-paper: #eeece4;
+  --c-pastel-grey: #dcdcd6;
+  --c-pastel-green: #dfe8df;
+  --c-pastel-blue: #dde6ea;
+  --c-pastel-warm: #f3ecd6;
+
+  /* ---- Computer plastics ------------------------------------------------ */
+  --c-plastic: #e9e3d3;
+  --c-plastic-shade: #cfc7b3;
+  --c-plastic-deep: #a99f88;
+
+  /* Text on ivory: 13.9:1. Muted on ivory (#5c5d56): 5.9:1 — AA body.
+     Muted on black (#a3a297): 7.2:1 — AA body. Red text only ≥ 18px bold. */
+  --c-ink: var(--c-film-black);
+  --c-ink-muted: #5c5d56;
+  --c-paper: var(--c-warm-ivory);
+  --c-paper-muted: #a3a297;
+
+  /* ---- Surfaces (switch per section via [data-surface]) ---------------- */
+  --surface-bg: var(--c-paper);
+  --surface-fg: var(--c-ink);
+  --surface-muted: var(--c-ink-muted);
+  --surface-line: rgb(20 21 18 / 0.16);
+  --surface-accent: var(--c-film-black);
+
+  /* ---- Typography ------------------------------------------------------- */
+  --font-display: var(--ff-anton), "Impact", "Arial Narrow", sans-serif;
+  --font-serif: var(--ff-instrument-serif), "Times New Roman", serif;
+  --font-sans: var(--ff-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--ff-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-pixel: var(--ff-pixel), var(--font-mono);
+
+  /* Fluid type scale — clamp(min, preferred, max) */
+  --fs-mono-xs: 0.6875rem; /* 11px — metadata, never below */
+  --fs-mono-sm: 0.75rem;
+  --fs-body-sm: 0.9375rem;
+  --fs-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --fs-lead: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
+  --fs-h4: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --fs-h3: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  --fs-h2: clamp(2.5rem, 1.6rem + 4vw, 5.75rem);
+  --fs-display: clamp(3rem, 1.2rem + 7.6vw, 11.25rem); /* ≈100px @1280 → 180px @1920+ */
+  --fs-mega: clamp(4.5rem, 1rem + 14vw, 17rem);
+
+  --lh-tight: 0.92;
+  --lh-snug: 1.08;
+  --lh-body: 1.55;
+  --tracking-display: -0.005em; /* Anton is already condensed — keep it open */
+  --tracking-mono: 0.08em;
+
+  /* ---- Space (4px base, fluid at the top end) -------------------------- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: clamp(3rem, 2rem + 4vw, 6rem);
+  --sp-9: clamp(4.5rem, 3rem + 6vw, 9rem);
+  --sp-10: clamp(6rem, 4rem + 9vw, 13rem);
+
+  /* ---- Grid ------------------------------------------------------------- */
+  --grid-cols: 4;
+  --grid-gutter: 1rem;
+  --page-margin: 1rem; /* 16px phone gutter */
+  --container-max: 120rem; /* 1920 */
+  --measure: 38rem; /* comfortable reading width */
+
+  /* ---- Borders & radii -------------------------------------------------- */
+  --border-hair: 1px solid var(--surface-line);
+  --border-strong: 1px solid var(--surface-fg);
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-pill: 999px; /* used only for the REC dot and toggles */
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --dur-micro: 180ms; /* 120–250: buttons, links, focus */
+  --dur-component: 450ms; /* 300–600: reveals, menus, hovers */
+  --dur-editorial: 850ms; /* 600–1000: chapter headings, photography */
+  --dur-cinematic: 1200ms; /* 800–1500: match cuts, opening */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* "settle" — default */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* "cut" — match cuts */
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45); /* "exit" */
+
+  /* ---- Layering --------------------------------------------------------- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 50;
+  --z-nav: 100;
+  --z-overlay: 200;
+  --z-grain: 300;
+  --z-intro: 400;
+  --z-skip: 500;
+
+  /* ---- Texture intensity (grain opacity per scene) --------------------- */
+  --grain-opening: 0.09;
+  --grain-paper: 0.1;
+  --grain-photo: 0.1;
+  --grain-restrained: 0.05;
+
+  /* ---- Audio (default channel volumes, 0–1) ---------------------------- */
+  --audio-master: 0.8;
+  --audio-music: 0.55;
+  --audio-sfx: 0.7;
+
+  /* ---- Aspect ratios ---------------------------------------------------- */
+  --ar-crt: 4 / 3;
+  --ar-film: 16 / 9;
+  --ar-scope: 2.39 / 1;
+  --ar-portrait: 4 / 5;
+  --ar-poster: 2 / 3;
+  --ar-phone: 9 / 19.5;
+
+  /* ---- Interactive states ---------------------------------------------- */
+  --focus-ring: 2px solid var(--c-electric-lime);
+  --focus-ring-offset: 3px;
+  --focus-shadow: 0 0 0 5px var(--c-film-black);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --grid-cols: 8;
+    --grid-gutter: 1.25rem;
+    --page-margin: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --grid-cols: 12;
+    --grid-gutter: clamp(1.25rem, 0.6rem + 1vw, 2rem);
+    --page-margin: clamp(2rem, 1rem + 2.4vw, 4.5rem);
+  }
+}
+
+/* Surfaces ------------------------------------------------------------- */
+[data-surface="ivory"] {
+  --surface-bg: var(--c-warm-ivory);
+  --surface-fg: var(--c-film-black);
+  --surface-muted: var(--c-ink-muted);
+  --surface-line: rgb(20 21 18 / 0.16);
+  --surface-accent: var(--c-film-black);
+}
+
+[data-surface="black"] {
+  --surface-bg: var(--c-film-black);
+  --surface-fg: var(--c-warm-ivory);
+  --surface-muted: var(--c-paper-muted);
+  --surface-line: rgb(242 239 230 / 0.16);
+  --surface-accent: var(--c-electric-lime);
+}
+
+[data-surface="forest"] {
+  --surface-bg: var(--c-kerala-forest);
+  --surface-fg: var(--c-warm-ivory);
+  --surface-muted: #c3cbbf; /* 6.4:1 on forest */
+  --surface-line: rgb(242 239 230 / 0.2);
+  --surface-accent: var(--c-electric-lime);
+}

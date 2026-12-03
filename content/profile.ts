@@ -1,0 +1,68 @@
+/**
+ * Profile — single source of truth for identity and contact details.
+ *
+ * VERIFIED = taken from the live site (vishnurprem.com) or the build brief.
+ * `null` = not yet supplied. Components render a visible placeholder for any
+ * null value so nothing invented can reach production.
+ */
+
+export const profile = {
+  name: "Vishnu R Prem",
+  shortName: "Vishnu",
+  role: "Product Designer",
+  positioning: "A product designer with a filmmaker's perspective.",
+  location: "Kerala, India", // brief
+  designingSince: 2014, // live site: first product design role, Sep 2014
+  current: "Designing consumer audio experiences at Speed Radio", // confirmed current role
+
+  siteUrl: "https://www.vishnurprem.com",
+
+  // ---- Contact: ADD BEFORE LAUNCH ---------------------------------------
+  email: null as string | null,
+  linkedin: null as string | null,
+  behance: null as string | null, // project galleries exist on behance.net; profile URL not on live site
+  /** Set to "/resume/vishnu-r-prem-resume.pdf" once the PDF is in public/resume */
+  resumePdf: null as string | null,
+
+  /** Do not claim availability unless explicitly confirmed. */
+  availability: null as string | null,
+} as const;
+
+export type Experience = {
+  company: string;
+  /** null → rendered as a "to confirm" placeholder */
+  title: string | null;
+  start: string | null;
+  end: string | null;
+};
+
+/**
+ * Speed Radio confirmed as the current role (Dec 2026). Other rows are from
+ * the live site's Experience section, verbatim, except P2D's end date, which
+ * the live site lists as "Present" and now needs confirming.
+ */
+export const experience: Experience[] = [
+  { company: "Speed Radio", title: "Product Designer", start: null, end: "Present" },
+  { company: "P2D Technology Services", title: "Design Lead", start: "Dec 2023", end: null },
+  { company: "LogicPlum", title: "Lead Product Designer", start: "Jul 2021", end: "Dec 2023" },
+  { company: "The Legendary Studios", title: "Chief Creative Officer | Founder", start: "Jun 2019", end: "Jul 2021" },
+  { company: "GDS Private Limited", title: "Product Designer", start: "Sep 2014", end: "Dec 2020" },
+];
+
+/** From the live site's Skills and Tools sections. */
+export const skills = [
+  "User Experience Design",
+  "User Interface Design",
+  "Interaction Design",
+  "Human-Centered Design",
+];
+
+export const tools = [
+  "Figma",
+  "Miro",
+  "Adobe Illustrator",
+  "Adobe After Effects",
+  "Lottie",
+  "Maze",
+  "Jira",
+];

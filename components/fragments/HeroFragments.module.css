@@ -1,0 +1,240 @@
+.list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.item {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--s) * 1vw);
+  min-width: 2.25rem;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: 2;
+}
+
+.item[data-back] {
+  z-index: 0;
+}
+
+/* hidden until the hero arrives (JS only) */
+:global(html.js) .list:not([data-in]) .in {
+  opacity: 0;
+}
+
+.in,
+.move {
+  width: 100%;
+  height: 100%;
+}
+
+.move {
+  will-change: transform;
+}
+
+.body {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  rotate: var(--r);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  transition: rotate var(--dur-component) var(--ease-out), scale var(--dur-component) var(--ease-out);
+}
+
+.item[data-dragging] .body {
+  cursor: grabbing;
+  scale: 1.12;
+}
+
+.svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.interactive:hover,
+.interactive:focus-visible {
+  rotate: calc(var(--r) * -1 + 4deg);
+  scale: 1.08;
+}
+
+.interactive:focus-visible {
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+/* label on hover / focus */
+.tip {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.5rem);
+  display: grid;
+  gap: 0.15rem;
+  width: max-content;
+  max-width: 14rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--c-film-black);
+  color: var(--c-warm-ivory);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  rotate: calc(var(--r) * -1);
+  translate: -50% 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out);
+  z-index: 5;
+}
+
+.tip b {
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--c-electric-lime);
+}
+
+.interactive:hover .tip,
+.interactive:focus-visible .tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* ---- memory card --------------------------------------------------- */
+.card {
+  position: fixed;
+  right: var(--page-margin);
+  bottom: var(--page-margin);
+  z-index: calc(var(--z-nav) + 1);
+  width: min(22rem, calc(100vw - 2 * var(--page-margin)));
+  padding: 1rem;
+  background: var(--c-warm-ivory);
+  color: var(--c-film-black);
+  border: 1.5px solid var(--c-film-black);
+  box-shadow: 8px 8px 0 var(--c-film-black);
+  animation: card-in var(--dur-component) var(--ease-out);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotate(-1deg);
+  }
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--c-kerala-forest);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -0.5rem -0.5rem -0.5rem 0;
+  background: none;
+  border: 0;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+}
+
+.cardBody {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0.875rem;
+  align-items: start;
+}
+
+.cardSym {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.cardTitle {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.cardText {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  line-height: 1.5;
+}
+
+.cardImg {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin-top: 0.875rem;
+  overflow: hidden;
+  background: var(--c-ivory-80);
+}
+
+.img {
+  object-fit: cover;
+  filter: grayscale(0.2);
+}
+
+.cardNoImg {
+  margin: 0.875rem 0 0;
+}
+
+.cardLink {
+  display: inline-block;
+  margin-top: 0.875rem;
+  font-weight: 500;
+}
+
+/* ---- phones: fewer, smaller fragments in the margins ---------------- */
+@media (max-width: 767px) {
+  .item {
+    display: none;
+  }
+
+  .item[data-mobile] {
+    display: block;
+    left: var(--mx);
+    top: var(--my);
+    width: calc(var(--ms) * 1vw);
+  }
+
+  .tip {
+    display: none;
+  }
+
+  .card {
+    left: var(--page-margin);
+    right: var(--page-margin);
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

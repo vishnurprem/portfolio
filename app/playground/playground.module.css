@@ -1,0 +1,29 @@
+.cats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: var(--sp-7) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--surface-line);
+}
+
+.cats li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--surface-line);
+  font-size: var(--fs-body-sm);
+}
+
+.cats span {
+  color: var(--surface-muted);
+}
+
+@media (min-width: 768px) {
+  .cats {
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: var(--grid-gutter);
+  }
+}

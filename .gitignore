@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+.DS_Store
+# Source photo dump — optimized copies live in public/images
+/my pictures
+
+# local Claude settings
+.claude/settings.local.json

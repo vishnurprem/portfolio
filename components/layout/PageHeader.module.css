@@ -1,0 +1,35 @@
+.root {
+  padding-top: calc(4.25rem + var(--sp-8));
+  padding-bottom: var(--sp-8);
+}
+
+.slate {
+  display: flex;
+  gap: 1.5rem;
+  padding-bottom: 0.875rem;
+  margin: 0 0 var(--sp-6);
+  border-bottom: 1px solid var(--surface-line);
+  color: var(--surface-muted);
+}
+
+.slate span:first-child {
+  color: var(--c-film-red);
+}
+
+[data-surface="black"] .slate span:first-child,
+[data-surface="forest"] .slate span:first-child {
+  color: var(--c-electric-lime);
+}
+
+.title {
+  font-size: clamp(3rem, 1rem + 9vw, 10rem);
+}
+
+.title em {
+  padding-right: 0.05em;
+}
+
+.lead {
+  margin-top: var(--sp-6);
+  color: var(--surface-muted);
+}

@@ -1,0 +1,180 @@
+.root {
+  position: relative;
+  padding-block: var(--sp-10);
+  overflow: hidden;
+}
+
+.inner {
+  row-gap: var(--sp-8);
+  align-items: start;
+}
+
+.copy {
+  grid-column: 1 / -1;
+}
+
+.kicker {
+  display: flex;
+  gap: 1rem;
+  margin: 0 0 var(--sp-5);
+  color: var(--surface-muted);
+}
+
+.kicker span {
+  color: var(--c-electric-lime);
+}
+
+.title {
+  max-width: 12ch;
+}
+
+.title em {
+  padding-right: 0.05em;
+}
+
+.text {
+  margin-top: var(--sp-6);
+  max-width: 32rem;
+  color: var(--surface-fg);
+}
+
+.text p {
+  margin: 0 0 1.1em;
+}
+
+.pull {
+  font-size: var(--fs-h3);
+  line-height: 1.1;
+  margin-top: 1.4em !important;
+}
+
+.cta {
+  margin-top: var(--sp-5);
+}
+
+/* ---- Contact sheet -------------------------------------------------- */
+.sheet {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px;
+  background: var(--c-forest-deep);
+  /* sprocket-hole edge, top and bottom */
+  border-block: 14px solid transparent;
+  border-image: repeating-linear-gradient(90deg, var(--c-forest-deep) 0 10px, rgb(242 239 230 / 0.16) 10px 18px) 14;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--c-film-black);
+}
+
+.frameWide {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 10;
+}
+
+.img {
+  object-fit: cover;
+  object-position: 55% 45%;
+}
+
+.framePc {
+  background: var(--c-warm-ivory);
+}
+
+.pc {
+  object-fit: contain;
+  padding: 12%;
+}
+
+.framePlaceholder {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--surface-muted);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 12px, rgb(242 239 230 / 0.04) 12px 13px),
+    var(--c-film-black);
+}
+
+.frameIllo {
+  background: var(--c-warm-ivory);
+}
+
+.illo {
+  position: absolute;
+  inset: 8% 18%;
+  background: var(--c-film-black);
+  -webkit-mask: url("/images/brand/portrait-illustration.svg") center / contain no-repeat;
+  mask: url("/images/brand/portrait-illustration.svg") center / contain no-repeat;
+}
+
+.num {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  color: #f4b23e; /* edge-print amber, like film rebate numbers */
+  font-size: 0.625rem;
+  mix-blend-mode: normal;
+}
+
+.frameWide .num {
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.7);
+}
+
+.mark {
+  position: absolute;
+  left: 46%;
+  top: 22%;
+  width: 26%;
+  color: var(--c-film-red);
+  transform: rotate(-8deg);
+}
+
+.markNote {
+  position: absolute;
+  left: 70%;
+  top: 18%;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  color: var(--c-film-red);
+  transform: rotate(-6deg);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  color: var(--surface-muted);
+}
+
+@media (min-width: 768px) {
+  .caption {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 1024px) {
+  .copy {
+    grid-column: 1 / span 5;
+    position: sticky;
+    top: 7rem;
+  }
+  .sheet {
+    grid-column: 7 / span 6;
+    margin-top: var(--sp-8);
+  }
+}

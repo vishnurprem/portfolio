@@ -1,0 +1,53 @@
+.root {
+  position: fixed;
+  left: calc(var(--page-margin) / 2 - 0.5rem);
+  bottom: 1.5rem;
+  z-index: var(--z-sticky);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--c-film-black);
+  pointer-events: none;
+  transition: color var(--dur-component) var(--ease-out);
+}
+
+.root[data-dark] {
+  color: var(--c-warm-ivory);
+}
+
+.n {
+  color: var(--c-film-red);
+}
+
+.root[data-dark] .n {
+  color: var(--c-electric-lime);
+}
+
+.bar {
+  position: relative;
+  width: 1px;
+  height: 64px;
+  background: currentColor;
+  opacity: 0.35;
+  overflow: hidden;
+}
+
+.bar i {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform-origin: top;
+}
+
+.label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+@media (min-width: 1280px) {
+  .root {
+    display: flex;
+  }
+}

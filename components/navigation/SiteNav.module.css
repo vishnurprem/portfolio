@@ -1,0 +1,322 @@
+.nav {
+  --nav-fg: var(--c-film-black);
+  --nav-bg: rgb(242 239 230 / 0);
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-nav);
+  color: var(--nav-fg);
+  transition: color var(--dur-component) var(--ease-out);
+}
+
+.nav[data-theme="black"],
+.nav[data-theme="forest"] {
+  --nav-fg: var(--c-warm-ivory);
+}
+
+/* once scrolled, a quiet tinted backdrop keeps links legible over content */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4.25rem;
+  background: var(--nav-tint, rgb(242 239 230 / 0.9));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity var(--dur-component) var(--ease-out), background-color var(--dur-component) var(--ease-out);
+  pointer-events: none;
+}
+
+.nav[data-scrolled]::before {
+  opacity: 1;
+}
+
+.nav[data-theme="black"] { --nav-tint: rgb(20 21 18 / 0.88); }
+.nav[data-theme="forest"] { --nav-tint: rgb(36 70 56 / 0.9); }
+
+.bar {
+  position: relative; /* above the tinted ::before backdrop */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 4.25rem;
+  padding-inline: var(--page-margin);
+  max-width: var(--container-max);
+  margin-inline: auto;
+}
+
+/* Thin structural rule appears once you leave the top */
+.bar::after {
+  content: "";
+  position: absolute;
+  left: var(--page-margin);
+  right: var(--page-margin);
+  top: 4.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition: opacity var(--dur-component) var(--ease-out), transform var(--dur-component) var(--ease-out);
+}
+
+.nav[data-scrolled] .bar::after {
+  opacity: 0.18;
+  transform: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 44px;
+}
+
+/* The hand-script signature from the Figma file, coloured by currentColor */
+.logo {
+  display: block;
+  width: 4.75rem;
+  aspect-ratio: 1070 / 787;
+  background: currentColor;
+  -webkit-mask: url("/images/brand/logo-script.svg") center / contain no-repeat;
+  mask: url("/images/brand/logo-script.svg") center / contain no-repeat;
+}
+
+.brandMeta {
+  display: none;
+  padding-left: 0.875rem;
+  border-left: 1px solid currentColor;
+  opacity: 0.8;
+}
+
+.desktop {
+  display: none;
+}
+
+.desktop ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.2vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.link:hover::after,
+.link[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  background: var(--c-film-red);
+  border-radius: var(--radius-pill);
+}
+
+.resume,
+.resumeSmall {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid currentColor;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.resume:hover,
+.resume:focus-visible,
+.resumeSmall:hover {
+  background: var(--c-electric-lime);
+  border-color: var(--c-electric-lime);
+  color: var(--c-film-black);
+}
+
+.mobileActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.resumeSmall {
+  min-height: 44px;
+  font-size: 0.875rem;
+  padding: 0 0.875rem;
+}
+
+.menuBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.25rem 0 0.5rem;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.burger {
+  position: relative;
+  width: 22px;
+  height: 10px;
+}
+
+.burger i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform var(--dur-component) var(--ease-out), top var(--dur-component) var(--ease-out);
+}
+
+.burger i:first-child { top: 0; }
+.burger i:last-child { top: 8.5px; }
+.burger[data-open] i:first-child { top: 4.25px; transform: rotate(45deg); }
+.burger[data-open] i:last-child { top: 4.25px; transform: rotate(-45deg); }
+
+/* ---- Mobile overlay ------------------------------------------------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6.5rem var(--page-margin) 2rem;
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden; /* removes closed menu from focus order + a11y tree */
+  transition: clip-path var(--dur-component) var(--ease-in-out), visibility 0s linear var(--dur-component);
+}
+
+.overlay[data-open] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.overlayList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--surface-line);
+}
+
+.overlayList li {
+  border-bottom: 1px solid var(--surface-line);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--dur-component) var(--ease-out), transform var(--dur-component) var(--ease-out);
+  transition-delay: calc(120ms + var(--i) * 50ms);
+}
+
+.overlay[data-open] .overlayList li {
+  opacity: 1;
+  transform: none;
+}
+
+.overlayList a {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 11vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.overlayList a span {
+  width: 2rem;
+  color: var(--surface-muted);
+}
+
+.overlayList a[aria-current="page"] {
+  color: var(--c-electric-lime);
+}
+
+.overlayFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--surface-muted);
+}
+
+.sound {
+  margin-left: -0.75rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.mobileActions > :first-child {
+  margin-right: -0.25rem;
+}
+
+@media (min-width: 640px) {
+  .brandMeta {
+    display: inline;
+  }
+}
+
+@media (min-width: 900px) {
+  .desktop {
+    display: block;
+  }
+  .mobileActions,
+  .overlay {
+    display: none;
+  }
+  .logo {
+    width: 5.5rem;
+  }
+}
+
+/* During the computer opening only the 3D set-up is on screen.
+   Keyboard users still reach the nav: it returns on focus. */
+:global(html.portal-intro) .nav:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav {
+  transition: color var(--dur-component) var(--ease-out), opacity var(--dur-editorial) var(--ease-out);
+}

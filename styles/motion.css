@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Motion primitives.
+   JS (GSAP) handles scroll-linked sequences; CSS handles entrances and
+   micro-interactions. Every rule here is neutralised under reduced motion.
+   ========================================================================== */
+
+/* Masked line reveal: wrap each line in .reveal-line > span.
+   The parent gets .is-in when it enters the viewport (see useReveal). */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+  /* room for descenders and italic overhang inside the mask */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.reveal-line > span {
+  display: inline-block;
+  transform: translate3d(0, 105%, 0);
+  transition: transform var(--dur-editorial) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+  will-change: transform;
+}
+
+.is-in .reveal-line > span,
+.reveal-line.is-in > span {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Soft settle for supporting content (used sparingly — not every paragraph) */
+.reveal-soft {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity var(--dur-component) var(--ease-out),
+    transform var(--dur-component) var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+
+.is-in .reveal-soft,
+.reveal-soft.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Photograph "develop": a shutter wipe from the bottom edge */
+.reveal-frame {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--dur-editorial) var(--ease-in-out);
+}
+
+.is-in .reveal-frame,
+.reveal-frame.is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+/* No JS → everything is visible. The html.js class is set inline in <head>. */
+html:not(.js) .reveal-line > span,
+html:not(.js) .reveal-soft,
+html:not(.js) .reveal-frame {
+  transform: none;
+  opacity: 1;
+  clip-path: none;
+}
+
+@keyframes rec-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.15; }
+}
+
+@keyframes caret {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-line > span,
+  .reveal-soft,
+  .reveal-frame {
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+}

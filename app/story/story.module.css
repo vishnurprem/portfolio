@@ -1,0 +1,149 @@
+.chapterNav ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: var(--sp-7) 0 0;
+  padding: var(--sp-4) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--surface-line);
+}
+
+.chapterNav a {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  min-height: 36px;
+  font-size: var(--fs-body-sm);
+}
+
+.chapterNav a span {
+  color: var(--c-electric-lime);
+}
+
+.chapterNav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.reel {
+  padding-block: var(--sp-9);
+  scroll-margin-top: 4rem;
+}
+
+.reel + .reel {
+  border-top: 1px solid var(--surface-line);
+}
+
+.reelGrid {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.mediaBox {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--c-film-black);
+}
+
+.mediaBox[data-kind="illo"] {
+  background: var(--c-ivory-80);
+}
+
+.mediaBox[data-kind="illo"] .img {
+  object-fit: contain;
+  padding: 14%;
+}
+
+.img {
+  object-fit: cover;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  color: var(--c-paper-muted);
+  background: repeating-linear-gradient(135deg, transparent 0 12px, rgb(242 239 230 / 0.05) 12px 13px), var(--c-film-black);
+}
+
+.reelText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  align-self: center;
+}
+
+.reelText p {
+  margin: 0;
+}
+
+.reel[data-layout="full"] .mediaBox {
+  aspect-ratio: 16 / 10;
+}
+
+.lessons {
+  padding-block: var(--sp-9);
+  border-top: 1px solid var(--surface-line);
+}
+
+.lessons ol {
+  margin: var(--sp-6) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--surface-line);
+}
+
+.lessons li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.25rem 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--surface-line);
+}
+
+.lessons li span:last-child {
+  grid-column: 2;
+  color: var(--surface-muted);
+}
+
+@media (min-width: 768px) {
+  .lessons li {
+    grid-template-columns: 3rem 16rem 1fr;
+  }
+  .lessons li span:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .reelGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+  .reelMedia {
+    grid-column: 1 / span 6;
+  }
+  .reelText {
+    grid-column: 8 / span 5;
+  }
+  .reel[data-layout="split-flip"] .reelMedia {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+  }
+  .reel[data-layout="split-flip"] .reelText {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+  .reel[data-layout="full"] .reelMedia {
+    grid-column: 1 / -1;
+  }
+  .reel[data-layout="full"] .mediaBox {
+    aspect-ratio: 2.39 / 1;
+  }
+  .reel[data-layout="full"] .reelText {
+    grid-column: 1 / span 7;
+  }
+}
