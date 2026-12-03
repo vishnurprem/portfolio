@@ -119,6 +119,10 @@
   --z-nav: 100;
   --z-overlay: 200;
   --z-grain: 300;
+
+  /* CRT tube frame that sits over the site after the zoom-in */
+  --bezel: clamp(10px, 1.4vw, 26px);
+  --bezel-r: clamp(24px, 3.4vw, 64px);
   --z-intro: 400;
   --z-skip: 500;
 

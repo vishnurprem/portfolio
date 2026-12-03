@@ -1,16 +1,17 @@
+/*
+ * The site sits inside the CRT tube: a thick dark bezel with big curved
+ * corners, like an old monitor's glass surround. On the homepage the
+ * portal drives --crt-in (0 → 1) from scroll, so the frame takes over at
+ * the exact moment the 3D monitor's own bezel reaches the viewport edge.
+ * Elsewhere it is simply on.
+ */
 .crt {
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-grain) - 1);
+  overflow: hidden;
   pointer-events: none;
-  opacity: 1;
-  transition: opacity 900ms var(--ease-out);
-}
-
-/* hidden while only the 3D computer should be on screen */
-:global(html.portal-intro) .crt {
-  opacity: 0;
-  transition-duration: 200ms;
+  opacity: var(--crt-in, 1);
 }
 
 .crt i {
@@ -24,7 +25,7 @@
   mix-blend-mode: multiply;
 }
 
-/* faint RGB aperture grille */
+/* faint RGB aperture grille (wide enough not to moiré when zoomed) */
 .grille {
   opacity: 0.035;
   background: repeating-linear-gradient(
@@ -38,24 +39,21 @@
 
 /* curved-glass falloff towards the edges */
 .vignette {
-  background:
-    radial-gradient(130% 115% at 50% 50%, transparent 62%, rgb(20 21 18 / 0.22) 92%, rgb(20 21 18 / 0.4) 100%);
+  inset: var(--bezel) !important;
+  border-radius: var(--bezel-r);
+  background: radial-gradient(130% 120% at 50% 50%, transparent 60%, rgb(20 21 18 / 0.18) 90%, rgb(20 21 18 / 0.34) 100%);
 }
 
-/* the tube itself: rounded dark corners and a thin inner bezel shadow */
+/* the tube: dark surround + curved glass edge */
 .tube {
-  border-radius: clamp(14px, 2.4vw, 36px);
+  inset: var(--bezel) !important;
+  border-radius: var(--bezel-r);
   box-shadow:
-    0 0 0 60px #0e0f0c,
-    inset 0 0 0 1px rgb(20 21 18 / 0.35),
-    inset 0 0 48px rgb(20 21 18 / 0.28),
-    inset 0 0 6px rgb(20 21 18 / 0.4);
-}
-
-@media (max-width: 639px) {
-  .tube {
-    border-radius: 14px;
-  }
+    0 0 0 100vmax #0d0e0b,
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    inset 0 0 0 1px rgb(20 21 18 / 0.45),
+    inset 0 0 60px rgb(20 21 18 / 0.3),
+    inset 0 0 10px rgb(20 21 18 / 0.45);
 }
 
 @media print {

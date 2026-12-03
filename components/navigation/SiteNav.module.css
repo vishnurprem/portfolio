@@ -2,7 +2,7 @@
   --nav-fg: var(--c-film-black);
   --nav-bg: rgb(242 239 230 / 0);
   position: fixed;
-  inset: 0 0 auto 0;
+  inset: var(--bezel) 0 auto 0; /* clear of the CRT frame */
   z-index: var(--z-nav);
   color: var(--nav-fg);
   transition: color var(--dur-component) var(--ease-out);
@@ -41,7 +41,7 @@
   justify-content: space-between;
   gap: 1rem;
   height: 4.25rem;
-  padding-inline: var(--page-margin);
+  padding-inline: calc(var(--page-margin) + var(--bezel));
   max-width: var(--container-max);
   margin-inline: auto;
 }

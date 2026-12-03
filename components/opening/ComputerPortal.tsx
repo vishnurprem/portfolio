@@ -176,10 +176,12 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
     html.classList.add(`portal-${mode}`);
     if (mode !== "cinematic") {
       html.classList.remove("portal-intro");
+      html.style.removeProperty("--crt-in");
       lockScroll(false);
     }
     return () => {
       html.classList.remove("portal-intro");
+      html.style.removeProperty("--crt-in");
       lockScroll(false);
     };
   }, [mode]);
@@ -278,6 +280,8 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
         lastInert = inert;
       }
       html.classList.toggle("portal-intro", p < 0.92);
+      // the CRT frame takes over as the 3D bezel reaches the viewport edge
+      html.style.setProperty("--crt-in", (clamp((p - 0.84) / 0.13)).toFixed(3));
       r.dataset.audioScene = p < 0.86 ? "opening" : "hero";
       if (p > 0.02 && phase.current !== "portfolio") finish();
 
@@ -382,6 +386,7 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
       inner.inert = false;
       if (scene.current) scene.current.removeAttribute("style");
       html.classList.remove("portal-intro");
+      html.style.removeProperty("--crt-in");
       lockScroll(false);
       delete r.dataset.audioScene;
     };
