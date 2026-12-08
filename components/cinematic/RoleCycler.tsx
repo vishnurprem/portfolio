@@ -6,7 +6,7 @@ import styles from "./RoleCycler.module.css";
 
 const ROLES = ["Designer", "Developer", "Consultant"];
 const HOLD = 2600; // ms each word stays
-const GLITCH = 420; // ms of glitch; the word swaps halfway through
+const GLITCH = 640; // ms of VHS glitch; the word swaps halfway through
 
 /**
  * "PRODUCT" stays; the second word cycles with a short glitch.
@@ -67,6 +67,7 @@ export function RoleCycler() {
         <span className={styles.word} data-text={word} data-glitch={glitch ? "" : undefined}>
           {word}
           <span className={styles.dot}>.</span>
+          <span className={styles.band} />
         </span>
       </span>
     </>
