@@ -1,0 +1,91 @@
+/* every word stacked in one cell: the slot is as wide as the longest */
+.slot {
+  display: inline-grid;
+  position: relative;
+  text-align: left;
+}
+
+.sizer,
+.word {
+  grid-area: 1 / 1;
+}
+
+.sizer {
+  visibility: hidden;
+}
+
+.word {
+  position: relative;
+}
+
+.dot {
+  color: var(--c-film-red);
+}
+
+/* ---- glitch: RGB split + sliced offsets, ~420ms ------------------- */
+.word::before,
+.word::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.word[data-glitch] {
+  animation: shake 420ms steps(1) both;
+}
+
+.word[data-glitch]::before {
+  opacity: 0.85;
+  color: var(--c-film-red);
+  mix-blend-mode: multiply;
+  animation: slice-a 420ms steps(1) both;
+}
+
+.word[data-glitch]::after {
+  opacity: 0.85;
+  color: #2f7fd6;
+  mix-blend-mode: multiply;
+  animation: slice-b 420ms steps(1) both;
+}
+
+@keyframes shake {
+  0% { transform: none; }
+  15% { transform: translate(-0.02em, 0.01em) skewX(-6deg); }
+  30% { transform: translate(0.03em, 0); }
+  50% { transform: translate(-0.015em, -0.01em) skewX(4deg); }
+  70% { transform: translate(0.01em, 0.01em); }
+  85% { transform: translate(-0.005em, 0); }
+  100% { transform: none; }
+}
+
+@keyframes slice-a {
+  0% { clip-path: inset(10% 0 70% 0); transform: translate(-0.05em, 0); }
+  20% { clip-path: inset(55% 0 20% 0); transform: translate(0.06em, 0); }
+  40% { clip-path: inset(30% 0 45% 0); transform: translate(-0.08em, 0); }
+  60% { clip-path: inset(75% 0 5% 0); transform: translate(0.04em, 0); }
+  80% { clip-path: inset(5% 0 80% 0); transform: translate(-0.03em, 0); }
+  100% { clip-path: inset(0 0 100% 0); transform: none; }
+}
+
+@keyframes slice-b {
+  0% { clip-path: inset(60% 0 15% 0); transform: translate(0.05em, 0); }
+  20% { clip-path: inset(15% 0 65% 0); transform: translate(-0.06em, 0); }
+  40% { clip-path: inset(70% 0 10% 0); transform: translate(0.07em, 0); }
+  60% { clip-path: inset(25% 0 50% 0); transform: translate(-0.05em, 0); }
+  80% { clip-path: inset(45% 0 35% 0); transform: translate(0.03em, 0); }
+  100% { clip-path: inset(0 0 100% 0); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word[data-glitch],
+  .word[data-glitch]::before,
+  .word[data-glitch]::after {
+    animation: none;
+    opacity: 0;
+  }
+  .word[data-glitch] {
+    opacity: 1;
+  }
+}

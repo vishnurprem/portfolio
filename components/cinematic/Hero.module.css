@@ -116,7 +116,8 @@
   font-family: var(--font-display);
   font-weight: 400;
   text-transform: uppercase;
-  font-size: clamp(4.25rem, 22.5vw, 9rem);
+  /* sized so the longest role (CONSULTANT.) fits the line */
+  font-size: clamp(3.6rem, 19vw, 9rem);
   line-height: 0.86;
   letter-spacing: -0.005em;
   outline: none;
@@ -239,7 +240,8 @@
 
 @media (min-width: 768px) {
   .title {
-    font-size: clamp(5rem, 11.6vw, 15rem);
+    /* PRODUCT + the longest role on one line */
+    font-size: clamp(5rem, 10.8vw, 13.5rem);
     line-height: 0.84;
   }
   .title > :global(.reveal-line) {

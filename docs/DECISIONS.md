@@ -131,3 +131,9 @@ The brief's references (HUMANE, Saint Regus, Moore, HK Guise, Zighead, Scalter, 
 - **Background:** light grungy animated layers behind the computer (SVG turbulence stains, slow light leak, stepped grain). All animation off under reduced motion.
 - **CRT overlay after landing:** `components/layout/CRTOverlay` — rounded dark tube corners, edge vignette, faint scanlines and a 6px RGB grille, fixed and pointer-events none, hidden while `portal-intro` is set. Kept faint for text contrast; the grille is wide to avoid moiré when the page is zoomed.
 - BIOS copy ("Kerala Microsystems", "Curiosity @ 1995 MHz") is playful flavour text, not a factual claim.
+
+## V3.3 — FigJam review changes (2026-12-08)
+
+- **Front-facing computer:** the set-up now faces the camera (speaker left, monitor centre, tower right, keyboard in front) instead of the 3/4 view.
+- **Open portfolio → automatic zoom:** after the loader, the page glides through the push-in by itself (2.4s), so the camera zooms into the screen without the visitor scrolling. Any wheel, touch or key press hands control back; scrolling up still zooms out. The hero's reveal animation plays during the push-in rather than before it.
+- **Title cycle:** "PRODUCT" stays and the second word cycles Designer → Developer → Consultant with a short RGB-split glitch (`components/cinematic/RoleCycler`). Width is reserved for the longest word, so the title is sized for "PRODUCT CONSULTANT." on one line (desktop) or two lines (mobile). Screen readers hear the full title once; reduced motion shows "Designer" only. The Developer/Consultant roles come from Vishnu's own brief.

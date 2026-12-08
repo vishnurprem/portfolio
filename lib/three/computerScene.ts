@@ -203,7 +203,7 @@ export function createComputerScene(
   root.add(floor);
 
   // ---------------------------------------------------------------- camera
-  const ROT0 = 0.5; // 3/4 view at rest
+  const ROT0 = 0; // front-facing at rest
   let W = 1;
   let H = 1;
   let progress = 0;
@@ -220,12 +220,12 @@ export function createComputerScene(
   const overview = () => {
     const aspect = W / H;
     const narrow = aspect < 0.9;
-    const target = narrow ? new THREE.Vector3(0.05, 0.72, 0.1) : new THREE.Vector3(0.12, 0.62, 0.15);
-    const radius = narrow ? 1.1 : 1.62;
+    const target = narrow ? new THREE.Vector3(0.05, 0.78, 0.1) : new THREE.Vector3(0.18, 0.66, 0.15);
+    const radius = narrow ? 1.05 : 1.7;
     const vfov = THREE.MathUtils.degToRad(camera.fov);
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
     const dist = radius / Math.sin(Math.min(vfov, hfov) / 2);
-    const dir = new THREE.Vector3(0, 0.42, 1).normalize();
+    const dir = new THREE.Vector3(0, 0.26, 1).normalize();
     return { target, dir, dist };
   };
 

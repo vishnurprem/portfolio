@@ -37,8 +37,9 @@ function heroOverflows(layer: HTMLElement, vh: number) {
  * 2. Power: LEDs, a CRT flash, then a BIOS boot runs on the monitor.
  * 3. A popup asks to open the portfolio. Scrolling is held until it is
  *    clicked (or Enter is pressed — the button takes focus).
- * 4. The portfolio loads onto the monitor. Scrolling now dollies the camera
- *    into the glass. The screen content is the real hero, mapped with a CSS
+ * 4. "Open portfolio" plays the loader, then the page glides through the
+ *    push-in by itself (scrolling back up zooms out again). The screen
+ *    content is the real hero, mapped with a CSS
  *    homography; at landing the matrix is the identity and you are on it.
  */
 export function ComputerPortal({ children }: { children: React.ReactNode }) {
@@ -93,7 +94,8 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
     clearTimers();
     three.current?.power(true);
     setPhase("portfolio");
-    revealHero();
+    // in the cinematic the hero animates in while the camera pushes into the glass
+    if (modeRef.current !== "cinematic" || progress.current > 0.6) revealHero();
     try {
       sessionStorage.setItem(PORTAL_SEEN, "1");
     } catch {
@@ -129,6 +131,33 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
     });
   }, [setPhase]);
 
+  /** After "Open portfolio": glide the page through the push-in so the camera
+   *  zooms into the screen by itself. Any wheel, touch or key hands control back. */
+  const autoZoom = () => {
+    const r = root.current;
+    if (!r || modeRef.current !== "cinematic") return;
+    const end = r.getBoundingClientRect().top + window.scrollY + r.offsetHeight - window.innerHeight;
+    const from = window.scrollY;
+    if (end <= from) return;
+    const t0 = performance.now();
+    const dur = 2400;
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let stopped = false;
+    const stop = () => {
+      stopped = true;
+      ["wheel", "touchstart", "keydown"].forEach((e) => window.removeEventListener(e, stop));
+    };
+    ["wheel", "touchstart", "keydown"].forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    const step = (now: number) => {
+      if (stopped) return;
+      const k = Math.min(1, (now - t0) / dur);
+      window.scrollTo({ top: from + (end - from) * ease(k), behavior: "instant" });
+      if (k < 1) requestAnimationFrame(step);
+      else stop();
+    };
+    requestAnimationFrame(step);
+  };
+
   const openPortfolio = async () => {
     if (phase.current !== "popup") return;
     if (withSound && !audio.getState().enabled) {
@@ -140,6 +169,7 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
     at(1000, () => {
       audio.sfx("chime");
       finish();
+      autoZoom();
     });
   };
 
@@ -284,6 +314,7 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
       html.style.setProperty("--crt-in", (clamp((p - 0.84) / 0.13)).toFixed(3));
       r.dataset.audioScene = p < 0.86 ? "opening" : "hero";
       if (p > 0.02 && phase.current !== "portfolio") finish();
+      if (p > 0.6 && phase.current === "portfolio") revealHero();
 
       if (armed.rise && p > 0.08) {
         audio.sfx("rise");
@@ -390,7 +421,7 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
       lockScroll(false);
       delete r.dataset.audioScene;
     };
-  }, [mode, startSequence, finish]);
+  }, [mode, startSequence, finish, revealHero]);
 
   /* ---------------------------------------------------------- actions */
   const skipIntro = () => {

@@ -3,6 +3,7 @@ import { profile } from "@/content/profile";
 import { TrackedLink } from "@/components/ui/TrackedLink";
 import { HeroFragments } from "@/components/fragments/HeroFragments";
 import { ReplayIntroButton } from "@/components/opening/ReplayIntroButton";
+import { RoleCycler } from "./RoleCycler";
 import styles from "./Hero.module.css";
 
 /**
@@ -44,7 +45,7 @@ export function Hero() {
           </span>{" "}
           <span className="reveal-line" style={{ ["--i" as string]: 1 }}>
             <span>
-              Designer<span className={styles.dot}>.</span>
+              <RoleCycler />
             </span>
           </span>
         </h1>
