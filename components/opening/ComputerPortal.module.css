@@ -216,7 +216,7 @@
 
 :global(html.portal-cinematic) .os {
   /* fixed 4:3 surface (OS_W × OS_H) mapped onto the whole glass */
-  --os-fs: 50px;
+  --os-fs: 64px;
   position: absolute;
   top: 0;
   left: 0;

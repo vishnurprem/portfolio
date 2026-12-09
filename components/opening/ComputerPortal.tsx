@@ -450,7 +450,7 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
             ref={canvas}
             className={styles.canvas}
             role="img"
-            aria-label="A vintage beige desktop computer with a CRT monitor."
+            aria-label="A student's room in a Kerala home in 2006, late afternoon: a beige CRT computer on a wooden study table, schoolbooks, a calendar, and coconut palms over the backwater through the barred window."
           />
           <button type="button" className={styles.skip} onClick={skipIntro}>
             Skip intro

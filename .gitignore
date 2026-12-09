@@ -11,3 +11,7 @@ next-env.d.ts
 
 # local Claude settings
 .claude/settings.local.json
+
+# Blender master files and raw bake output (web assets are copied to public/scene)
+/tools/blender/out/
+*.blend1
