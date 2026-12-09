@@ -372,10 +372,26 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
       el.classList.add(styles.typing);
     };
     const loaded = new Promise<void>((res) => (doneLoad = res));
-    const paint = () => {
-      // eased, but never faster than ~2 s end to end so the lines can be read
-      shown += Math.min(0.008, Math.max((target - shown) * 0.14, target > shown ? 0.004 : 0));
-      shown = Math.min(shown, target);
+    // each line gets its typing time plus 2 s to be read before the next one (or the room)
+    const TYPE_MS = 34;
+    const HOLD_MS = 2000;
+    const dwell = LINES.map(([, t]) => t.length * TYPE_MS + HOLD_MS);
+    const t0 = performance.now();
+    /** how far the bar may be by now: line k owns the stretch up to the next line's threshold */
+    const timeCap = (now: number) => {
+      let el = now - t0;
+      for (let k = 0; k < LINES.length; k++) {
+        const from = LINES[k][0];
+        const to = k + 1 < LINES.length ? LINES[k + 1][0] : 1;
+        if (el < dwell[k]) return from + (to - from) * (el / dwell[k]);
+        el -= dwell[k];
+      }
+      return 1;
+    };
+    const paint = (now: number) => {
+      const goal = Math.min(target, timeCap(now));
+      shown += Math.max((goal - shown) * 0.12, 0);
+      if (goal - shown < 0.002) shown = goal;
       const pct = Math.round(shown * 100);
       loader.current?.style.setProperty("--load", String(shown));
       if (loaderPct.current) loaderPct.current.textContent = String(pct).padStart(2, "0");
@@ -385,7 +401,7 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
         window.setTimeout(() => {
           hideLoader();
           doneLoad();
-        }, 900);
+        }, 250);
         return;
       }
       raf = requestAnimationFrame(paint);
