@@ -1,7 +1,7 @@
 /**
  * Ambient life for the baked Kerala room. Everything is a small shader
  * change on top of the bake, so it costs no assets and almost no CPU:
- *  - money plant leaves and the shelf vine sway in a light breeze
+ *  - the shelf vine and the foreground leaves sway in a light breeze
  *  - palms outside the window sway; the backwater ripples and glints
  *  - leaf shadows drift over the sunlit wall and desk
  *  - dust motes float in the sunbeam, which shows as faint shafts between the bars
@@ -26,7 +26,7 @@ function patch(mat: THREE.Material, key: string, fn: (sh: THREE.WebGLProgramPara
   mat.customProgramCacheKey = () => key;
 }
 
-/** Plants: the desk money plant, the shelf vine and the foreground leaves. */
+/** Plants: the shelf vine and the foreground leaves. */
 export function swayPlants(mat: THREE.MeshBasicMaterial, t: Clock) {
   patch(mat, "vrp-props", (sh) => {
     sh.uniforms.uTime = t;
@@ -36,10 +36,6 @@ export function swayPlants(mat: THREE.MeshBasicMaterial, t: Clock) {
       {
         vec3 p = position;
         float w = 0.0;
-        // money plant in the pot (above the rim) and its trailing stems
-        float r = length(p.xz - vec2(3.25, -0.1));
-        w += step(r, 1.05) * step(0.1, p.y) * (1.0 - step(r, 0.34) * step(p.y, 0.6))
-             * (0.012 + 0.03 * smoothstep(0.6, 1.5, p.y) + 0.02 * step(p.y, 0.6));
         // vine hanging from the shelf: freer the further it hangs
         float inVine = step(-4.95, p.x) * step(p.x, -4.05) * step(-1.46, p.z) * step(p.z, -0.85) * step(p.y, 2.12);
         w += inVine * 0.05 * clamp((2.15 - p.y) / 2.4, 0.0, 1.0);

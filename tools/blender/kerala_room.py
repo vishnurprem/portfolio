@@ -1079,29 +1079,8 @@ def leaf_at(c, mat, pos, rot, s, length=0.2, width=0.17):
     return ob
 
 
-# money plant in a terracotta pot on a saucer (right of the tower)
-PX, PZ = 3.25, -0.1
-lathe(P_, clayM, [(0, 0), (0.32, 0), (0.36, 0.05), (0.33, 0.06), (0, 0.05)], (PX, 0, PZ))
-lathe(P_, clayM, [(0, 0), (0.22, 0), (0.3, 0.5), (0.33, 0.52), (0.33, 0.58), (0.3, 0.58), (0.27, 0.53), (0, 0.5)],
-      (PX, 0.04, PZ), seg=36)
-lathe(P_, soilM, [(0, 0.54), (0.27, 0.54)], (PX, 0.0, PZ))
 lr = random.Random(91)
-for i in range(46):
-    a = lr.uniform(0, math.pi * 2)
-    r = lr.uniform(0.05, 0.55)
-    h = 0.6 + lr.uniform(0, 0.75) * (1 - r)
-    leaf_at(P_, leafM, (PX + math.cos(a) * r, h, PZ + math.sin(a) * r),
-            (-a + math.pi / 2, 0.7 + lr.uniform(-0.3, 0.5), lr.uniform(-0.4, 0.4)), lr.uniform(1.2, 1.9))
-# trailing stems over the pot edge, down the desk
-for k, (ang, ln) in enumerate(((0.6, 1.0), (1.4, 0.8), (2.4, 0.6))):
-    pts = []
-    for i in range(10):
-        t = i / 9
-        pts.append((PX + math.cos(ang) * (0.32 + t * 0.4), 0.58 - t * ln * (0.4 + t), PZ + math.sin(ang) * (0.32 + t * 0.35)))
-    for i in range(len(pts) - 1):
-        rod(P_, vineM, pts[i], pts[i + 1], 0.008, seg=6)
-    for i in range(1, len(pts), 1):
-        leaf_at(P_, leafM, pts[i], (lr.uniform(0, 6.28), 1.2 + lr.uniform(-0.3, 0.3), lr.uniform(-0.5, 0.5)), 1.0 + lr.random() * 0.5)
+# (the desk money plant was removed at Vishnu's request, 2026-12-09)
 # money plant trailing from the shelf, down the left of the frame
 for k, (x0, ln) in enumerate(((SHX0 + 0.12, 2.2), (SHX0 + 0.42, 1.5))):
     pts = []
