@@ -55,6 +55,7 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
   const memRef = useRef<HTMLSpanElement>(null);
   const loader = useRef<HTMLDivElement>(null);
   const loaderPct = useRef<HTMLSpanElement>(null);
+  const loaderMsg = useRef<HTMLParagraphElement>(null);
   const [withSound, setWithSound] = useState(false);
 
   const [mode, setMode] = useState<Mode | null>(null);
@@ -351,19 +352,43 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
     let target = 0;
     let raf = 0;
     let doneLoad: () => void = () => {};
+    // casual lines, like texting a friend who just walked in
+    const LINES: [number, string][] = [
+      [0, "Hey, welcome to my desk."],
+      [0.3, "Please wait while I plug in my PC…"],
+      [0.62, "Wiping the dust off the screen…"],
+      [0.88, "Almost there, it's an old machine."],
+      [1, "Okay. Here we go."],
+    ];
+    let lineAt = -1;
+    const setLine = (f: number) => {
+      let i = 0;
+      while (i + 1 < LINES.length && f >= LINES[i + 1][0]) i++;
+      if (i === lineAt || !loaderMsg.current) return;
+      lineAt = i;
+      const el = loaderMsg.current;
+      el.textContent = LINES[i][1];
+      el.classList.remove(styles.typing);
+      el.style.setProperty("--chars", String(LINES[i][1].length));
+      el.style.setProperty("--w", `${el.scrollWidth + 4}px`); // measured: the pixel font is not monospaced
+      void el.offsetWidth; // restart the typing animation
+      el.classList.add(styles.typing);
+    };
     const loaded = new Promise<void>((res) => (doneLoad = res));
     const paint = () => {
-      shown += Math.max((target - shown) * 0.14, target > shown ? 0.004 : 0);
+      // eased, but never faster than ~2 s end to end so the lines can be read
+      shown += Math.min(0.008, Math.max((target - shown) * 0.14, target > shown ? 0.004 : 0));
       shown = Math.min(shown, target);
       const pct = Math.round(shown * 100);
       loader.current?.style.setProperty("--load", String(shown));
       if (loaderPct.current) loaderPct.current.textContent = String(pct).padStart(2, "0");
       loader.current?.setAttribute("aria-valuenow", String(pct));
+      setLine(shown);
       if (shown >= 1) {
         window.setTimeout(() => {
           hideLoader();
           doneLoad();
-        }, 380);
+        }, 900);
         return;
       }
       raf = requestAnimationFrame(paint);
@@ -484,6 +509,9 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
         <div className={styles.loaderLine} aria-hidden="true">
           <i />
         </div>
+        <p ref={loaderMsg} className={styles.loaderMsg} aria-live="polite">
+          Hey, welcome to my desk.
+        </p>
         <p className={`t-mono ${styles.loaderPct}`} aria-hidden="true">
           <span ref={loaderPct}>00</span>%
         </p>

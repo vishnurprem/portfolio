@@ -683,7 +683,32 @@
   50% { opacity: 0.86; transform: translateY(-3px); }
 }
 
+.loaderMsg {
+  --chars: 24;
+  margin: 0.4rem 0 -0.6rem;
+  font-family: var(--font-pixel);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: rgb(20 21 18 / 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 90vw;
+}
+
+/* typed out a character at a time, with a blinking caret */
+.typing {
+  width: var(--w, calc(var(--chars) * 1ch));
+  border-right: 2px solid currentColor;
+  animation:
+    loader-type calc(var(--chars) * 34ms) steps(var(--chars), end) both,
+    loader-caret 0.8s steps(1) infinite;
+}
+
+@keyframes loader-type { from { width: 0; } }
+@keyframes loader-caret { 50% { border-color: transparent; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .typing { animation: none; border-right: 0; width: auto; }
   .loaderLogo { animation: none; }
   .loader { transition-duration: 0ms; }
 }
