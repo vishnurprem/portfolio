@@ -39,23 +39,30 @@ slab(S, wallM, -6.35, RX + 0.35, -3.3, CEIL + 0.3, 14, 14.35)
 slab(S, ceilM, -6.35, RX + 0.35, CEIL, CEIL + 0.1, 6, 14)
 slab(S, floorM, -6, RX, -3.3, -3.2, 6, 14)
 
+# matte, oiled teak for the window joinery: no varnish, so thin bars catch no
+# white rim highlights from the bright opening
+windowM = wood("f_window", 0x241008, 0x55280f, 0.75, 1.2, wear=0.1)
+try:
+    windowM.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0.0
+except Exception:
+    pass
 # ---- main window: frame, sill, ventilation lattice, turned bars --------------
 FZ0, FZ1, fw = -1.9, -1.45, 0.17
-slab(F, teakM, OX0, OX0 + fw, OY0, OY1, FZ0, FZ1)
-slab(F, teakM, OX1 - fw, OX1, OY0, OY1, FZ0, FZ1)
-slab(F, teakM, OX0, OX1, OY1 - fw, OY1, FZ0, FZ1)
-slab(F, teakM, OX0, OX1, OY0, OY0 + fw, FZ0, FZ1)
-slab(F, teakM, OX0 - 0.2, OX1 + 0.2, OY0 - 0.12, OY0 + 0.02, -1.98, -1.28, r=0.02)  # thick sill
+slab(F, windowM, OX0, OX0 + fw, OY0, OY1, FZ0, FZ1)
+slab(F, windowM, OX1 - fw, OX1, OY0, OY1, FZ0, FZ1)
+slab(F, windowM, OX0, OX1, OY1 - fw, OY1, FZ0, FZ1)
+slab(F, windowM, OX0, OX1, OY0, OY0 + fw, FZ0, FZ1)
+slab(F, windowM, OX0 - 0.2, OX1 + 0.2, OY0 - 0.12, OY0 + 0.02, -1.98, -1.28, r=0.02)  # thick sill
 midX = (OX0 + OX1) / 2
-slab(F, teakM, midX - 0.07, midX + 0.07, OY0, OY1, -1.82, -1.5)
+slab(F, windowM, midX - 0.07, midX + 0.07, OY0, OY1, -1.82, -1.5)
 TY = 2.9  # transom rail; above it the rectangular ventilation openings
-slab(F, teakM, OX0, OX1, TY - 0.07, TY + 0.07, -1.82, -1.5)
+slab(F, windowM, OX0, OX1, TY - 0.07, TY + 0.07, -1.82, -1.5)
 for y in (TY + 0.07 + (OY1 - fw - TY - 0.07) / 2,):
-    slab(F, teakM, OX0, OX1, y - 0.025, y + 0.025, -1.74, -1.6)
+    slab(F, windowM, OX0, OX1, y - 0.025, y + 0.025, -1.74, -1.6)
 x = OX0 + fw + 0.12
 while x < OX1 - fw - 0.05:
     if abs(x - midX) > 0.1:
-        slab(F, teakM, x - 0.022, x + 0.022, TY + 0.07, OY1 - fw, -1.74, -1.6)
+        slab(F, windowM, x - 0.022, x + 0.022, TY + 0.07, OY1 - fw, -1.74, -1.6)
     x += 0.15
 barLen = TY - 0.07 - (OY0 + fw)
 prof = [(0.062, 0), (0.062, 0.05), (0.046, 0.09), (0.042, 0.45), (0.056, 0.5), (0.042, 0.55),
@@ -64,26 +71,26 @@ prof = [(r, y * barLen / 1.08) for r, y in prof]
 for a, b in ((OX0 + fw, midX - 0.07), (midX + 0.07, OX1 - fw)):
     for i in range(5):
         bx = a + (i + 0.5) / 5 * (b - a)
-        lathe(F, teakM, prof, (bx, OY0 + fw, -1.66), seg=16)
+        lathe(F, windowM, prof, (bx, OY0 + fw, -1.66), seg=16)
 # shutters folded open against the outside wall
 for sx, sg in ((OX0, -1), (OX1, 1)):
     cx = sx + sg * 0.48
-    slab(F, teakM, cx - 0.46, cx + 0.46, OY0 + 0.05, TY, -2.02, -1.96)
+    slab(F, windowM, cx - 0.46, cx + 0.46, OY0 + 0.05, TY, -2.02, -1.96)
 
 # ---- side window (right wall): bars + lattice: the sun comes through here ----
 for z0, z1 in ((SZ0, SZ0 + fw), (SZ1 - fw, SZ1)):
-    slab(F, teakM, RX - 0.05, RX + 0.38, SY0, SY1, z0, z1)
+    slab(F, windowM, RX - 0.05, RX + 0.38, SY0, SY1, z0, z1)
 for y0, y1 in ((SY0, SY0 + fw), (SY1 - fw, SY1)):
-    slab(F, teakM, RX - 0.05, RX + 0.38, y0, y1, SZ0, SZ1)
+    slab(F, windowM, RX - 0.05, RX + 0.38, y0, y1, SZ0, SZ1)
 STY = 3.3
-slab(F, teakM, RX, RX + 0.3, STY - 0.06, STY + 0.06, SZ0, SZ1)
+slab(F, windowM, RX, RX + 0.3, STY - 0.06, STY + 0.06, SZ0, SZ1)
 z = SZ0 + fw + 0.14
 while z < SZ1 - fw:
-    rod(F, teakM, (RX + 0.16, SY0 + fw, z), (RX + 0.16, STY - 0.06, z), 0.05)
-    slab(F, teakM, RX + 0.1, RX + 0.22, STY + 0.06, SY1 - fw, z - 0.035, z + 0.035)
+    rod(F, windowM, (RX + 0.16, SY0 + fw, z), (RX + 0.16, STY - 0.06, z), 0.05)
+    slab(F, windowM, RX + 0.1, RX + 0.22, STY + 0.06, SY1 - fw, z - 0.035, z + 0.035)
     z += 0.3
 for y in (STY + 0.3,):
-    slab(F, teakM, RX + 0.1, RX + 0.22, y - 0.03, y + 0.03, SZ0, SZ1)
+    slab(F, windowM, RX + 0.1, RX + 0.22, y - 0.03, y + 0.03, SZ0, SZ1)
 
 # ---- study table: dark reddish-brown, two drawers ----------------------------
 DX0, DX1, DZ0, DZ1 = -4.4, 4.4, -1.45, 1.5

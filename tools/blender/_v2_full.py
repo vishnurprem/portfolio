@@ -27,7 +27,7 @@ print("WROTE view-photo.webp")
 # 2) bake: one texture per group
 scene.cycles.samples = SAMPLES
 bk = scene.render.bake
-bk.margin = 16
+bk.margin = 32
 bk.use_clear = True
 try:
     bk.view_from = "ACTIVE_CAMERA"
@@ -73,9 +73,9 @@ def join_group(colls, name):
     ob["visible"] = [bool(p.select) for p in me.polygons]
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_mode(type="FACE")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.002, area_weight=0.0, scale_to_bounds=False)
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.008, area_weight=0.0, scale_to_bounds=False)
     try:
-        bpy.ops.uv.pack_islands(margin=0.002, rotate=True)
+        bpy.ops.uv.pack_islands(margin=0.008, rotate=True)
     except Exception:
         pass
     bpy.ops.object.mode_set(mode="OBJECT")
