@@ -1192,33 +1192,7 @@ def leaf_at(c, mat, pos, rot, s, length=0.2, width=0.17):
 
 
 lr = random.Random(91)
-# money plant in a weathered terracotta pot on the right of the table (restored per
-# the refinement brief, now with varied, curved, mostly plain-green leaves)
-PX_, PZ_ = 3.4, -0.2
-potM = noisy("p_terracotta", 0x8a3a1c, 0xb8603a, scale=14, rough=0.9, bump=0.25)
-soilM = noisy("p_soil", 0x1e140c, 0x3a2a1a, scale=60, rough=1.0, bump=0.4)
-lathe(P_, potM, [(0, 0), (0.33, 0), (0.36, 0.04), (0.3, 0.06), (0.3, 0.07), (0, 0.07)], (PX_, 0, PZ_), seg=40)  # saucer
-lathe(P_, potM, [(0, 0.04), (0.2, 0.04), (0.27, 0.42), (0.31, 0.44), (0.31, 0.5), (0.27, 0.5), (0.25, 0.46), (0, 0.46)], (PX_, 0, PZ_), seg=40)
-lathe(P_, soilM, [(0, 0.43), (0.255, 0.43), (0.255, 0.44), (0, 0.44)], (PX_, 0, PZ_), seg=32)
-leafA = foliage("p_pothosA", 0x2c6a1c, 0.4, variegate=None)
-leafB = foliage("p_pothosB", 0x3f7f24, 0.4, variegate=0x9aa83a)
-pr_ = random.Random(31)
-for k in range(9):  # stems arching out of the pot, a few trailing over the rim
-    a = k / 9 * math.pi * 2 + pr_.uniform(-0.3, 0.3)
-    trail = k in (2, 5, 7)
-    n = 9 if trail else 6
-    pts = []
-    for i in range(n):
-        t = i / (n - 1)
-        rad = 0.05 + t * (0.55 if trail else 0.35)
-        hgt = 0.45 + (0.25 * math.sin(t * math.pi) - (0.75 * t * t if trail else -0.35 * t))
-        pts.append((PX_ + math.cos(a) * rad, hgt, PZ_ + math.sin(a) * rad * 0.8))
-    for i in range(n - 1):
-        rod(P_, vineM, pts[i], pts[i + 1], 0.008, seg=6)
-    for i in range(1, n):
-        s_ = (0.9 + i / n * 0.9) * pr_.uniform(0.75, 1.25)
-        leaf_at(P_, leafA if pr_.random() < 0.7 else leafB, pts[i],
-                (a + pr_.uniform(-0.9, 0.9), 0.9 + pr_.uniform(-0.5, 0.6), pr_.uniform(-0.6, 0.6)), s_)
+# (no plant on the table: Vishnu asked for it to stay off, 2026-12-09)
 # money plant trailing from the shelf, down the left of the frame
 for k, (x0, ln) in enumerate(((SHX0 + 0.12, 2.2), (SHX0 + 0.42, 1.5))):
     pts = []
