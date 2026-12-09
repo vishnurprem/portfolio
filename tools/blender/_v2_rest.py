@@ -1,11 +1,56 @@
 
 # mouse pad under the mouse (peripherals bake with the computer)
-box(C_PERI, padM, 0.62, 0.012, 0.5, (1.17, 0.006, 1.0), r=0.02, seg=2)
+box(C_PERI, padM, 0.86, 0.014, 0.7, (1.42, 0.007, 1.0), r=0.035, seg=3)
 # live parts: CRT glass + LEDs (the web draws its own; they light the master)
 SCREEN = plane(C_LIVE, screenBake, 1.2, 0.9, (0, 0.93, 0.1315), name="Screen")
 sphere(C_LIVE, ledGreen, 0.012, (0.66, 0.3, 0.121), name="LedMonitor")
 sphere(C_LIVE, ledGreen, 0.012, (1.54, 0.22, 0.334), name="LedTower")
 sphere(C_LIVE, ledAmberLive, 0.01, (1.54, 0.18, 0.334), name="LedDisk")
+
+try:
+    TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "textures")
+except NameError:
+    TEX = os.path.abspath("tools/blender/textures")
+
+
+def img_mat(name, path, rough=0.85):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = rough
+    ti = nt.nodes.new("ShaderNodeTexImage")
+    ti.image = bpy.data.images.load(path, check_existing=True)
+    nt.links.new(ti.outputs["Color"], bsdf.inputs["Base Color"])
+    uvn = nt.nodes.new("ShaderNodeUVMap")  # the bake adds its own UV layer: pin ours
+    uvn.uv_map = "UVMap"
+    nt.links.new(uvn.outputs["UV"], ti.inputs["Vector"])
+    return m
+
+
+def img_plane(c, mat, w, h, pos, rz=0.0, curl=0.0, nx=10, ny=14, name="paper"):
+    """paper sheet facing the camera; curl lifts the edges off the wall"""
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    g = []
+    for j in range(ny + 1):
+        row = []
+        for i in range(nx + 1):
+            u, v = i / nx, j / ny
+            x, y = (u - 0.5) * w, (v - 0.5) * h
+            z = curl * ((2 * u - 1) ** 4 * 0.6 + (1 - v) ** 3 * 1.0)
+            row.append(bm.verts.new(T(x, y, z)))
+        g.append(row)
+    for j in range(ny):
+        for i in range(nx):
+            f = bm.faces.new((g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]))
+            for l, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                l[uv].uv = (a / nx, b / ny)
+    ob = from_bm(name, bm, mat, c, smooth=True)
+    ob.location = T(*pos)
+    ob.rotation_euler = (0, rz, 0)
+    return ob
+
 
 # ================================================================ ARCHITECTURE
 A, F, S = C_ARCH, C_FURN, C_SHELL
@@ -41,7 +86,7 @@ slab(S, floorM, -6, RX, -3.3, -3.2, 6, 14)
 
 # matte, oiled teak for the window joinery: no varnish, so thin bars catch no
 # white rim highlights from the bright opening
-windowM = wood("f_window", 0x241008, 0x55280f, 0.75, 1.2, wear=0.1)
+windowM = wood("f_window", 0x4a1c0a, 0x9a5228, 0.62, 1.2, wear=0.18)
 try:
     windowM.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0.0
 except Exception:
@@ -104,7 +149,7 @@ for lx, lz in ((DX0 + 0.12, DZ0 + 0.12), (DX1 - 0.12, DZ0 + 0.12), (DX0 + 0.12, 
     slab(F, deskM, lx - 0.1, lx + 0.1, -3.2, -0.14, lz - 0.1, lz + 0.1)
 
 # ---- chair in the foreground, towel over its back ----------------------------
-CX, CZ = 0.15, 3.05
+CX, CZ = 0.15, 5.6
 for px in (-0.82, 0.82):
     rod(F, chairM, (CX + px, -3.2, CZ), (CX + px, 0.3, CZ - 0.04), 0.06)
     rod(F, chairM, (CX + px, -3.2, CZ - 1.6), (CX + px, -1.2, CZ - 1.6), 0.055)
@@ -152,7 +197,7 @@ def towel(c, mat, x0, x1, cz, top):
     for i in range(1, 16):  # front flap falling down with a soft belly
         t = i / 15
         path.append((top - 1.15 * t, cz + 0.1 + 0.07 * math.sin(t * math.pi) + 0.03 * t))
-    nx = 18
+    nx = 40
     rng = random.Random(4)
     grid = []
     for ix in range(nx + 1):
@@ -160,7 +205,8 @@ def towel(c, mat, x0, x1, cz, top):
         x = x0 + (x1 - x0) * u
         row = []
         for k, (y, z) in enumerate(path):
-            wob = 0.018 * math.sin(u * 9 + k * 0.4) * (k / len(path)) + rng.uniform(-0.004, 0.004)
+            hang = k / len(path)
+            wob = (0.03 * math.sin(u * 11 + k * 0.35) + 0.018 * math.sin(u * 27 + 1.3)) * hang ** 1.3 + rng.uniform(-0.003, 0.003)
             row.append(bm.verts.new(T(x + wob * 0.5, y, z + wob)))
         grid.append(row)
     for ix in range(nx):
@@ -184,17 +230,23 @@ for bxp in (SHX0 + 0.35, SHX1 - 0.35):
 
 # ================================================================ ACCESSORIES
 X = C_ACC
-# Class 10 textbooks, stacked, spines to the camera
+# Class 10 textbooks, stacked, spines to the camera: boards, page block, spine
 by = 0.0
-for key, label, w, h, d, rz in (("soc", "Social Science - X", 1.15, 0.2, 0.85, 0.02),
-                                 ("sci", "Science - X", 1.08, 0.18, 0.8, -0.03),
-                                 ("math", "Mathematics - X", 1.1, 0.2, 0.82, 0.04)):
-    bx, bz = -2.55, 0.35
-    box(X, bookMs[key], w, h, d, (bx, by + h / 2, bz), r=0.015, rot=(0, rz, 0), seg=2)
-    box(X, paperM, w - 0.05, h - 0.03, d - 0.02, (bx + 0.02, by + h / 2, bz - 0.02), rot=(0, rz, 0))
-    text(X, labelInk, label, 0.085, (bx - 0.05, by + h / 2, bz + d / 2 + 0.003), font="georgiab.ttf", rz=rz)
-    for gx in (-0.42, 0.42):
-        box(X, goldInk, 0.015, h * 0.7, 0.004, (bx + gx, by + h / 2, bz + d / 2 + 0.002), rot=(0, rz, 0))
+pageEdge = noisy("a_pageedge", 0xe6dcc4, 0xf4ecd8, scale=900, rough=0.95, bump=0.02)
+for key, label, w, h, d, rz, dx in (("soc", "Social Science - X", 0.98, 0.1, 0.74, 0.03, 0.0),
+                                     ("sci", "Science - X", 0.96, 0.088, 0.72, -0.04, 0.03),
+                                     ("math", "Mathematics - X", 0.97, 0.094, 0.73, 0.06, -0.02)):
+    bx, bz = -2.5 + dx, 0.2
+    bt = 0.012
+    for yy in (by + bt / 2, by + h - bt / 2):  # boards
+        box(X, bookMs[key], w, bt, d, (bx, yy, bz), r=0.004, rot=(0, rz, 0), seg=2)
+    box(X, pageEdge, w - 0.03, h - 2 * bt + 0.002, d - 0.03, (bx, by + h / 2, bz - 0.012), r=0.006, rot=(0, rz, 0), seg=2)
+    box(X, bookMs[key], w, h, 0.03, (bx + math.sin(rz) * (d / 2 - 0.015), by + h / 2, bz + math.cos(rz) * (d / 2 - 0.015)),
+        r=0.014, rot=(0, rz, 0), seg=4)  # rounded spine
+    sx, sz = bx + math.sin(rz) * (d / 2 + 0.002), bz + math.cos(rz) * (d / 2 + 0.002)
+    text(X, labelInk, label, 0.05, (sx, by + h / 2, sz), font="georgiab.ttf", rz=rz)
+    for gx in (-0.4, 0.4):
+        box(X, goldInk, 0.01, h * 0.6, 0.004, (sx + gx * math.cos(rz), by + h / 2, sz - gx * math.sin(rz)), rot=(0, rz, 0))
     by += h
 # pencil holder with pens and pencils
 lathe(X, meshBlack, [(0, 0), (0.12, 0), (0.12, 0.34), (0.11, 0.34), (0.11, 0.01), (0, 0.01)], (-1.55, 0, 0.0), seg=28)
@@ -217,19 +269,24 @@ def page(c, mat, w, d, pos, rz, lift, flip=False):
     nu, nv = 12, 2
     vs = [[bm.verts.new(T(-w / 2 + w * i / nu, lift * math.sin(math.pi * (0.5 + 0.5 * i / nu)) * 0 + lift * (1 - (i / nu)) ** 2,
                           -d / 2 + d * j / nv)) for j in range(nv + 1)] for i in range(nu + 1)]
+    uvl = bm.loops.layers.uv.new("UVMap")
     for i in range(nu):
         for j in range(nv):
-            bm.faces.new((vs[i][j], vs[i][j + 1], vs[i + 1][j + 1], vs[i + 1][j]))  # facing up
+            f = bm.faces.new((vs[i][j], vs[i][j + 1], vs[i + 1][j + 1], vs[i + 1][j]))  # facing up
+            for l, (a, b) in zip(f.loops, ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))):
+                u = a / nu
+                l[uvl].uv = ((1 - u) if flip else u, b / nv)
     ob = from_bm("page", bm, mat, c, smooth=True)
     ob.location = T(*pos)
     ob.rotation_euler = (0, 0, rz)
     return ob
 
 
-ruled = principled("a_ruled", 0xeee8d8, 0.9)
+ruledL = img_mat("a_noteL", os.path.join(TEX, "note-left.png"), 0.9)
+ruledR = img_mat("a_noteR", os.path.join(TEX, "note-right.png"), 0.9)
 NBX, NBZ, NBR = -1.85, 1.12, -0.12
-pl = page(X, ruled, 0.62, 0.8, (NBX - 0.31, 0.02, NBZ), NBR, 0.04)
-pr = page(X, ruled, 0.62, 0.8, (NBX + 0.31, 0.02, NBZ), NBR, 0.0)
+pl = page(X, ruledL, 0.62, 0.8, (NBX - 0.31, 0.02, NBZ), NBR, 0.04)
+pr = page(X, ruledR, 0.62, 0.8, (NBX + 0.31, 0.02, NBZ), NBR, 0.0)
 pr.scale = (-1, 1, 1)
 box(X, principled("a_nbcover", 0x2a3a5a, 0.7), 1.3, 0.02, 0.84, (NBX, 0.01, NBZ), rot=(0, NBR, 0))
 for i in range(11):
@@ -247,13 +304,6 @@ for i in range(11):
     ro = link(bpy.data.objects.new("ring", ring), X)
     ro.location = T(NBX + t * math.sin(-NBR), 0.03, NBZ + t * math.cos(NBR))
     ro.rotation_euler = (0, 0, NBR + math.pi / 2)
-# handwriting placeholder strokes (illegible pencil marks on the ruled page)
-hw = random.Random(3)
-for r in range(9):
-    for k in range(hw.randint(2, 4)):
-        x0 = NBX - 0.55 + k * 0.14 + hw.uniform(0, 0.03)
-        z0 = NBZ - 0.3 + r * 0.07
-        box(X, inkBlue, hw.uniform(0.05, 0.12), 0.002, 0.008, (x0, 0.052 + 0.03 * (1 - (k / 4)) ** 2 * 0, z0), rot=(0, NBR, 0))
 rod(X, inkBlue, (NBX + 0.05, 0.06, NBZ + 0.12), (NBX + 0.55, 0.06, NBZ - 0.05), 0.018, seg=10)
 rod(X, penBlack, (NBX + 0.5, 0.062, NBZ - 0.035), (NBX + 0.6, 0.062, NBZ - 0.07), 0.02, seg=10)
 # handheld calculator
@@ -276,25 +326,17 @@ box(D, switchRed, 0.09, 0.15, 0.04, (-2.95, 1.06, -1.455), r=0.01, seg=2)
 box(D, switchM, 0.14, 0.2, 0.02, (-2.95, 1.06, -1.465))
 # calendar, May 2006 (masthead lettering left out: see header note)
 CLX, CLY, CLW, CLH = 2.65, 2.6, 1.05, 1.45
-plane(D, calPaper, CLW, CLH, (CLX, CLY, -1.494), rz=0.01)
-plane(D, calRed, CLW, 0.36, (CLX, CLY + CLH / 2 - 0.18, -1.49))
-text(D, calRed, "2006", 0.11, (CLX - CLW / 2 + 0.2, CLY + CLH / 2 - 0.47, -1.488))
-text(D, calRed, "MAY", 0.11, (CLX + CLW / 2 - 0.18, CLY + CLH / 2 - 0.47, -1.488))
-days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
-for i, dname in enumerate(days):
-    text(D, calInk, dname, 0.035, (CLX - CLW / 2 + 0.09 + i * 0.145, CLY + 0.08, -1.488), font="arial.ttf")
-for dd in range(1, 32):
-    idx = dd  # May 1, 2006 was a Monday → column 1
-    col, row = idx % 7, idx // 7
-    text(D, calRed if col == 0 else calInk, str(dd), 0.085,
-         (CLX - CLW / 2 + 0.09 + col * 0.145, CLY - 0.06 - row * 0.15, -1.488))
+img_plane(D, img_mat("d_calendar", os.path.join(TEX, "calendar.png"), 0.85), CLW, CLH, (CLX, CLY, -1.494), rz=0.01, curl=0.025)
 for ex in (-0.3, 0.3):
     rod(D, calInk, (CLX + ex, CLY + CLH / 2 - 0.02, -1.49), (CLX, CLY + CLH / 2 + 0.22, -1.47), 0.005, seg=6)
 sphere(D, calInk, 0.02, (CLX, CLY + CLH / 2 + 0.22, -1.47))
 
 
+agedPaper = noisy("d_agedpaper", 0xb8ad94, 0xd2c8b0, scale=40, rough=0.95, bump=0.01)
+
+
 def taped_card(cx, cy, w, h, label, tilt):
-    plane(D, placeholderM, w, h, (cx, cy, -1.493), rz=tilt)
+    img_plane(D, agedPaper, w, h, (cx, cy, -1.493), rz=tilt, curl=0.02, nx=6, ny=8)
     text(D, placeholderInk, label, 0.06, (cx, cy, -1.489), font="arial.ttf", rz=tilt)
     for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
         plane(D, tapeM, 0.16, 0.07, (cx + sx * (w / 2 - 0.02), cy + sy * (h / 2 - 0.02), -1.488), rz=tilt + sx * sy * 0.7)
@@ -370,7 +412,33 @@ def leaf_at(c, mat, pos, rot, s, length=0.2, width=0.17):
 
 
 lr = random.Random(91)
-# (the desk money plant was removed at Vishnu's request, 2026-12-09)
+# money plant in a weathered terracotta pot on the right of the table (restored per
+# the refinement brief, now with varied, curved, mostly plain-green leaves)
+PX_, PZ_ = 3.4, -0.2
+potM = noisy("p_terracotta", 0x8a3a1c, 0xb8603a, scale=14, rough=0.9, bump=0.25)
+soilM = noisy("p_soil", 0x1e140c, 0x3a2a1a, scale=60, rough=1.0, bump=0.4)
+lathe(P_, potM, [(0, 0), (0.33, 0), (0.36, 0.04), (0.3, 0.06), (0.3, 0.07), (0, 0.07)], (PX_, 0, PZ_), seg=40)  # saucer
+lathe(P_, potM, [(0, 0.04), (0.2, 0.04), (0.27, 0.42), (0.31, 0.44), (0.31, 0.5), (0.27, 0.5), (0.25, 0.46), (0, 0.46)], (PX_, 0, PZ_), seg=40)
+lathe(P_, soilM, [(0, 0.43), (0.255, 0.43), (0.255, 0.44), (0, 0.44)], (PX_, 0, PZ_), seg=32)
+leafA = foliage("p_pothosA", 0x2c6a1c, 0.4, variegate=None)
+leafB = foliage("p_pothosB", 0x3f7f24, 0.4, variegate=0x9aa83a)
+pr_ = random.Random(31)
+for k in range(9):  # stems arching out of the pot, a few trailing over the rim
+    a = k / 9 * math.pi * 2 + pr_.uniform(-0.3, 0.3)
+    trail = k in (2, 5, 7)
+    n = 9 if trail else 6
+    pts = []
+    for i in range(n):
+        t = i / (n - 1)
+        rad = 0.05 + t * (0.55 if trail else 0.35)
+        hgt = 0.45 + (0.25 * math.sin(t * math.pi) - (0.75 * t * t if trail else -0.35 * t))
+        pts.append((PX_ + math.cos(a) * rad, hgt, PZ_ + math.sin(a) * rad * 0.8))
+    for i in range(n - 1):
+        rod(P_, vineM, pts[i], pts[i + 1], 0.008, seg=6)
+    for i in range(1, n):
+        s_ = (0.9 + i / n * 0.9) * pr_.uniform(0.75, 1.25)
+        leaf_at(P_, leafA if pr_.random() < 0.7 else leafB, pts[i],
+                (a + pr_.uniform(-0.9, 0.9), 0.9 + pr_.uniform(-0.5, 0.6), pr_.uniform(-0.6, 0.6)), s_)
 # money plant trailing from the shelf, down the left of the frame
 for k, (x0, ln) in enumerate(((SHX0 + 0.12, 2.2), (SHX0 + 0.42, 1.5))):
     pts = []
@@ -384,7 +452,7 @@ for k, (x0, ln) in enumerate(((SHX0 + 0.12, 2.2), (SHX0 + 0.42, 1.5))):
         leaf_at(P_, leafM, pts[i], (side * 1.2 + lr.uniform(-0.3, 0.3), 1.35 + lr.uniform(-0.2, 0.2), lr.uniform(-0.4, 0.4)),
                 1.4 + lr.random() * 0.6)
 # foreground leaves framing the bottom corners (out of focus in the master)
-for (fx, fz, n) in ((-2.55, 4.6, 7), (2.75, 4.9, 8)):
+for (fx, fz, n) in ():
     for i in range(n):
         a = lr.uniform(-0.8, 0.8) + (0 if fx < 0 else math.pi)
         leaf_at(P_, fgLeafM, (fx + lr.uniform(-0.3, 0.3), 0.05 + lr.uniform(0, 0.5), fz + lr.uniform(-0.3, 0.3)),
@@ -516,18 +584,8 @@ for i in range(70):
     clump(FAR, canopyM, B(orng.uniform(-300, 300), orng.uniform(-250, -330), GY), orng.uniform(3, 6), 500 + i)
 # palm outside the side window: its leaves break up the sunlight in the room
 SIDE = C_OUT_SIDE
-palm(SIDE, B(16, 5.5), 12.5, -0.05, 0.0, 3)
 palm(SIDE, B(19, 0.0), 15.5, -0.1, 0.0, 4)
 slab(SIDE, bankM, RX + 0.35, 60, GY - 0.5, GY, -40, 40)
-# clay-tile eave over the main window, outside
-tileM = noisy("o_tile", 0x6e2a16, 0xa8472a, scale=3, rough=0.7, bump=0.2)
-bm = bmesh.new()
-for v in [T(-10, CEIL + 0.3, -1.86), T(10, CEIL + 0.3, -1.86), T(10, CEIL - 0.2, -3.6), T(-10, CEIL - 0.2, -3.6)]:
-    bm.verts.new(v)
-bm.faces.new(bm.verts)
-eave = from_bm("eave", bm, tileM, C_OUT_SIDE)
-eave.modifiers.new("solid", "SOLIDIFY").thickness = 0.12
-
 # ---- the view: Vishnu's photograph of the backwaters at golden hour ----------
 # (replaces the procedural near/far landscape in renders; that geometry stays in
 #  the file, hidden, for reference). A large plane outside the main window, the
@@ -536,11 +594,11 @@ try:
     _here = os.path.dirname(os.path.abspath(__file__))
 except NameError:
     _here = os.path.abspath("tools/blender")
-PHOTO = os.path.join(_here, "assets", "kerala-backwaters-golden-hour.png")
+PHOTO = os.path.join(_here, "assets", "kerala-backwaters-golden-hour-mirrored.png")
 PHOTO_Z, PHOTO_W = -12.0, 9.0
 PHOTO_H = PHOTO_W * 941 / 1672
-_s = (9.0 - PHOTO_Z) / (9.0 - WZ0)  # hero camera sits at z = 9, y = 2.1
-PHOTO_C = (0.0 + ((OX0 + OX1) / 2 - 0.0) * _s, 2.1 + ((OY0 + OY1) / 2 - 2.1) * _s, PHOTO_Z)
+_s = (10.0 - PHOTO_Z) / (10.0 - WZ0)  # hero camera sits at z = 10, y = 1.8
+PHOTO_C = (0.0 + ((OX0 + OX1) / 2 - 0.0) * _s, 1.8 + ((OY0 + OY1) / 2 - 1.8) * _s, PHOTO_Z)
 PHOTO_K = 2.0  # card is PHOTO_K x the photo; the rest is mirrored
 C_PHOTO = coll("08d_Exterior_Photo", C_OUT)
 pm = bpy.data.materials.new("o_photo")
@@ -569,6 +627,14 @@ for _l, _c in zip(_f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
     _l[_uv].uv = _c
 photo_ob = from_bm("ViewPhoto", _bm, pm, C_PHOTO)
 photo_ob.location = T(*PHOTO_C)
+photo_ob.visible_shadow = False
+# coconut palms and a banana just outside the side window, camera-invisible: only
+# their leaves' shadows reach in, breaking the sunlight into soft dapples
+C_SHADE = coll("08e_Exterior_ShadowCasters", C_OUT)
+palm(C_SHADE, B(10.2, 3.6), 6.9, -0.12, 0.0, 11)
+for ob in C_SHADE.objects:
+    ob.visible_camera = False
+    ob.visible_glossy = False
 C_OUT_NEAR.hide_render = True
 C_OUT_FAR.hide_render = True
 
@@ -591,15 +657,15 @@ try:
 except Exception:
     pass
 wl.new(sky.outputs["Color"], bg.inputs["Color"])
-bg.inputs["Strength"].default_value = 0.22
+bg.inputs["Strength"].default_value = 0.3
 
 # 5:27 PM sun, low and warm, in through the side window, across the room to the left wall
 sun = bpy.data.lights.new("Sun_527PM", "SUN")
-sun.energy = 11.0
-sun.color = (1.0, 0.66, 0.38)
-sun.angle = math.radians(0.35)
+sun.energy = 16.0
+sun.color = (1.0, 0.72, 0.46)
+sun.angle = math.radians(1.1)
 sun_ob = link(bpy.data.objects.new("Sun_527PM", sun), C_LIGHT)
-SUN_TRAVEL = T(-1.0, -0.13, -0.34).normalized()
+SUN_TRAVEL = T(-1.0, -0.15, -0.4).normalized()
 sun_ob.rotation_euler = SUN_TRAVEL.to_track_quat("-Z", "Y").to_euler()
 
 
@@ -624,20 +690,29 @@ portal("Portal_Side", SZ1 - SZ0, SY1 - SY0, (RX + 0.15, (SY0 + SY1) / 2, (SZ0 + 
 fill = bpy.data.lights.new("Fill_Sky", "AREA")
 fill.size = 8
 fill.size_y = 4
-fill.energy = 220
-fill.color = (0.72, 0.8, 1.0)
+fill.energy = 150
+fill.color = (0.82, 0.86, 1.0)
 fo = link(bpy.data.objects.new("Fill_Sky", fill), C_LIGHT)
 fo.location = T(0, 3.6, 12)
 fo.rotation_euler = (T(0, 0.8, 0) - T(0, 3.6, 12)).to_track_quat("-Z", "Y").to_euler()
 
+bounce = bpy.data.lights.new("Bounce_Warm", "AREA")
+bounce.size = 6
+bounce.size_y = 2.5
+bounce.energy = 120
+bounce.color = (1.0, 0.78, 0.58)
+bo = link(bpy.data.objects.new("Bounce_Warm", bounce), C_LIGHT)
+bo.location = T(0.5, -1.5, 3.5)
+bo.rotation_euler = (T(0, 1.2, -1.2) - T(0.5, -1.5, 3.5)).to_track_quat("-Z", "Y").to_euler()
+
 # ================================================================ CAMERA
 # hero camera: eye level near the table, 38 mm, monitor near the horizontal centre
-CAM_POS = (0.0, 2.1, 9.0)
-CAM_TGT = (0.0, 1.0, -0.2)
+CAM_POS = (0.0, 1.8, 10.0)
+CAM_TGT = (0.0, 0.59, -1.5)
 cam_d = bpy.data.cameras.new("Cam_Hero")
 cam_d.sensor_fit = "HORIZONTAL"
 cam_d.sensor_width = 36
-cam_d.lens = 38
+cam_d.lens = 35
 cam = link(bpy.data.objects.new("Cam_Hero", cam_d), C_CAMS)
 cam.location = T(*CAM_POS)
 cam.rotation_euler = (T(*CAM_TGT) - T(*CAM_POS)).to_track_quat("-Z", "Y").to_euler()

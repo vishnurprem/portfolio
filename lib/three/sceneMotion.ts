@@ -83,7 +83,7 @@ export function animateCard(mat: THREE.MeshBasicMaterial, t: Clock, name: string
           // vMapUv is in photo space (0..1 inside the photo, mirrored outside)
           vec2 pu = abs(mod(uv + 1.0, 2.0) - 1.0);
           // the frond hanging over the view
-          float frond = smoothstep(0.45, 0.95, pu.y) * smoothstep(0.2, 0.4, pu.x) * (1.0 - smoothstep(0.75, 0.9, pu.x));
+          float frond = smoothstep(0.45, 0.95, pu.y) * smoothstep(0.1, 0.25, pu.x) * (1.0 - smoothstep(0.6, 0.8, pu.x));
           uv.x += frond * (0.0035 * sin(uTime * 0.75 + pu.y * 4.0) + 0.001 * sin(uTime * 2.2 + pu.y * 17.0));
           // palms along the far bank
           float bank = smoothstep(0.5, 0.62, pu.y) * (1.0 - frond);
@@ -92,7 +92,7 @@ export function animateCard(mat: THREE.MeshBasicMaterial, t: Clock, name: string
           float water = smoothstep(0.08, 0.14, pu.y) * (1.0 - smoothstep(0.46, 0.5, pu.y));
           uv.x += water * 0.0011 * sin(pu.y * 620.0 + uTime * 1.3);
           uv.y += water * 0.0005 * sin(pu.x * 240.0 + uTime * 0.9);
-          glint = water * (1.0 - smoothstep(0.05, 0.35, pu.x)) * pow(max(0.0, sin(pu.x * 380.0 + pu.y * 1100.0 - uTime * 1.6)), 20.0) * 0.4;
+          glint = water * smoothstep(0.65, 0.95, pu.x) * pow(max(0.0, sin(pu.x * 380.0 + pu.y * 1100.0 - uTime * 1.6)), 20.0) * 0.4;
           // hibiscus along the bottom
           float shrubs = 1.0 - smoothstep(0.12, 0.3, pu.y);
           uv.x += shrubs * 0.0018 * sin(uTime * 1.05 + pu.x * 14.0);`;
@@ -127,7 +127,7 @@ export function animateCard(mat: THREE.MeshBasicMaterial, t: Clock, name: string
 }
 
 // the 5:27 PM sun: in through the side window (right wall), across to the left wall
-const SUN_DIR = new THREE.Vector3(-1, -0.13, -0.34).normalize();
+const SUN_DIR = new THREE.Vector3(-1, -0.15, -0.4).normalize();
 const WIN = { x: 6.0, y0: 0.62, y1: 3.78, z0: 0.77, z1: 3.43 };
 
 /** Dust motes adrift in the sunbeam. */

@@ -3,8 +3,6 @@ import os
 here = os.path.dirname(os.path.abspath(__file__))
 rd = lambda f: open(os.path.join(here, f), encoding="utf-8").read()
 t, c, r = rd("_v2_template.py"), rd("_computer_block.py"), rd("_v2_rest.py")
-c = c.replace("sphere(K, plastic, 1.0, (1.12, 0.035, 1.0)", "sphere(C_PERI, plastic, 1.0, (1.12, 0.052, 1.0)")
-c = c.replace('cob = link(bpy.data.objects.new("cable", cv), K)', 'cob = link(bpy.data.objects.new("cable", cv), C_PERI)')
 r = r.replace("(cx, -0.46, DZ1), seg=24).rotation_euler = (-math.pi / 2, 0, 0)", "(cx, -0.46, DZ1), seg=24).rotation_euler = (math.pi / 2, 0, 0)")
 r = r.replace("lift * math.sin(math.pi * (0.5 + 0.5 * i / nu)) * 0 + lift * (1 - (i / nu)) ** 2", "lift * ((1 - i / nu) if flip else (i / nu)) ** 2")
 r = r.replace("pr = page(X, ruled, 0.62, 0.8, (NBX + 0.31, 0.02, NBZ), NBR, 0.0)\npr.scale = (-1, 1, 1)", "pr = page(X, ruled, 0.62, 0.8, (NBX + 0.31, 0.02, NBZ), NBR, 0.04, flip=True)")

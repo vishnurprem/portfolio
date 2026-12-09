@@ -3,7 +3,7 @@ import json
 
 # master file first, before anything is joined
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "kerala_room.blend"), compress=True)
-meta = {"camera": {"position": CAM_POS, "target": CAM_TGT, "lens": 38, "sensor": 36}, "cards": []}
+meta = {"camera": {"position": CAM_POS, "target": CAM_TGT, "lens": 35, "sensor": 36}, "cards": []}
 
 # 1) the window view: Vishnu's photograph, saved as a web image (no grading)
 _vt = scene.view_settings.view_transform
@@ -55,9 +55,11 @@ def join_group(colls, name):
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.mesh.remove_doubles(threshold=0.0001)
     bpy.ops.object.mode_set(mode="OBJECT")
-    while me.uv_layers:
-        me.uv_layers.remove(me.uv_layers[0])
+    # keep "UVMap" (image-textured paper: calendar, notebook) for the bake, drop the rest
+    for l in [l for l in me.uv_layers if l.name != "UVMap"]:
+        me.uv_layers.remove(l)
     uvl = me.uv_layers.new(name="bake")
+    me.uv_layers.active = uvl
     for d in uvl.data:
         d.uv = (0.0, 0.0)
     # only faces some camera on the web path can see get texture space;
@@ -115,11 +117,13 @@ def bake(ob, res, fname):
 
 THIN = {"p_pothos", "p_fgleaf", "a_ruled", "d_tape", "d_placeholder", "d_calpaper", "d_calred"}
 VIEW_POINTS = [CAM_POS, (0, 1.6, 5.5), (0, 1.1, 3.0), (0, 0.95, 1.7), (-1.6, 1.8, 6.5), (1.6, 1.8, 6.5),
-               (0.3, 1.3, 4.2), (-0.4, 2.6, 7.5)]
+               (0.3, 1.3, 4.2), (-0.4, 2.6, 7.5), (0.6, 1.5, 8.0), (0, 2.2, 10.5)]
 groups = [((C_ARCH,), "Room"), ((C_FURN,), "Furniture"), ((C_ACC, C_DECOR, C_PLANT), "Props"), ((C_COMP, C_PERI), "Computer")]
 baked = [join_group(cs, name) for cs, name in groups]
 for ob in baked:
     bake(ob, RES, ob.name.lower())
+    if "UVMap" in ob.data.uv_layers:  # the web reads the first UV set: leave only the bake one
+        ob.data.uv_layers.remove(ob.data.uv_layers["UVMap"])
     meta.setdefault("textures", {})[ob.name] = ob.name.lower()
 
 # 3) export geometry + UVs (lighting lives in the textures)

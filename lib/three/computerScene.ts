@@ -22,10 +22,10 @@ export const SCREEN_H = 0.9;
 const SCREEN_POS = new THREE.Vector3(0, 0.93, 0.1315);
 const ASSETS = "/scene/";
 
-// the Blender hero camera (38 mm on a 36 mm sensor)
-const CAM_POS = new THREE.Vector3(0, 2.1, 9);
-const CAM_TGT = new THREE.Vector3(0, 1.0, -0.2);
-const HFOV = 2 * Math.atan(18 / 38);
+// the Blender hero camera (35 mm on a 36 mm sensor)
+const CAM_POS = new THREE.Vector3(0, 1.8, 10);
+const CAM_TGT = new THREE.Vector3(0, 0.59, -1.5);
+const HFOV = 2 * Math.atan(18 / 35);
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);

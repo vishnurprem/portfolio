@@ -68,7 +68,7 @@ scene.cycles.diffuse_bounces = 5
 scene.cycles.caustics_reflective = False
 scene.cycles.caustics_refractive = False
 scene.cycles.blur_glossy = 1.0
-for vt, look in (("AgX", "AgX - Medium High Contrast"), ("Filmic", "Medium High Contrast")):
+for vt, look in (("AgX", "AgX - Medium Contrast"), ("Filmic", "Medium High Contrast")):
     try:
         scene.view_settings.view_transform = vt
         try:
@@ -78,7 +78,7 @@ for vt, look in (("AgX", "AgX - Medium High Contrast"), ("Filmic", "Medium High 
         break
     except Exception:
         pass
-scene.view_settings.exposure = 0.7
+scene.view_settings.exposure = 0.95
 scene.render.fps = 24
 
 
@@ -429,14 +429,14 @@ ledAmber = principled("c_amber", 0xffb54a, 0.4, emit=0xff9a2a, estr=6)
 glassSurround = principled("c_glass", 0x0b0c0a, 0.1, spec=0.8)
 padM = noisy("c_pad", 0x15204a, 0x1e2c5e, scale=120, rough=1.0, bump=0.1)
 # architecture
-wallM = plaster("r_wall", 0xf1dcae)
+wallM = plaster("r_wall", 0xeccf98, grime=0.55)
 ceilM = wood("r_ceiling", 0x24130a, 0x4a2a18, 0.6, 0.7)
 floorM = noisy("r_floor", 0x5e1a12, 0x8a2e22, scale=1.2, rough=0.22, bump=0.02)
 skirtM = principled("r_skirt", 0x6e2318, 0.3)
 # furniture
-deskM = wood("f_desk", 0x4a1608, 0xa8482a, 0.3, 1.0, wear=0.25)
-teakM = wood("f_teak", 0x261108, 0x5e2c16, 0.42, 1.2, wear=0.15)
-chairM = wood("f_chair", 0x3a1408, 0x8a3a18, 0.35, 1.1, wear=0.3)
+deskM = wood("f_desk", 0x3c1306, 0x86391a, 0.36, 1.6, wear=0.15)
+teakM = wood("f_teak", 0x4a1e0c, 0x93502a, 0.42, 1.2, wear=0.15)
+chairM = wood("f_chair", 0x3a1408, 0x8a3a18, 0.35, 3.2, wear=0.2)
 brassKnob = principled("f_knob", 0x8a6a3a, 0.35, metal=1.0)
 towelM = towel_mat("f_towel")
 # accessories

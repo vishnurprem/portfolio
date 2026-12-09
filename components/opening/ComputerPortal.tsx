@@ -489,6 +489,20 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className={styles.popupWrap}>
+              {/* a 2006 desktop behind the dialog: original hill-and-sky wallpaper, icons, taskbar */}
+              <div className={styles.desktop} aria-hidden="true">
+                <ul className={styles.icons}>
+                  <li><i className={styles.icoPc} />My Computer</li>
+                  <li><i className={styles.icoDocs} />My Documents</li>
+                  <li><i className={styles.icoBin} />Recycle Bin</li>
+                  <li><i className={styles.icoNote} />Notes.txt</li>
+                </ul>
+                <div className={styles.taskbar}>
+                  <span className={styles.start}>start</span>
+                  <span className={styles.taskItem}>VISHNU.EXE</span>
+                  <span className={styles.tray}>5:27 PM</span>
+                </div>
+              </div>
               <div className={styles.win} role="dialog" aria-labelledby="os-title" aria-describedby="os-desc">
                 <div className={styles.titlebar}>
                   <span>VISHNU.EXE</span>
