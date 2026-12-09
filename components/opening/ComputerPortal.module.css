@@ -231,6 +231,19 @@
   font-family: var(--font-pixel);
   font-size: var(--os-fs);
   transition: opacity 420ms linear, visibility 0s linear 420ms;
+  animation: crt-flicker 7s steps(1) infinite;
+}
+
+/* the tube's brightness never quite holds still */
+@keyframes crt-flicker {
+  0%, 100% { filter: brightness(1); }
+  11% { filter: brightness(0.97); }
+  12% { filter: brightness(1.02); }
+  37% { filter: brightness(0.985); }
+  38% { filter: brightness(1); }
+  63% { filter: brightness(0.96); }
+  64% { filter: brightness(1.01); }
+  81% { filter: brightness(0.99); }
 }
 
 .portal[data-phase="boot"] .os,
@@ -490,7 +503,8 @@
 @media (prefers-reduced-motion: reduce) {
   .noise,
   .leak,
-  .grunge {
-    animation: none;
+  .grunge,
+  .os {
+    animation: none !important;
   }
 }

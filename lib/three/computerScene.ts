@@ -15,6 +15,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { animateCard, createDust, createShafts, leafDapple, swayPlants } from "./sceneMotion";
 
 export const SCREEN_W = 1.2;
 export const SCREEN_H = 0.9;
@@ -89,6 +90,13 @@ export function createComputerScene(
   const towerLed = led(0.013, 1.54, 0.22, 0.336);
   const hddLed = led(0.011, 1.54, 0.18, 0.336);
 
+  // ambient motion: only in the cinematic intro, never with reduced motion
+  const clock = { value: 0 };
+  const motion = !opts.still && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let powered = false;
+  let blinkUntil = 0;
+  let nextBlink = 0;
+
   // ------------------------------------------------------------ the bake
   const owned: { dispose: () => void }[] = [ledGeo, screen.geometry, screenMat, ledOff, ledOn, ledAmber];
   let killed = false;
@@ -125,17 +133,26 @@ export function createComputerScene(
       const mat = new THREE.MeshBasicMaterial({ map: key ? byName[key] : null, toneMapped: false, side });
       owned.push(mat, m.geometry);
       m.material = mat;
+      if (motion && key === "Props") swayPlants(mat, clock);
+      if (motion && (key === "Room" || key === "Furniture")) leafDapple(mat, clock, key);
       (key === "Computer" ? lift : root).attach(m);
     }
     meta.cards.forEach((c, i) => {
       const mat = new THREE.MeshBasicMaterial({ map: cards[i], transparent: c.alpha, depthWrite: !c.alpha, toneMapped: false });
       const geo = new THREE.PlaneGeometry(c.size[0], c.size[1]);
       owned.push(mat, geo);
+      if (motion) animateCard(mat, clock, c.name);
       const card = new THREE.Mesh(geo, mat);
       card.position.set(...c.center);
       card.renderOrder = c.alpha ? 1 : 0;
       root.add(card);
     });
+    if (motion) {
+      const dust = createDust(small ? 110 : 240, clock, renderer.getPixelRatio());
+      const shafts = createShafts(clock);
+      root.add(dust.object, shafts.object);
+      owned.push(dust, shafts);
+    }
     draco.dispose();
     opts.onReady?.();
     request();
@@ -227,11 +244,21 @@ export function createComputerScene(
     });
   };
 
+  let lastQuad = "";
   const draw = () => {
     update();
     renderer.render(scene, camera);
-    opts.onFrame?.(quad(), quad(true));
+    const q = quad();
+    const fq = quad(true);
+    const k = q.concat(fq).map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    if (k !== lastQuad) {
+      lastQuad = k;
+      opts.onFrame?.(q, fq);
+    }
   };
+
+  let frame = 0;
+  const alive = () => motion && progress < 0.97 && !document.hidden;
 
   const tick = () => {
     raf = 0;
@@ -243,13 +270,28 @@ export function createComputerScene(
     px += (tpx - px) * 0.08;
     py += (tpy - py) * 0.08;
     if (Math.abs(tpx - px) > 0.001 || Math.abs(tpy - py) > 0.001) more = true;
-    if (performance.now() < flashUntil + 40) more = true;
-    draw();
+    const now = performance.now();
+    if (now < flashUntil + 40) more = true;
+    if (alive()) {
+      more = true;
+      clock.value = now / 1000;
+      // the disk LED flickers now and then, like a busy old drive
+      if (powered && now > nextBlink) {
+        blinkUntil = now + 50 + Math.random() * 180;
+        nextBlink = now + 500 + Math.random() * (Math.random() < 0.3 ? 400 : 3600);
+      }
+      hddLed.material = powered ? (now < blinkUntil ? ledAmber : ledOff) : ledOff;
+    }
+    // phones: ambient frames at 30 fps
+    frame++;
+    if (!(small && alive() && frame % 2 && enterT >= 1 && now > flashUntil + 40)) draw();
     if (more) raf = requestAnimationFrame(tick);
   };
   function request() {
     if (!raf) raf = requestAnimationFrame(tick);
   }
+
+  document.addEventListener("visibilitychange", request);
 
   return {
     resize(w, h) {
@@ -258,12 +300,15 @@ export function createComputerScene(
       renderer.setSize(W, H, false);
       camera.aspect = W / H;
       camera.updateProjectionMatrix();
+      lastQuad = "";
       draw();
     },
     setProgress(p) {
+      const wasAlive = alive();
       progress = p;
       if (raf) return;
       draw();
+      if (!wasAlive && alive()) request();
     },
     setPointer(x, y) {
       tpx = x;
@@ -275,6 +320,7 @@ export function createComputerScene(
       request();
     },
     power(on) {
+      powered = on;
       monLed.material = on ? ledOn : ledOff;
       towerLed.material = on ? ledOn : ledOff;
       hddLed.material = on ? ledAmber : ledOff;
@@ -293,9 +339,13 @@ export function createComputerScene(
       update();
       return quad();
     },
-    renderNow: draw,
+    renderNow() {
+      lastQuad = "";
+      draw();
+    },
     dispose() {
       killed = true;
+      document.removeEventListener("visibilitychange", request);
       cancelAnimationFrame(raf);
       owned.forEach((o) => o.dispose());
       renderer.dispose();
