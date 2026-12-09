@@ -627,3 +627,63 @@
     animation: none !important;
   }
 }
+
+/* ---- preloader: script logo, a hairline and the real load percentage ---- */
+.loader {
+  --load: 0;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-intro);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.6rem;
+  background: #f2efe6;
+  color: #141512;
+  transition: opacity 600ms var(--ease-out, ease), visibility 0s linear 600ms;
+}
+
+.loader[data-done="1"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loaderLogo {
+  width: min(46vw, 280px);
+  height: auto;
+  animation: loader-breathe 2.6s ease-in-out infinite;
+}
+
+.loaderLine {
+  position: relative;
+  width: min(60vw, 260px);
+  height: 2px;
+  background: rgb(20 21 18 / 0.14);
+  overflow: hidden;
+}
+
+.loaderLine i {
+  position: absolute;
+  inset: 0;
+  background: #141512;
+  transform-origin: left;
+  transform: scaleX(var(--load));
+}
+
+.loaderPct {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes loader-breathe {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.86; transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loaderLogo { animation: none; }
+  .loader { transition-duration: 0ms; }
+}

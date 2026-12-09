@@ -53,6 +53,8 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
   const glass = useRef<HTMLDivElement>(null);
   const openBtn = useRef<HTMLButtonElement>(null);
   const memRef = useRef<HTMLSpanElement>(null);
+  const loader = useRef<HTMLDivElement>(null);
+  const loaderPct = useRef<HTMLSpanElement>(null);
   const [withSound, setWithSound] = useState(false);
 
   const [mode, setMode] = useState<Mode | null>(null);
@@ -344,11 +346,45 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
       three.current?.setPointer((e.clientX / W) * 2 - 1, (e.clientY / H) * 2 - 1);
     };
 
+    /* ---- preloader: logo, a line and a real percentage, until the room has loaded */
+    let shown = 0;
+    let target = 0;
+    let raf = 0;
+    let doneLoad: () => void = () => {};
+    const loaded = new Promise<void>((res) => (doneLoad = res));
+    const paint = () => {
+      shown += Math.max((target - shown) * 0.14, target > shown ? 0.004 : 0);
+      shown = Math.min(shown, target);
+      const pct = Math.round(shown * 100);
+      loader.current?.style.setProperty("--load", String(shown));
+      if (loaderPct.current) loaderPct.current.textContent = String(pct).padStart(2, "0");
+      loader.current?.setAttribute("aria-valuenow", String(pct));
+      if (shown >= 1) {
+        window.setTimeout(() => {
+          hideLoader();
+          doneLoad();
+        }, 380);
+        return;
+      }
+      raf = requestAnimationFrame(paint);
+    };
+    function setLoad(f: number) {
+      target = Math.max(target, Math.min(1, f));
+      if (!raf) raf = requestAnimationFrame(paint);
+    }
+    function hideLoader() {
+      cancelAnimationFrame(raf);
+      if (loader.current) loader.current.dataset.done = "1";
+    }
+    setLoad(0.03);
+    const loaderGuard = window.setTimeout(() => setLoad(1), 20000); // never trap anyone behind it
+
     (async () => {
       let mod: typeof import("@/lib/three/computerScene");
       try {
         mod = await import("@/lib/three/computerScene");
       } catch {
+        hideLoader();
         if (!killed) setMode("collapsed");
         return;
       }
@@ -356,8 +392,9 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
       matrixFn = mod.quadMatrix;
       let s: ComputerScene;
       try {
-        s = mod.createComputerScene(cv, { still: !cinematic, onFrame });
+        s = mod.createComputerScene(cv, { still: !cinematic, onFrame, onProgress: setLoad, onReady: () => setLoad(1) });
       } catch {
+        hideLoader();
         setMode("collapsed"); // no WebGL: straight to the hero
         return;
       }
@@ -398,7 +435,7 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
       const start = tween.scrollTrigger?.progress ?? 0;
       render(start);
       if (start > 0.02 || phase.current === "portfolio") finish();
-      else startSequence();
+      else loaded.then(() => !killed && startSequence());
       cleanup = () => {
         ro.disconnect();
         st.removeEventListener("pointermove", onPointer);
@@ -409,6 +446,8 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
 
     return () => {
       killed = true;
+      cancelAnimationFrame(raf);
+      window.clearTimeout(loaderGuard);
       clearTimers();
       cleanup?.();
       three.current?.dispose();
@@ -439,6 +478,16 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
 
   return (
     <section ref={root} className={styles.portal} aria-label="Introduction" data-audio-scene="opening" data-phase="off">
+      <div ref={loader} className={styles.loader} role="progressbar" aria-label="Loading" aria-valuemin={0} aria-valuemax={100}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.loaderLogo} src="/images/brand/logo-script.svg" alt="Vishnu Prem" width={1070} height={787} />
+        <div className={styles.loaderLine} aria-hidden="true">
+          <i />
+        </div>
+        <p className={`t-mono ${styles.loaderPct}`} aria-hidden="true">
+          <span ref={loaderPct}>00</span>%
+        </p>
+      </div>
       <div ref={stage} className={styles.stage}>
         <div ref={scene} className={styles.scene} data-nav-surface="ivory">
           <div className={styles.canvasBg} aria-hidden="true">

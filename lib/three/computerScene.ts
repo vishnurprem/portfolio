@@ -55,7 +55,13 @@ type SceneMeta = {
 
 export function createComputerScene(
   canvas: HTMLCanvasElement,
-  opts: { still?: boolean; onFrame?: (quad: Corners, screenQuad: Corners) => void; onReady?: () => void } = {},
+  opts: {
+    still?: boolean;
+    onFrame?: (quad: Corners, screenQuad: Corners) => void;
+    onReady?: () => void;
+    /** 0..1 while the room's assets download (for the preloader) */
+    onProgress?: (f: number) => void;
+  } = {},
 ): ComputerScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -101,7 +107,16 @@ export function createComputerScene(
   const owned: { dispose: () => void }[] = [ledGeo, screen.geometry, screenMat, ledOff, ledOn, ledAmber];
   let killed = false;
   const small = Math.min(window.screen.width, window.screen.height) < 820;
-  const texLoader = new THREE.TextureLoader();
+  // every asset goes through one manager so the preloader can show real progress
+  const manager = new THREE.LoadingManager();
+  let reported = 0;
+  const report = (f: number) => {
+    if (f <= reported) return;
+    reported = f;
+    opts.onProgress?.(f);
+  };
+  manager.onProgress = (_url, loaded, total) => report(0.08 + 0.87 * (loaded / Math.max(total, 1)));
+  const texLoader = new THREE.TextureLoader(manager);
   const loadTex = (file: string, flip: boolean) =>
     texLoader.loadAsync(ASSETS + file).then((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
@@ -110,11 +125,12 @@ export function createComputerScene(
       owned.push(t);
       return t;
     });
-  const draco = new DRACOLoader().setDecoderPath("/draco/");
-  const gltf = new GLTFLoader().setDRACOLoader(draco);
+  const draco = new DRACOLoader(manager).setDecoderPath("/draco/");
+  const gltf = new GLTFLoader(manager).setDRACOLoader(draco);
 
   (async () => {
     const meta: SceneMeta = await fetch(ASSETS + "scene.json").then((r) => r.json());
+    report(0.08);
     const [model, ...maps] = await Promise.all([
       gltf.loadAsync(ASSETS + "room.glb"),
       ...Object.values(meta.textures).map((n) => loadTex(`${n}${small ? "-sm" : ""}.webp`, false)),
@@ -162,6 +178,7 @@ export function createComputerScene(
       owned.push(dust, shafts);
     }
     draco.dispose();
+    report(1);
     opts.onReady?.();
     request();
   })().catch(() => {

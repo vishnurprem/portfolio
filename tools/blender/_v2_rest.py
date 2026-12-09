@@ -13,7 +13,7 @@ except NameError:
     TEX = os.path.abspath("tools/blender/textures")
 
 
-def img_mat(name, path, rough=0.85):
+def img_mat(name, path, rough=0.85, age=0.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -21,7 +21,16 @@ def img_mat(name, path, rough=0.85):
     bsdf.inputs["Roughness"].default_value = rough
     ti = nt.nodes.new("ShaderNodeTexImage")
     ti.image = bpy.data.images.load(path, check_existing=True)
-    nt.links.new(ti.outputs["Color"], bsdf.inputs["Base Color"])
+    if age > 0:  # an old print: warmer, a little faded
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = age
+        mix.inputs["B"].default_value = (1.0, 0.9, 0.74, 1)
+        nt.links.new(ti.outputs["Color"], mix.inputs["A"])
+        nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    else:
+        nt.links.new(ti.outputs["Color"], bsdf.inputs["Base Color"])
     uvn = nt.nodes.new("ShaderNodeUVMap")  # the bake adds its own UV layer: pin ours
     uvn.uv_map = "UVMap"
     nt.links.new(uvn.outputs["UV"], ti.inputs["Vector"])
@@ -325,25 +334,26 @@ box(D, switchM, 0.56, 0.4, 0.04, (-2.95, 1.05, -1.48), r=0.01, seg=2)
 box(D, switchRed, 0.09, 0.15, 0.04, (-2.95, 1.06, -1.455), r=0.01, seg=2)
 box(D, switchM, 0.14, 0.2, 0.02, (-2.95, 1.06, -1.465))
 # calendar, May 2006 (masthead lettering left out: see header note)
-CLX, CLY, CLW, CLH = 2.65, 2.6, 1.05, 1.45
-img_plane(D, img_mat("d_calendar", os.path.join(TEX, "calendar.png"), 0.85), CLW, CLH, (CLX, CLY, -1.494), rz=0.01, curl=0.025)
+CLX, CLY, CLW, CLH = 2.65, 2.55, 1.05, 1.575
+img_plane(D, img_mat("d_calendar", os.path.join(TEX, "calendar-mathrubhumi-may-2006.png"), 0.85, age=0.12), CLW, CLH, (CLX, CLY, -1.494), rz=0.01, curl=0.025)
 for ex in (-0.3, 0.3):
     rod(D, calInk, (CLX + ex, CLY + CLH / 2 - 0.02, -1.49), (CLX, CLY + CLH / 2 + 0.22, -1.47), 0.005, seg=6)
 sphere(D, calInk, 0.02, (CLX, CLY + CLH / 2 + 0.22, -1.47))
 
 
-agedPaper = noisy("d_agedpaper", 0xb8ad94, 0xd2c8b0, scale=40, rough=0.95, bump=0.01)
 
 
-def taped_card(cx, cy, w, h, label, tilt):
-    img_plane(D, agedPaper, w, h, (cx, cy, -1.493), rz=tilt, curl=0.02, nx=6, ny=8)
-    text(D, placeholderInk, label, 0.06, (cx, cy, -1.489), font="arial.ttf", rz=tilt)
+def taped_print(cx, cy, w, h, file, tilt):
+    img_plane(D, img_mat("d_" + file.split(".")[0], os.path.join(TEX, file), 0.8, age=0.18), w, h, (cx, cy, -1.493),
+              rz=tilt, curl=0.02, nx=8, ny=10)
     for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-        plane(D, tapeM, 0.16, 0.07, (cx + sx * (w / 2 - 0.02), cy + sy * (h / 2 - 0.02), -1.488), rz=tilt + sx * sy * 0.7)
+        plane(D, tapeM, 0.16, 0.07, (cx + sx * (w / 2 - 0.02), cy + sy * (h / 2 - 0.02), -1.486), rz=tilt + sx * sy * 0.7)
 
 
-taped_card(3.95, 2.62, 1.0, 1.3, "PHOTO PLACEHOLDER\nSachin Tendulkar poster\n(supply photograph)", -0.015)
-taped_card(3.95, 1.25, 1.35, 0.9, "PHOTO PLACEHOLDER\nMammootty & Mohanlal\n(supply the original photo)", 0.01)
+# Sachin Tendulkar poster and the Mammootty–Mohanlal photograph (supplied by Vishnu,
+# used exactly as given)
+taped_print(3.95, 2.62, 1.0, 1.0 * 1581 / 1242, "sachin-tendulkar.webp", -0.015)
+taped_print(3.95, 1.25, 1.3, 1.3 * 1180 / 1600, "mohanlal-mammootty.webp", 0.01)
 # shelf: Malayalam books (no lettering), Rubik's cube, film camera
 bx = SHX0 + 0.25
 for i in range(7):
