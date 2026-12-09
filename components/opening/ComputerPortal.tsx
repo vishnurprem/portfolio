@@ -355,10 +355,7 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
     // casual lines, like texting a friend who just walked in
     const LINES: [number, string][] = [
       [0, "Hey, welcome to my desk."],
-      [0.3, "Please wait while I plug in my PC…"],
-      [0.62, "Wiping the dust off the screen…"],
-      [0.88, "Almost there, it's an old machine."],
-      [1, "Okay. Here we go."],
+      [0.45, "Please wait while I plug in my PC…"],
     ];
     let lineAt = -1;
     const setLine = (f: number) => {
