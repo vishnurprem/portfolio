@@ -1238,6 +1238,50 @@ bm.faces.new(bm.verts)
 eave = from_bm("eave", bm, tileM, C_OUT_SIDE)
 eave.modifiers.new("solid", "SOLIDIFY").thickness = 0.12
 
+# ---- the view: Vishnu's photograph of the backwaters at golden hour ----------
+# (replaces the procedural near/far landscape in renders; that geometry stays in
+#  the file, hidden, for reference). A large plane outside the main window, the
+#  photo in the middle and mirrored beyond its edges so no border ever shows.
+try:
+    _here = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    _here = os.path.abspath("tools/blender")
+PHOTO = os.path.join(_here, "assets", "kerala-backwaters-golden-hour.png")
+PHOTO_Z, PHOTO_W = -12.0, 9.0
+PHOTO_H = PHOTO_W * 941 / 1672
+_s = (9.0 - PHOTO_Z) / (9.0 - WZ0)  # hero camera sits at z = 9, y = 2.1
+PHOTO_C = (0.0 + ((OX0 + OX1) / 2 - 0.0) * _s, 2.1 + ((OY0 + OY1) / 2 - 2.1) * _s, PHOTO_Z)
+PHOTO_K = 2.0  # card is PHOTO_K x the photo; the rest is mirrored
+C_PHOTO = coll("08d_Exterior_Photo", C_OUT)
+pm = bpy.data.materials.new("o_photo")
+pm.use_nodes = True
+_nt = pm.node_tree
+_nt.nodes.remove(_nt.nodes["Principled BSDF"])
+_tc = _nt.nodes.new("ShaderNodeTexCoord")
+_mp = _nt.nodes.new("ShaderNodeMapping")
+_mp.inputs["Scale"].default_value = (PHOTO_K, PHOTO_K, 1)
+_mp.inputs["Location"].default_value = ((1 - PHOTO_K) / 2, (1 - PHOTO_K) / 2, 0)
+_nt.links.new(_tc.outputs["UV"], _mp.inputs["Vector"])
+_ti = _nt.nodes.new("ShaderNodeTexImage")
+_ti.image = bpy.data.images.load(PHOTO, check_existing=True)
+_ti.extension = "MIRROR"
+_nt.links.new(_mp.outputs["Vector"], _ti.inputs["Vector"])
+_em = _nt.nodes.new("ShaderNodeEmission")
+_em.inputs["Strength"].default_value = 1.0
+_nt.links.new(_ti.outputs["Color"], _em.inputs["Color"])
+_nt.links.new(_em.outputs[0], _nt.nodes["Material Output"].inputs["Surface"])
+_bm = bmesh.new()
+_hw, _hh = PHOTO_W * PHOTO_K / 2, PHOTO_H * PHOTO_K / 2
+_vs = [_bm.verts.new(T(x, y, 0)) for x, y in ((-_hw, -_hh), (_hw, -_hh), (_hw, _hh), (-_hw, _hh))]
+_f = _bm.faces.new(_vs)
+_uv = _bm.loops.layers.uv.new("UVMap")
+for _l, _c in zip(_f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+    _l[_uv].uv = _c
+photo_ob = from_bm("ViewPhoto", _bm, pm, C_PHOTO)
+photo_ob.location = T(*PHOTO_C)
+C_OUT_NEAR.hide_render = True
+C_OUT_FAR.hide_render = True
+
 # ================================================================ LIGHT
 world = bpy.data.worlds.new("World")
 scene.world = world
@@ -1373,55 +1417,24 @@ import json
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "kerala_room.blend"), compress=True)
 meta = {"camera": {"position": CAM_POS, "target": CAM_TGT, "lens": 38, "sensor": 36}, "cards": []}
 
-# 1) outdoor backdrop as layered cards (near foliage with alpha, far backwater + sky)
-P = Vector(CAM_POS)
-WIN_C = Vector((midX, (OY0 + OY1) / 2, WZ0))
-WIN_W, WIN_H = OX1 - OX0, OY1 - OY0
-interior = (C_ARCH, C_FURN, C_COMP, C_PERI, C_ACC, C_DECOR, C_PLANT, C_SHELL, C_LIVE, C_ATMO)
-card_cam_d = bpy.data.cameras.new("Cam_Card")
-card_cam_d.sensor_fit = "HORIZONTAL"
-card_cam = link(bpy.data.objects.new("Cam_Card", card_cam_d), C_CAMS)
-card_cam.location = T(*P)
-card_cam.rotation_euler = T(0, 0, -1).to_track_quat("-Z", "Y").to_euler()
-card_cam_d.clip_end = 5000
-hide(interior, True)
-hide((C_OUT_SIDE,), True)
-scene.camera = card_cam
-haze = wn.new("ShaderNodeVolumePrincipled")
-haze.inputs["Density"].default_value = 0.00012
-haze.inputs["Color"].default_value = (0.86, 0.9, 0.95, 1)
-haze.inputs["Anisotropy"].default_value = 0.5
-for name, zc, show, alpha, margin in (("near", -20.0, C_OUT_NEAR, True, 2.5), ("far", -150.0, C_OUT_FAR, False, 2.6)):
-    s = (P.z - zc) / (P.z - WIN_C.z)
-    cx = P.x + (WIN_C.x - P.x) * s
-    cy = P.y + (WIN_C.y - P.y) * s
-    W, H = WIN_W * s * margin, WIN_H * s * margin
-    D_ = P.z - zc
-    card_cam_d.angle_x = 2 * math.atan(W / 2 / D_)
-    card_cam_d.shift_x = (cx - P.x) / W
-    card_cam_d.shift_y = (cy - P.y) / W
-    hide((C_OUT_NEAR, C_OUT_FAR), True)
-    hide((show,), False)
-    scene.render.film_transparent = alpha
-    scene.render.resolution_x = 2048
-    scene.render.resolution_y = int(2048 * H / W)
-    scene.cycles.samples = max(64, SAMPLES // 2)
-    st = scene.render.image_settings
-    st.file_format = "WEBP"
-    st.quality = 86
-    st.color_mode = "RGBA" if alpha else "RGB"
-    scene.render.filepath = os.path.join(OUT, f"view-{name}.webp")
-    bpy.ops.render.render(write_still=True)
-    print("WROTE", scene.render.filepath)
-    meta["cards"].append({"name": name, "file": f"view-{name}.webp", "center": [cx, cy, zc], "size": [W, H], "alpha": alpha})
-for lk in list(wn["World Output"].inputs["Volume"].links):
-    wl.remove(lk)
-scene.render.film_transparent = False
-hide(interior, False)
-hide((C_OUT_NEAR, C_OUT_FAR, C_OUT_SIDE), False)
-scene.camera = cam
-scene.render.resolution_x = 1920
-scene.render.resolution_y = 1080
+# 1) the window view: Vishnu's photograph, saved as a web image (no grading)
+_vt = scene.view_settings.view_transform
+_look = scene.view_settings.look
+_exp = scene.view_settings.exposure
+scene.view_settings.view_transform = "Standard"
+scene.view_settings.look = "None"
+scene.view_settings.exposure = 0.0
+st = scene.render.image_settings
+st.file_format = "WEBP"
+st.quality = 90
+st.color_mode = "RGB"
+bpy.data.images.load(PHOTO, check_existing=True).save_render(os.path.join(OUT, "view-photo.webp"), scene=scene)
+scene.view_settings.view_transform = _vt
+scene.view_settings.look = _look
+scene.view_settings.exposure = _exp
+meta["cards"].append({"name": "photo", "file": "view-photo.webp", "center": list(PHOTO_C),
+                      "size": [PHOTO_W, PHOTO_H], "alpha": False, "mirror": PHOTO_K})
+print("WROTE view-photo.webp")
 
 # 2) bake: one texture per group
 scene.cycles.samples = SAMPLES

@@ -5,55 +5,24 @@ import json
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "kerala_room.blend"), compress=True)
 meta = {"camera": {"position": CAM_POS, "target": CAM_TGT, "lens": 38, "sensor": 36}, "cards": []}
 
-# 1) outdoor backdrop as layered cards (near foliage with alpha, far backwater + sky)
-P = Vector(CAM_POS)
-WIN_C = Vector((midX, (OY0 + OY1) / 2, WZ0))
-WIN_W, WIN_H = OX1 - OX0, OY1 - OY0
-interior = (C_ARCH, C_FURN, C_COMP, C_PERI, C_ACC, C_DECOR, C_PLANT, C_SHELL, C_LIVE, C_ATMO)
-card_cam_d = bpy.data.cameras.new("Cam_Card")
-card_cam_d.sensor_fit = "HORIZONTAL"
-card_cam = link(bpy.data.objects.new("Cam_Card", card_cam_d), C_CAMS)
-card_cam.location = T(*P)
-card_cam.rotation_euler = T(0, 0, -1).to_track_quat("-Z", "Y").to_euler()
-card_cam_d.clip_end = 5000
-hide(interior, True)
-hide((C_OUT_SIDE,), True)
-scene.camera = card_cam
-haze = wn.new("ShaderNodeVolumePrincipled")
-haze.inputs["Density"].default_value = 0.00012
-haze.inputs["Color"].default_value = (0.86, 0.9, 0.95, 1)
-haze.inputs["Anisotropy"].default_value = 0.5
-for name, zc, show, alpha, margin in (("near", -20.0, C_OUT_NEAR, True, 2.5), ("far", -150.0, C_OUT_FAR, False, 2.6)):
-    s = (P.z - zc) / (P.z - WIN_C.z)
-    cx = P.x + (WIN_C.x - P.x) * s
-    cy = P.y + (WIN_C.y - P.y) * s
-    W, H = WIN_W * s * margin, WIN_H * s * margin
-    D_ = P.z - zc
-    card_cam_d.angle_x = 2 * math.atan(W / 2 / D_)
-    card_cam_d.shift_x = (cx - P.x) / W
-    card_cam_d.shift_y = (cy - P.y) / W
-    hide((C_OUT_NEAR, C_OUT_FAR), True)
-    hide((show,), False)
-    scene.render.film_transparent = alpha
-    scene.render.resolution_x = 2048
-    scene.render.resolution_y = int(2048 * H / W)
-    scene.cycles.samples = max(64, SAMPLES // 2)
-    st = scene.render.image_settings
-    st.file_format = "WEBP"
-    st.quality = 86
-    st.color_mode = "RGBA" if alpha else "RGB"
-    scene.render.filepath = os.path.join(OUT, f"view-{name}.webp")
-    bpy.ops.render.render(write_still=True)
-    print("WROTE", scene.render.filepath)
-    meta["cards"].append({"name": name, "file": f"view-{name}.webp", "center": [cx, cy, zc], "size": [W, H], "alpha": alpha})
-for lk in list(wn["World Output"].inputs["Volume"].links):
-    wl.remove(lk)
-scene.render.film_transparent = False
-hide(interior, False)
-hide((C_OUT_NEAR, C_OUT_FAR, C_OUT_SIDE), False)
-scene.camera = cam
-scene.render.resolution_x = 1920
-scene.render.resolution_y = 1080
+# 1) the window view: Vishnu's photograph, saved as a web image (no grading)
+_vt = scene.view_settings.view_transform
+_look = scene.view_settings.look
+_exp = scene.view_settings.exposure
+scene.view_settings.view_transform = "Standard"
+scene.view_settings.look = "None"
+scene.view_settings.exposure = 0.0
+st = scene.render.image_settings
+st.file_format = "WEBP"
+st.quality = 90
+st.color_mode = "RGB"
+bpy.data.images.load(PHOTO, check_existing=True).save_render(os.path.join(OUT, "view-photo.webp"), scene=scene)
+scene.view_settings.view_transform = _vt
+scene.view_settings.look = _look
+scene.view_settings.exposure = _exp
+meta["cards"].append({"name": "photo", "file": "view-photo.webp", "center": list(PHOTO_C),
+                      "size": [PHOTO_W, PHOTO_H], "alpha": False, "mirror": PHOTO_K})
+print("WROTE view-photo.webp")
 
 # 2) bake: one texture per group
 scene.cycles.samples = SAMPLES

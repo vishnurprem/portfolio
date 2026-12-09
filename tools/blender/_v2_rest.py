@@ -521,6 +521,50 @@ bm.faces.new(bm.verts)
 eave = from_bm("eave", bm, tileM, C_OUT_SIDE)
 eave.modifiers.new("solid", "SOLIDIFY").thickness = 0.12
 
+# ---- the view: Vishnu's photograph of the backwaters at golden hour ----------
+# (replaces the procedural near/far landscape in renders; that geometry stays in
+#  the file, hidden, for reference). A large plane outside the main window, the
+#  photo in the middle and mirrored beyond its edges so no border ever shows.
+try:
+    _here = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    _here = os.path.abspath("tools/blender")
+PHOTO = os.path.join(_here, "assets", "kerala-backwaters-golden-hour.png")
+PHOTO_Z, PHOTO_W = -12.0, 9.0
+PHOTO_H = PHOTO_W * 941 / 1672
+_s = (9.0 - PHOTO_Z) / (9.0 - WZ0)  # hero camera sits at z = 9, y = 2.1
+PHOTO_C = (0.0 + ((OX0 + OX1) / 2 - 0.0) * _s, 2.1 + ((OY0 + OY1) / 2 - 2.1) * _s, PHOTO_Z)
+PHOTO_K = 2.0  # card is PHOTO_K x the photo; the rest is mirrored
+C_PHOTO = coll("08d_Exterior_Photo", C_OUT)
+pm = bpy.data.materials.new("o_photo")
+pm.use_nodes = True
+_nt = pm.node_tree
+_nt.nodes.remove(_nt.nodes["Principled BSDF"])
+_tc = _nt.nodes.new("ShaderNodeTexCoord")
+_mp = _nt.nodes.new("ShaderNodeMapping")
+_mp.inputs["Scale"].default_value = (PHOTO_K, PHOTO_K, 1)
+_mp.inputs["Location"].default_value = ((1 - PHOTO_K) / 2, (1 - PHOTO_K) / 2, 0)
+_nt.links.new(_tc.outputs["UV"], _mp.inputs["Vector"])
+_ti = _nt.nodes.new("ShaderNodeTexImage")
+_ti.image = bpy.data.images.load(PHOTO, check_existing=True)
+_ti.extension = "MIRROR"
+_nt.links.new(_mp.outputs["Vector"], _ti.inputs["Vector"])
+_em = _nt.nodes.new("ShaderNodeEmission")
+_em.inputs["Strength"].default_value = 1.0
+_nt.links.new(_ti.outputs["Color"], _em.inputs["Color"])
+_nt.links.new(_em.outputs[0], _nt.nodes["Material Output"].inputs["Surface"])
+_bm = bmesh.new()
+_hw, _hh = PHOTO_W * PHOTO_K / 2, PHOTO_H * PHOTO_K / 2
+_vs = [_bm.verts.new(T(x, y, 0)) for x, y in ((-_hw, -_hh), (_hw, -_hh), (_hw, _hh), (-_hw, _hh))]
+_f = _bm.faces.new(_vs)
+_uv = _bm.loops.layers.uv.new("UVMap")
+for _l, _c in zip(_f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+    _l[_uv].uv = _c
+photo_ob = from_bm("ViewPhoto", _bm, pm, C_PHOTO)
+photo_ob.location = T(*PHOTO_C)
+C_OUT_NEAR.hide_render = True
+C_OUT_FAR.hide_render = True
+
 # ================================================================ LIGHT
 world = bpy.data.worlds.new("World")
 scene.world = world

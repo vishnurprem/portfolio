@@ -49,7 +49,7 @@ export type ComputerScene = {
 };
 
 type SceneMeta = {
-  cards: { name: string; file: string; center: [number, number, number]; size: [number, number]; alpha: boolean }[];
+  cards: { name: string; file: string; center: [number, number, number]; size: [number, number]; alpha: boolean; mirror?: number }[];
   textures: Record<string, string>;
 };
 
@@ -138,8 +138,16 @@ export function createComputerScene(
       (key === "Computer" ? lift : root).attach(m);
     }
     meta.cards.forEach((c, i) => {
+      // the photo sits in the middle of a larger card, mirrored past its edges,
+      // so no border shows from any camera on the push-in
+      const k = c.mirror ?? 1;
+      if (k > 1) {
+        cards[i].wrapS = cards[i].wrapT = THREE.MirroredRepeatWrapping;
+        cards[i].repeat.set(k, k);
+        cards[i].offset.set((1 - k) / 2, (1 - k) / 2);
+      }
       const mat = new THREE.MeshBasicMaterial({ map: cards[i], transparent: c.alpha, depthWrite: !c.alpha, toneMapped: false });
-      const geo = new THREE.PlaneGeometry(c.size[0], c.size[1]);
+      const geo = new THREE.PlaneGeometry(c.size[0] * k, c.size[1] * k);
       owned.push(mat, geo);
       if (motion) animateCard(mat, clock, c.name);
       const card = new THREE.Mesh(geo, mat);
