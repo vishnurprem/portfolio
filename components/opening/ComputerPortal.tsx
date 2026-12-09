@@ -589,13 +589,13 @@ export function ComputerPortal({ children }: { children: React.ReactNode }) {
                 </ul>
                 <div className={styles.taskbar}>
                   <span className={styles.start}>start</span>
-                  <span className={styles.taskItem}>VISHNU.EXE</span>
+                  <span className={styles.taskItem}>vishnu_final_finaloffinal1.exe</span>
                   <span className={styles.tray}>5:27 PM</span>
                 </div>
               </div>
               <div className={styles.win} role="dialog" aria-labelledby="os-title" aria-describedby="os-desc">
                 <div className={styles.titlebar}>
-                  <span>VISHNU.EXE</span>
+                  <span className={styles.winName}>vishnu_final_finaloffinal1.exe</span>
                   <span className={styles.winBtns} aria-hidden="true">
                     <i>_</i>
                     <i>×</i>
