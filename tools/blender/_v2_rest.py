@@ -352,7 +352,7 @@ def taped_print(cx, cy, w, h, file, tilt):
 
 # Sachin Tendulkar poster and the Mammootty–Mohanlal photograph (supplied by Vishnu,
 # used exactly as given)
-taped_print(3.95, 2.62, 1.0, 1.0 * 1581 / 1242, "sachin-tendulkar.webp", -0.015)
+taped_print(3.95, 2.64, 0.85, 0.85 * 1500 / 944, "sachin-tendulkar.webp", -0.015)
 taped_print(3.95, 1.25, 1.3, 1.3 * 1180 / 1600, "mohanlal-mammootty.webp", 0.01)
 # shelf: Malayalam books (no lettering), Rubik's cube, film camera
 bx = SHX0 + 0.25
