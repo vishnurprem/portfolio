@@ -20,8 +20,8 @@
 .inner {
   display: grid;
   justify-items: center;
-  gap: 1.1rem;
-  width: min(84vw, 440px);
+  gap: 0.5rem;
+  width: min(90vw, calc(62svh * 4 / 3), 640px);
   transition:
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.45s ease;
@@ -31,8 +31,51 @@
   opacity: 0;
 }
 
+/* the old PC; the stage is what the camera zooms */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.pc {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trace 0.9s cubic-bezier(0.45, 0, 0.3, 1) forwards;
+  animation-delay: var(--d);
+}
+.hatch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: hatchIn 0.8s ease 2s forwards;
+}
+@keyframes hatchIn {
+  to {
+    opacity: 0.45;
+  }
+}
+.screen {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+/* the logo traces on the screen once the PC is drawn */
 .logo {
-  width: min(62vw, 300px);
+  width: 74%;
 }
 .logo svg {
   width: 100%;
@@ -50,17 +93,17 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation:
-    trace 2.2s cubic-bezier(0.45, 0, 0.25, 1) forwards,
-    inkIn 0.7s ease 2s forwards;
+    trace 1.8s cubic-bezier(0.45, 0, 0.25, 1) 1.5s forwards,
+    inkIn 0.6s ease 3.1s forwards;
 }
 .logo path:nth-child(2) {
-  animation-delay: 0.25s, 2.1s;
+  animation-delay: 1.65s, 3.2s;
 }
 .logo path:nth-child(3) {
-  animation-delay: 0.5s, 2.2s;
+  animation-delay: 1.8s, 3.3s;
 }
 .logo path:nth-child(4) {
-  animation-delay: 0.75s, 2.3s;
+  animation-delay: 1.95s, 3.4s;
 }
 @keyframes trace {
   to {
@@ -76,7 +119,7 @@
 
 .line {
   min-height: 1.3em;
-  margin: 0.6rem 0 0;
+  margin: 0.2rem 0 0;
   font-family: var(--hand);
   font-size: clamp(1.35rem, 3.6vw, 1.7rem);
   line-height: 1.2;
@@ -101,7 +144,7 @@
   display: grid;
   justify-items: center;
   gap: 0.6rem;
-  margin-top: 1.4rem;
+  margin-top: 0.8rem;
   opacity: 0;
   transform: translateY(8px);
   transition:
@@ -155,6 +198,40 @@
   transform: translateX(3px);
 }
 
+.scrollStart {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-family: var(--hand);
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+.scrollStart span {
+  padding: 0 0.2em;
+  background: linear-gradient(transparent 58%, var(--accent) 58% 90%, transparent 90%);
+}
+.scrollStart svg {
+  width: 14px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: nudge 1.8s ease-in-out infinite;
+}
+.scrollStart:focus {
+  outline: none;
+}
+.scrollStart:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 .or {
   display: grid;
   justify-items: center;
@@ -180,12 +257,30 @@
   }
 }
 
+/* zooming in: the words step aside, the camera does the rest */
+.loader[data-zoom="true"] .line,
+.loader[data-zoom="true"] .actions {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.4s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .loader,
   .inner,
   .actions,
   .start path {
     transition: none;
+  }
+  .ink,
+  .hatch {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .hatch {
+    opacity: 0.45;
   }
   .logo path {
     animation: none;
@@ -197,7 +292,8 @@
     stroke-dashoffset: 0;
   }
   .caret,
-  .or svg {
+  .or svg,
+  .scrollStart svg {
     animation: none;
   }
 }

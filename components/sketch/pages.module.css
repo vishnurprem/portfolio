@@ -183,6 +183,17 @@
     transform 1s var(--ease);
   transition-delay: calc(0.25s + var(--e, 0) * 0.12s);
 }
+/* coming from the preloader, the hero logo is handed over in place: no entrance of its own */
+:global(html[data-handoff]) .heroName.enter {
+  transform: none;
+  transition: none;
+}
+:global(html[data-handoff="flying"]) .heroName.enter {
+  opacity: 0;
+}
+:global(html[data-handoff="done"]) .heroName.enter {
+  opacity: 1;
+}
 :global(html[data-entered="true"]) .heroScribble path {
   stroke-dashoffset: 0;
   transition-delay: 0.9s;
