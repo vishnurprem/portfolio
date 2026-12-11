@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import s from "./pages.module.css";
 
 /**
@@ -11,7 +11,7 @@ import s from "./pages.module.css";
  * they read as cord, not a stick. Reduced motion: it simply hangs still.
  */
 
-const STRAP = 150; // strap length in px (svg units)
+const STRAP = 230; // strap length in px (svg units)
 const W = 60; // svg width
 
 // pencil strands: [top x offset, bottom x offset, bow]
@@ -22,8 +22,21 @@ const STRANDS: [number, number, number][] = [
   [12, 2.5, 6],
 ];
 
+/** Self-roasts. A tap deals the next one. */
+const ROASTS = [
+  "Moves things 2px to the left. Calls it a redesign.",
+  "Wears sunglasses indoors. Says it's for the contrast ratio.",
+  "Names files final_final_v3. Means it every time.",
+  "Hair takes longer to set up than the design system.",
+  "Will fix your kerning. Nobody asked.",
+  "Says “let's keep it simple”, then adds one more animation.",
+];
+
 export function HangingBadge() {
   const swing = useRef<HTMLDivElement>(null);
+  const [roast, setRoast] = useState(0);
+  const dragged = useRef(false);
+  const kickRef = useRef<(v: number) => void>(() => {});
   const paths = useRef<(SVGPathElement | null)[]>([]);
 
   useEffect(() => {
@@ -76,6 +89,9 @@ export function HangingBadge() {
     let pivotY = 0;
     let prevTheta = 0;
     let prevT = 0;
+    let grabOffset = 0;
+    let downX = 0;
+    let downY = 0;
     // CSS rotate is clockwise, which swings the card's bottom to the left
     const angleTo = (x: number, y: number) =>
       Math.max(-1.1, Math.min(1.1, Math.atan2(-(x - pivotX), Math.max(1, y - pivotY))));
@@ -86,14 +102,20 @@ export function HangingBadge() {
       pivotX = top.left + top.width / 2;
       pivotY = top.top;
       dragging = true;
+      dragged.current = false;
+      downX = e.clientX;
+      downY = e.clientY;
+      grabOffset = angleTo(e.clientX, e.clientY) - theta;
       prevTheta = theta;
       prevT = performance.now();
       card?.setPointerCapture(e.pointerId);
     };
     const move = (e: PointerEvent) => {
       if (!dragging) return;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) dragged.current = true;
+      if (!dragged.current) return;
       const now = performance.now();
-      const next = angleTo(e.clientX, e.clientY);
+      const next = Math.max(-1.1, Math.min(1.1, angleTo(e.clientX, e.clientY) - grabOffset));
       const dt = Math.max(0.008, (now - prevT) / 1000);
       omega = (next - prevTheta) / dt;
       theta = next;
@@ -102,8 +124,9 @@ export function HangingBadge() {
     };
     const up = () => {
       dragging = false;
-      omega = Math.max(-8, Math.min(8, omega));
+      if (dragged.current) omega = Math.max(-8, Math.min(8, omega));
     };
+    kickRef.current = (v) => (omega += v);
     card?.addEventListener("pointerdown", down);
     card?.addEventListener("pointermove", move);
     card?.addEventListener("pointerup", up);
@@ -170,8 +193,17 @@ export function HangingBadge() {
           <circle cx={W / 2} cy={STRAP + 2} r="2" />
           <path d={`M${W / 2 - 4} ${STRAP + 8} L${W / 2 - 4} ${STRAP + 24} M${W / 2 + 4} ${STRAP + 8} L${W / 2 + 4} ${STRAP + 24}`} />
         </svg>
-        <div className={s.badgeCard} data-grab>
-          <span className={s.badgeHello}>hello, my name is</span>
+        <button
+          type="button"
+          className={s.badgeCard}
+          data-grab
+          onClick={() => {
+            if (dragged.current) return;
+            setRoast((r) => (r + 1) % ROASTS.length);
+            kickRef.current(Math.random() > 0.5 ? 1.4 : -1.4);
+          }}
+        >
+          <span className={s.badgeHello}>official visitor pass</span>
           <Image
             src="/images/sketch-face-ink.webp"
             alt="A black ink caricature of Vishnu: swept-up hair, sunglasses and a big grin."
@@ -182,9 +214,11 @@ export function HangingBadge() {
             draggable={false}
             priority
           />
-          <strong className={s.badgeName}>Vishnu R Prem</strong>
-          <span className={s.badgeRole}>Product Designer</span>
-        </div>
+          <span className={s.badgeRoast} aria-live="polite">
+            {ROASTS[roast]}
+          </span>
+          <span className={s.badgeRole}>tap for another roast</span>
+        </button>
       </div>
     </div>
   );

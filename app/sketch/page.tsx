@@ -6,9 +6,10 @@ import { profile } from "@/content/profile";
 import { caseStudies, principles } from "@/content/sketch";
 import { IntroGate } from "@/components/sketch/IntroGate";
 import { INTRO_KEY } from "@/components/sketch/introKey";
-import { Doodle, Scribble } from "@/components/sketch/Doodles";
+import { Doodle } from "@/components/sketch/Doodles";
 import { MoreWorkList } from "@/components/sketch/MoreWork";
 import { HangingBadge } from "@/components/sketch/HangingBadge";
+import { HeroLogo } from "@/components/sketch/HeroLogo";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = { title: { absolute: "Vishnu R Prem — Product Designer" } };
@@ -42,8 +43,8 @@ export default function SketchHome() {
             hi, I&apos;m
           </p>
           <h1 id="hero-title" className={`${s.heroName} ${s.enter}`} style={{ ["--e" as string]: 1 }}>
-            Vishnu R Prem
-            <Scribble className={s.heroScribble} />
+            <span className="sr-only">Vishnu R Prem</span>
+            <HeroLogo />
           </h1>
           <p className={`${s.heroRole} ${s.enter}`} style={{ ["--e" as string]: 2 }}>
             Product Designer <span aria-hidden="true">·</span> {profile.location}

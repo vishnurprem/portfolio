@@ -32,12 +32,14 @@ export function SketchNav() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setHidden(y > 120 && y > lastY.current);
+      // on the home page the nav stays put until the hero logo has docked into it
+      const threshold = pathname === "/sketch" ? window.innerHeight * 0.6 : 120;
+      setHidden(y > threshold && y > lastY.current);
       lastY.current = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -48,7 +50,7 @@ export function SketchNav() {
 
   return (
     <header className={styles.nav} data-hidden={hidden && !open ? "true" : "false"} data-open={open ? "true" : "false"}>
-      <Link href="/sketch" className={styles.logo} aria-label="Vishnu R Prem, home">
+      <Link href="/sketch" className={styles.logo} aria-label="Vishnu R Prem, home" data-nav-logo>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/brand/logo-script.svg" alt="" width={1070} height={787} />
       </Link>

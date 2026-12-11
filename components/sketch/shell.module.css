@@ -126,6 +126,13 @@
   width: auto;
   height: clamp(30px, 3.6vw, 40px);
 }
+/* on the home page the hero logo flies up into this spot; hide this one until it lands */
+.logo img {
+  transition: opacity 0.15s linear;
+}
+:global(html[data-hero-logo="away"]) .logo img {
+  opacity: 0;
+}
 
 .links {
   display: flex;
