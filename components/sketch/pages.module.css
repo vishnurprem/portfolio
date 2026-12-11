@@ -1496,3 +1496,89 @@
     transition: none;
   }
 }
+
+/* ---- Contact form ------------------------------------------------------------------------ */
+.form {
+  display: grid;
+  gap: 1.4rem;
+  max-width: 46rem;
+}
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+@media (max-width: 640px) {
+  .formRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+.field span {
+  font-family: var(--hand);
+  font-size: 1.25rem;
+  color: var(--ink-soft);
+}
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.7rem 0.1rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  resize: vertical;
+}
+.field textarea {
+  padding: 0.8rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px 12px 9px 11px;
+}
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  box-shadow: 0 3px 0 var(--accent);
+}
+.field textarea:focus {
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.field input:user-invalid,
+.field textarea:user-invalid {
+  border-color: #b3261e;
+}
+/* honeypot: off-screen, not display:none (some bots skip hidden fields) */
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.formFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+.formFoot .btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+.formStatus {
+  margin: 0;
+  font-family: var(--hand);
+  font-size: 1.3rem;
+}
+.formStatus[data-kind="sent"] {
+  padding: 0 0.3em;
+  background: linear-gradient(transparent 50%, var(--accent) 50% 92%, transparent 92%);
+}
+.formStatus[data-kind="error"] {
+  color: #b3261e;
+}

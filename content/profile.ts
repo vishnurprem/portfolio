@@ -18,7 +18,8 @@ export const profile = {
   siteUrl: "https://www.vishnurprem.com",
 
   // ---- Contact: as published on the live vishnurprem.com (checked 2026-12-11)
-  email: "vishnurprem@gmail.com" as string | null,
+  // kept off the site on purpose: people reach Vishnu through the contact form
+  email: null as string | null,
   linkedin: "https://www.linkedin.com/in/vishnurp/" as string | null,
   behance: "https://www.behance.net/vishnurprem" as string | null,
   dribbble: "https://dribbble.com/vishnurprem" as string | null,

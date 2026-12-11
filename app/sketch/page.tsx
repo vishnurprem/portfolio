@@ -58,11 +58,9 @@ export default function SketchHome() {
             <Link href="#work" className={s.btn}>
               See selected work <span aria-hidden="true">↓</span>
             </Link>
-            {profile.email && (
-              <a href={`mailto:${profile.email}`} className={s.btnGhost}>
-                Say hello
-              </a>
-            )}
+            <Link href="/sketch/contact" className={s.btnGhost}>
+              Say hello
+            </Link>
           </p>
         </div>
 
@@ -174,11 +172,9 @@ export default function SketchHome() {
           Looking for a product designer who can own the work end to end? I&apos;d love to hear what you&apos;re building.
         </p>
         <p className={s.ctaRow}>
-          {profile.email && (
-            <a href={`mailto:${profile.email}`} className={s.btn}>
-              {profile.email}
-            </a>
-          )}
+          <Link href="/sketch/contact" className={s.btn}>
+            Write to me <span aria-hidden="true">→</span>
+          </Link>
           <Link href="/sketch/about" className={s.btnGhost}>
             More about me
           </Link>

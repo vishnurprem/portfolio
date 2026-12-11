@@ -1,6 +1,6 @@
 import { profile } from "@/content/profile";
 import { Scribble } from "@/components/sketch/Doodles";
-import { CopyEmail } from "@/components/sketch/CopyEmail";
+import { ContactForm } from "@/components/sketch/ContactForm";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = {
@@ -25,17 +25,14 @@ export default function ContactPage() {
           <Scribble />
         </h1>
         <p className={s.pageLead}>
-          Hiring for a product design role, or building something that needs one? Write to me.
+          Hiring for a product design role, or building something that needs one? Write to me. It lands straight
+          in my inbox.
         </p>
-        {profile.email && (
-          <>
-            <a href={`mailto:${profile.email}`} className={s.contactBig}>
-              {profile.email}
-            </a>
-            <CopyEmail email={profile.email} />
-          </>
-        )}
       </header>
+
+      <section className={s.container} aria-label="Contact form" style={{ marginTop: "clamp(2.5rem, 6vw, 4rem)" }} data-reveal>
+        <ContactForm />
+      </section>
 
       <section className={s.container} aria-label="Elsewhere" style={{ marginTop: "clamp(4rem, 9vw, 7rem)" }}>
         <ul className={s.contactLinks}>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Caveat } from "next/font/google";
 import { profile } from "@/content/profile";
 import { RevealObserver, SketchNav } from "@/components/sketch/SketchChrome";
@@ -36,11 +37,9 @@ export default function SketchLayout({ children }: { children: React.ReactNode }
             The coffee&apos;s on me.
           </p>
           <ul className={styles.footerLinks}>
-            {profile.email && (
-              <li>
-                <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              </li>
-            )}
+            <li>
+              <Link href="/sketch/contact">Write to me</Link>
+            </li>
             {profile.linkedin && (
               <li>
                 <a href={profile.linkedin} target="_blank" rel="noreferrer">
