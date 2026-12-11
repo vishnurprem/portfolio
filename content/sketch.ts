@@ -104,7 +104,7 @@ export const caseStudies: CaseStudy[] = [
           {
             type: "phones",
             figures: [
-              phone("v3-landing", "Speed Radio landing screen: the logo, the line Spoken clips. Under a minute., and a fan of app screens with clip cards floating above them.", "Landing.", 465, 891),
+              phone("v4-landing", "Speed Radio landing screen: the logo, the line Spoken clips. Under a minute., a fan of app screens with clip cards floating above them, and a Sign in with Google button.", "Landing.", 900, 2000),
               phone("v2-home", "Home: story bubbles across the top and a playing clip with its caption, likes, comments and share.", "Home."),
               phone("v2-find-people", "Find people: a search field, optional contacts, and suggestions mixing Stations and people with Follow buttons.", "Find people."),
               phone("v2-web-home", "The same home in a mobile browser at speedradio.app.", "Mobile web.", 390, 900),
