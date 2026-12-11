@@ -3,10 +3,12 @@ import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { profile } from "@/content/profile";
-import { caseStudies, moreWork, principles } from "@/content/sketch";
+import { caseStudies, principles } from "@/content/sketch";
 import { IntroGate } from "@/components/sketch/IntroGate";
 import { INTRO_KEY } from "@/components/sketch/introKey";
 import { Doodle, Scribble } from "@/components/sketch/Doodles";
+import { MoreWorkList } from "@/components/sketch/MoreWork";
+import { HangingBadge } from "@/components/sketch/HangingBadge";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = { title: { absolute: "Vishnu R Prem — Product Designer" } };
@@ -63,6 +65,8 @@ export default function SketchHome() {
           </p>
         </div>
 
+        <HangingBadge />
+
         <div className={s.doodles} aria-hidden="true">
           <Doodle shape="star" className={s.d1} />
           <Doodle shape="spiral" className={s.d2} />
@@ -90,7 +94,7 @@ export default function SketchHome() {
         <header className={s.sectionHead} data-reveal>
           <p className={s.hand}>selected work</p>
           <h2 id="work-title" className={s.h2}>
-            Two products, start to finish.
+            Four products, start to finish.
           </h2>
         </header>
 
@@ -150,27 +154,7 @@ export default function SketchHome() {
             More work.
           </h2>
         </header>
-        <div className={s.moreGrid}>
-          {moreWork.map((g) => (
-            <div key={g.group} data-reveal>
-              <h3 className={s.moreGroup}>{g.group}</h3>
-              <ul className={s.moreList}>
-                {g.items.map((it) => (
-                  <li key={it.title + it.note}>
-                    <a href={it.href} target="_blank" rel="noreferrer">
-                      <span className={s.moreTitle}>{it.title}</span>
-                      <span className={s.moreNote}>{it.note}</span>
-                      <span className={s.moreArrow} aria-hidden="true">
-                        ↗
-                      </span>
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <MoreWorkList />
       </section>
 
       {/* ---- Coffee ---- */}

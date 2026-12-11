@@ -1,0 +1,118 @@
+import Image from "next/image";
+import type { Block, Figure } from "@/content/sketch";
+import s from "./pages.module.css";
+
+export function Fig({ f, wide = false }: { f: Figure; wide?: boolean }) {
+  return (
+    <figure className={`${s.figure} ${wide ? s.figureWide : ""}`} data-reveal>
+      <Image src={f.src} alt={f.alt} width={f.w} height={f.h} sizes="(max-width: 1000px) 92vw, 64rem" />
+      {f.caption && <figcaption>{f.caption}</figcaption>}
+    </figure>
+  );
+}
+
+export function RenderBlock({ b }: { b: Block }) {
+  switch (b.type) {
+    case "p":
+      return (
+        <p className={s.para} data-reveal>
+          {b.text}
+        </p>
+      );
+    case "list":
+      return (
+        <ul className={s.bullets} data-reveal>
+          {b.items.map((it) => (
+            <li key={it}>{it}</li>
+          ))}
+        </ul>
+      );
+    case "steps":
+      return (
+        <ul className={s.steps}>
+          {b.items.map((it, i) => (
+            <li key={it.title} data-reveal style={{ ["--i" as string]: i }}>
+              <h3>{it.title}</h3>
+              <p>{it.text}</p>
+            </li>
+          ))}
+        </ul>
+      );
+    case "quote":
+      return (
+        <blockquote className={s.quote} data-reveal>
+          <p>“{b.text}”</p>
+          <footer>— {b.by}</footer>
+        </blockquote>
+      );
+    case "figure":
+      return <Fig f={b.figure} wide />;
+    case "figures":
+      return (
+        <div className={s.figurePairWrap}>
+          <div className={s.figurePair}>
+            {b.figures.map((f) => (
+              <Fig key={f.src} f={f} />
+            ))}
+          </div>
+        </div>
+      );
+    case "phones":
+      return (
+        <ul className={s.phones}>
+          {b.figures.map((f, i) => (
+            <li key={f.src} data-reveal style={{ ["--i" as string]: i }}>
+              <figure>
+                <Image src={f.src} alt={f.alt} width={f.w} height={f.h} sizes="(max-width: 640px) 45vw, 15rem" />
+                {f.caption && <figcaption>{f.caption}</figcaption>}
+              </figure>
+            </li>
+          ))}
+        </ul>
+      );
+    case "prototype":
+      return (
+        <figure className={s.proto} data-reveal>
+          <div className={s.protoBar}>
+            <span className={s.protoDots} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className={s.protoLabel}>live prototype</span>
+            <a href={b.src} target="_blank" rel="noreferrer" className={s.protoOpen}>
+              Open full screen <span aria-hidden="true">↗</span>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+          <iframe src={b.src} title={b.title} loading="lazy" style={{ height: b.height }} />
+          <figcaption>{b.caption}</figcaption>
+        </figure>
+      );
+    case "placeholder":
+      return (
+        <p className={s.placeholder} data-reveal>
+          {b.text}
+        </p>
+      );
+    case "decision":
+      return (
+        <dl className={s.decision} data-reveal>
+          <dt>The situation</dt>
+          <dd>{b.situation}</dd>
+          <dt>Options on the table</dt>
+          <dd>
+            <ol>
+              {b.options.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
+            </ol>
+          </dd>
+          <dt>What I did</dt>
+          <dd>{b.decision}</dd>
+          <dt>Why</dt>
+          <dd>{b.why}</dd>
+        </dl>
+      );
+  }
+}

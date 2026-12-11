@@ -17,12 +17,18 @@ export type Block =
   | { type: "quote"; text: string; by: string }
   | { type: "figure"; figure: Figure }
   | { type: "figures"; figures: Figure[] }
-  | { type: "decision"; situation: string; options: string[]; decision: string; why: string };
+  | { type: "decision"; situation: string; options: string[]; decision: string; why: string }
+  /** a row of phone screens */
+  | { type: "phones"; figures: Figure[] }
+  /** a live, clickable prototype embedded in an iframe */
+  | { type: "prototype"; src: string; title: string; caption: string; height: number }
+  /** a visible gap: content still to be supplied by Vishnu */
+  | { type: "placeholder"; text: string };
 
 export type Section = { id: string; kicker: string; title: string; blocks: Block[] };
 
 export type CaseStudy = {
-  slug: "palletline" | "protwin";
+  slug: string;
   index: string;
   title: string;
   headline: string;
@@ -37,11 +43,517 @@ export type CaseStudy = {
 
 const P = "/images/work/palletline";
 const T = "/images/work/protwin";
+const SR = "/images/work/speedradio";
+const PO = "/images/work/polaris";
+
+/** A phone screen at its exported size (390 × 844 unless given). */
+const phone = (name: string, alt: string, caption: string, w = 390, h = 844): Figure => ({
+  src: `${SR}/${name}.webp`,
+  alt,
+  caption,
+  w,
+  h,
+});
 
 export const caseStudies: CaseStudy[] = [
   {
-    slug: "palletline",
+    slug: "speedradio",
     index: "01",
+    title: "Speed Radio",
+    headline: "A voice-first social app, from feed to car dashboard, specified down to the frame.",
+    summary:
+      "I design Speed Radio, an app where people answer questions with their voice and talk back to each other, across iOS, Android, the web and the car.",
+    tags: ["Consumer mobile", "Interaction design", "Motion specs", "Prototyping"],
+    meta: [
+      { label: "Role", value: "Product Designer" },
+      { label: "Year", value: "2026, ongoing" },
+      { label: "Platforms", value: "iOS · Android · Web · CarPlay / Android Auto" },
+      { label: "Scope", value: "Product UI · Interaction & motion · Prototypes · Developer handoff" },
+      { label: "Tools", value: "Figma · Lottie · HTML prototypes" },
+    ],
+    tldr: [
+      "Speed Radio is a feed of voice: a question, a stack of spoken responses, and a Talk back button to add your own.",
+      "I designed the app end to end and wrote the motion and interaction specs engineers build from, including a frame-by-frame spec for the feed-to-responses transition.",
+      "I built clickable prototypes to test flows before code: the Talk back swipe, and the whole journey from an Instagram ad to the installed app.",
+    ],
+    metrics: [
+      { value: "137", label: "screens across 9 modules in the live design-handoff export" },
+      { value: "4", label: "colourways of the Talk back control, built as scrubbable Lottie" },
+      { value: "60%", label: "swipe travel to commit a Talk back, below that it springs home" },
+      { value: "4", label: "surfaces designed: iOS, Android, the web and the car" },
+    ],
+    hero: {
+      src: `${SR}/hero.webp`,
+      alt: "Two Speed Radio phone screens: the red feed with a question and a voice response card, and the responses sheet opened at full height.",
+      caption: "The feed, and a conversation opened at full height.",
+      w: 862,
+      h: 1000,
+    },
+    sections: [
+      {
+        id: "context",
+        kicker: "The product",
+        title: "Radio you can talk back to",
+        blocks: [
+          {
+            type: "p",
+            text: "Speed Radio is built around voice. Every card in the feed is a question with a spoken answer. You swipe through answers, agree or disagree, and hit Talk back to record your own. People gather in Stations, communities around a topic, so a feed always has a home.",
+          },
+          {
+            type: "phones",
+            figures: [
+              phone("landing", "Speed Radio landing screen.", "Landing.", 360, 800),
+              phone("onb-topics", "Onboarding: choose the topics you care about.", "Pick topics.", 360, 800),
+              phone("onb-stations", "Onboarding: follow suggested Stations.", "Follow Stations.", 360, 800),
+              phone("feed", "Home feed: a question and a voice response card with the Talk back control.", "The feed."),
+            ],
+          },
+        ],
+      },
+      {
+        id: "role",
+        kicker: "My role",
+        title: "Designer, prototyper and spec writer",
+        blocks: [
+          {
+            type: "list",
+            items: [
+              "Designed the app's screens and states, from onboarding to profiles, notifications and sharing.",
+              "Audited the Figma file before handoff, measuring every frame the transitions depend on.",
+              "Wrote interaction and motion specs as functions engineers can implement directly on iOS and Android.",
+              "Built interactive prototypes in HTML and Lottie, so flows could be felt, not just reviewed.",
+              "Designed the in-car surfaces for CarPlay and Android Auto within each platform's templates.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "screens",
+        kicker: "The app",
+        title: "One feed, many moods",
+        blocks: [
+          {
+            type: "p",
+            text: "The feed runs in four colourways. Around it sit Stations, search, profiles and a notification centre.",
+          },
+          {
+            type: "phones",
+            figures: [
+              phone("feed-red", "The feed in its red colourway.", "Red."),
+              phone("feed-yellow", "The feed in its yellow colourway.", "Yellow."),
+              phone("feed-teal", "The feed in its teal colourway.", "Teal."),
+              phone("feed-cream", "The feed in its cream colourway.", "Cream."),
+            ],
+          },
+          {
+            type: "phones",
+            figures: [
+              phone("stations", "Stations tab listing communities to follow.", "Stations.", 390, 843),
+              phone("station-profile", "A Station's profile page with its questions.", "A Station."),
+              phone("search", "Search results showing voice clips.", "Search."),
+              phone("notifications", "Notification centre.", "Notifications."),
+            ],
+          },
+        ],
+      },
+      {
+        id: "talk-back",
+        kicker: "Interaction",
+        title: "Talk back: a swipe you can feel",
+        blocks: [
+          {
+            type: "p",
+            text: "Talk back is a swipe, not a tap. The animation is a Lottie that is scrubbed, never played: the drag position maps straight to the animation frame. Release past 60% of the travel and it commits; below that it springs home. Try it below.",
+          },
+          {
+            type: "prototype",
+            src: "/prototypes/speedradio/talkback/index.html",
+            title: "Talk back swipe prototype",
+            caption: "Drag the pill. Travel maps to the Lottie frame, and 60% commits.",
+            height: 560,
+          },
+        ],
+      },
+      {
+        id: "morph",
+        kicker: "Motion spec",
+        title: "From card to conversation, frame by frame",
+        blocks: [
+          {
+            type: "p",
+            text: "Tapping into a response opens its conversation in a half-sheet. The card you were listening to shrinks into place above the sheet while the sheet rises. Measuring the frames showed the card had to become 0.779× as wide but only 0.625× as tall. No single scale can do that, so I specified every property as its own function of progress p, from 0 to 1.",
+          },
+          {
+            type: "list",
+            items: [
+              "The card morphs from 358×520 to 279×325, and the sheet rises as y = 844 − 477p.",
+              "The playback line never fades, so you never lose your place in the audio.",
+              "The question is the shared element. As it crosses the sheet's edge it is drawn twice and clipped: black on red above the edge, white on dark below.",
+              "The station name would have collided with the question mid-flight. I made it a fade pair instead: it fades out by p = 0.25 and back in on the sheet from p = 0.8.",
+              "With reduced motion on, nothing scales or travels. The card cross-fades in place and the sheet simply appears. The scrim still dims, because opacity isn't motion.",
+            ],
+          },
+          {
+            type: "phones",
+            figures: [
+              phone("kf-p0", "Transition keyframe at p = 0: the feed at rest.", "p = 0, at rest."),
+              phone("kf-p50", "Transition keyframe at p = 0.5: card shrinking, sheet halfway up.", "p = 0.5."),
+              phone("kf-p94", "Transition keyframe at p = 0.94: the question drawn in two colours where it crosses the sheet edge.", "p = 0.94, the colour crossover."),
+              phone("kf-p100", "Transition keyframe at p = 1: card compact above the half-sheet.", "p = 1, first detent."),
+            ],
+          },
+          {
+            type: "figures",
+            figures: [
+              {
+                src: `${SR}/section11-states.webp`,
+                alt: "Three phone states side by side: the feed, the Talk back control mid-swipe, and the responses sheet with the composer.",
+                caption: "States around the transition: rest, mid-swipe and the composer.",
+                w: 1600,
+                h: 1424,
+              },
+              {
+                src: `${SR}/kf-detent2.webp`,
+                alt: "Second detent: the sheet at full height with the card reduced to a 56-point mini player bar.",
+                caption: "Full detent: the card collapses to a mini player.",
+                w: 390,
+                h: 844,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "funnel",
+        kicker: "Prototype",
+        title: "From an Instagram ad to the installed app",
+        blocks: [
+          {
+            type: "p",
+            text: "Growth starts outside the app. I prototyped the whole first-run journey: an Instagram ad opens a guest web feed, a topic sheet, Google sign-in, onboarding, the notification ask, a web home, and finally the store and the app. It plays real voiceovers with word-synced captions. The persona and story in it are fictional.",
+          },
+          {
+            type: "prototype",
+            src: "/prototypes/speedradio/ad-flow/index.html",
+            title: "Instagram ad to Speed Radio funnel prototype",
+            caption: "Click through the funnel. Turn your sound on for the voiceovers.",
+            height: 920,
+          },
+          {
+            type: "figure",
+            figure: {
+              src: `${SR}/funnel-sheet1.webp`,
+              alt: "Contact sheet of the funnel: the ad landing, Google account chooser, permission screen, setup loader, notification ask and the signed-in home.",
+              caption: "The funnel, screen by screen.",
+              w: 1600,
+              h: 1708,
+            },
+          },
+        ],
+      },
+      {
+        id: "beyond",
+        kicker: "Beyond the app",
+        title: "The lock screen, the share sheet and the car",
+        blocks: [
+          {
+            type: "p",
+            text: "Voice keeps playing when the phone is locked, and conversations travel through links. I designed the lock-screen player, the share preview and the overflow actions.",
+          },
+          {
+            type: "phones",
+            figures: [
+              phone("lockscreen", "iOS lock-screen player for a Speed Radio response.", "Lock screen.", 941, 1672),
+              phone("whatsapp", "A shared response previewed in WhatsApp.", "Share preview."),
+              phone("more-options", "Feed card with its overflow actions open.", "More options.", 391, 847),
+              phone("profile", "My Profile, showing the Stations I follow.", "Profile."),
+            ],
+          },
+          {
+            type: "p",
+            text: "In the car, the head unit draws the UI from data, not the app. So I designed within CarPlay and Android Auto templates: a Now Playing screen with six custom actions, where Reply later sits between Upvote and Downvote so the two opposites are never next to each other. Brand red is left out entirely, because the vehicle picks light or dark from ambient light. The audit also showed the largest artwork in the file was 48pt, so I flagged the larger artwork the car needs as a backend change.",
+          },
+          {
+            type: "figure",
+            figure: {
+              src: `${SR}/car-nowplaying.webp`,
+              alt: "Template diagram of the in-car Now Playing screen: artwork slot, title, progress, system transport controls and six custom actions.",
+              caption: "Now Playing in the car, as a template diagram.",
+              w: 800,
+              h: 480,
+            },
+          },
+        ],
+      },
+      {
+        id: "handoff",
+        kicker: "Handoff",
+        title: "Specs engineers can paste into code",
+        blocks: [
+          {
+            type: "list",
+            items: [
+              "A Figma build section with keyframes at p = 0, 0.25, 0.5, 0.75, 0.94 and 1, plus the full detent, keyboard and reduced-motion states.",
+              "Components with explicit variants: the response card at full, compact and bar sizes, and the talk bar as a pill or a composer.",
+              "Interactive HTML specs next to the Figma file, so motion is reviewed moving, not as stills.",
+              "Resolved conflicts written into the file itself, with the rule and the reason.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "polaris",
+    index: "02",
+    title: "Polaris",
+    headline: "An AI platform that schedules hospital staff, made simple enough for an administrator's Monday.",
+    summary:
+      "At LogicPlum I designed Polaris, an AI platform that predicts patient demand and builds staff schedules for hospitals. It went on to raise $5M in venture capital.",
+    tags: ["Healthcare", "AI product", "Enterprise UX", "Web app"],
+    meta: [
+      { label: "Role", value: "Lead Product Designer, LogicPlum" },
+      { label: "Year", value: "2021" },
+      { label: "Users", value: "Hospital administrators, schedulers and managers" },
+      { label: "Scope", value: "Sketches · Flows · UI · Scheduling scenarios" },
+      { label: "Tools", value: "Figma · FigJam" },
+      { label: "Outcome", value: "$5M in venture capital raised" },
+    ],
+    tldr: [
+      "Polaris uses machine learning to predict patient demand up to eight weeks ahead, then optimises staff schedules to match.",
+      "I turned that pipeline into three plain steps an administrator can follow: set the date range and group, distribute shifts, create the schedule.",
+      "Polaris went on to raise $5M in venture capital.",
+    ],
+    metrics: [
+      { value: "$5M", label: "in venture capital raised by Polaris" },
+      { value: "8 weeks", label: "of patient demand predicted, the longest schedule you can create" },
+      { value: "3 steps", label: "from scheduling variables to a finished schedule" },
+    ],
+    hero: {
+      src: `${PO}/hero.webp`,
+      alt: "Polaris login screen, 'The first AI-driven healthcare staffing and scheduling platform', above the Create New Schedule screen.",
+      caption: "Login and creating a schedule.",
+      w: 862,
+      h: 1266,
+    },
+    sections: [
+      {
+        id: "problem",
+        kicker: "The problem",
+        title: "Staffing a hospital is a forecasting problem",
+        blocks: [
+          {
+            type: "p",
+            text: "Hospitals have to staff for patients who haven't arrived yet. Its user guide describes it as the first AI-based platform for staffing and scheduling healthcare professionals: machine learning predicts patient demand up to eight weeks ahead, and operations research turns that prediction into an optimised schedule.",
+          },
+          {
+            type: "steps",
+            items: [
+              { title: "Predict demand", text: "Forecast how many patients each department will see, up to eight weeks out." },
+              { title: "Distribute resources", text: "Allocate staff across shifts to meet that demand." },
+              { title: "Optimise schedules", text: "Produce a schedule that respects shift rules and staffing ratios." },
+            ],
+          },
+          {
+            type: "p",
+            text: "The people using it are hospital administrators, not data scientists.",
+          },
+        ],
+      },
+      {
+        id: "sketches",
+        kicker: "Sketches",
+        title: "Starting on paper",
+        blocks: [
+          {
+            type: "p",
+            text: "I worked out the navigation and the create-schedule screens on paper first: what lives in settings, and how many steps a schedule should take.",
+          },
+          {
+            type: "figures",
+            figures: [
+              {
+                src: `${PO}/draw-1.webp`,
+                alt: "Paper sketch planning the settings menu: profile, organisations, sites, resources, scheduling groups, users, holidays, training data and logout.",
+                caption: "What belongs in settings.",
+                w: 1200,
+                h: 1052,
+              },
+              {
+                src: `${PO}/draw-2.webp`,
+                alt: "Paper wireframe of the Create New Schedule screen with its step tabs.",
+                caption: "Create New Schedule, first pass.",
+                w: 1390,
+                h: 951,
+              },
+            ],
+          },
+          {
+            type: "figures",
+            figures: [
+              {
+                src: `${PO}/draw-3.webp`,
+                alt: "Paper wireframe of the scheduling variables form.",
+                caption: "The variables form.",
+                w: 1390,
+                h: 951,
+              },
+              {
+                src: `${PO}/draw-4.webp`,
+                alt: "Sketch drawn over a printed screen, marking up the daily demand and shift columns.",
+                caption: "Marking up the schedule grid.",
+                w: 1600,
+                h: 970,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "create",
+        kicker: "Core flow",
+        title: "Three steps to a schedule",
+        blocks: [
+          {
+            type: "p",
+            text: "Creating a schedule became a guided, three-step flow down the left of the screen. First, pick the scheduling group and set the variables. Second, distribute the shifts. Third, create the schedule.",
+          },
+          {
+            type: "list",
+            items: [
+              "Number of weeks is capped at 8, matching how far ahead the model can predict.",
+              "Pick a start date and the end date fills itself in.",
+              "Shift rules, like minimum and maximum shift duration, latest start time and the ratio scale, are sliders with their values shown.",
+              "Department and resource groups load from the modules where they're managed.",
+            ],
+          },
+          {
+            type: "figure",
+            figure: {
+              src: `${PO}/create-1.webp`,
+              alt: "Add Variables step: scheduling group checklist and scheduling variables with sliders for weeks, transition scale, shift duration and ratio scale.",
+              caption: "Step 1: scheduling group and variables.",
+              w: 1440,
+              h: 1024,
+            },
+          },
+          {
+            type: "figures",
+            figures: [
+              {
+                src: `${PO}/create-5.webp`,
+                alt: "Create New Schedule step: summary of the chosen variables and a message that the schedule is being created.",
+                caption: "Step 3: the schedule is being built.",
+                w: 1440,
+                h: 1024,
+              },
+              {
+                src: `${PO}/infeasible.webp`,
+                alt: "Popup with an illustration: 'We will help you schedule better!', a suggestion dropdown, and Cancel and Continue buttons.",
+                caption: "When the rules can't all be met, Polaris suggests a fix instead of failing.",
+                w: 702,
+                h: 299,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "schedules",
+        kicker: "Results",
+        title: "Schedules you can read at a glance",
+        blocks: [
+          {
+            type: "p",
+            text: "A saved schedule opens on its key numbers, then a day-by-day grid of demand against shifts. The schedules list shows each run's status, so administrators know which are still processing.",
+          },
+          {
+            type: "figure",
+            figure: {
+              src: `${PO}/saved.webp`,
+              alt: "Saved Schedule: transition scale, shift duration and ratio summary above a grid of days, daily demand and shift slots.",
+              caption: "A saved schedule.",
+              w: 1440,
+              h: 1024,
+            },
+          },
+          {
+            type: "figures",
+            figures: [
+              {
+                src: `${PO}/dashboard.webp`,
+                alt: "Saved Schedules list with hospital name, created date, status tags and description.",
+                caption: "Every schedule and its status.",
+                w: 1440,
+                h: 1025,
+              },
+              {
+                src: `${PO}/resources.webp`,
+                alt: "Resources screen with uploaded scheduling files and a download-template action.",
+                caption: "Resources, uploaded from a template.",
+                w: 1440,
+                h: 1300,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "what-if",
+        kicker: "Next version",
+        title: "Baselines and what-ifs",
+        blocks: [
+          {
+            type: "p",
+            text: "For the next version I mapped scenario planning in FigJam. A Baseline is the agreed schedule. A What-if lets an administrator test a change against it, choosing Traditional, Hybrid or Optimal shift distribution.",
+          },
+          {
+            type: "list",
+            items: [
+              "A Baseline can be private to its author or public to the whole organisation.",
+              "A What-if that isn't linked to a Baseline doesn't show on the dashboard.",
+              "Rules follow the department: the transition scale shows for the operating room but not for the emergency room.",
+              "Hybrid schedules can add non-traditional resources and pick people by name.",
+            ],
+          },
+          {
+            type: "figure",
+            figure: {
+              src: `${PO}/board-31.webp`,
+              alt: "FigJam board mapping Baseline and What-if fields, schedule types and the variables each shift distribution type needs.",
+              caption: "Mapping Baseline and What-if in FigJam.",
+              w: 1600,
+              h: 676,
+            },
+          },
+          {
+            type: "figure",
+            figure: {
+              src: `${PO}/lfp-1.webp`,
+              alt: "Saved Schedules in a layout with a dark sidebar for schedules and settings.",
+              caption: "A sidebar layout explored for the saved schedules.",
+              w: 1600,
+              h: 781,
+            },
+          },
+        ],
+      },
+      {
+        id: "outcome",
+        kicker: "Outcome",
+        title: "Funded",
+        blocks: [
+          {
+            type: "p",
+            text: "Polaris went on to raise $5M in venture capital.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "palletline",
+    index: "03",
     title: "Palletline",
     headline: "A 15-year-old logistics desktop app, rebuilt as a web command centre.",
     summary:
@@ -301,7 +813,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "protwin",
-    index: "02",
+    index: "04",
     title: "ProTwin",
     headline: "A digital-twin platform for construction, designed from a raw MVP to seed funding.",
     summary:
@@ -521,47 +1033,275 @@ export const getNextCaseStudy = (slug: string) => {
   return caseStudies[(i + 1) % caseStudies.length];
 };
 
-/** Work that lives elsewhere, linked as it is on vishnurprem.com. */
-export const moreWork: { group: string; items: { title: string; note: string; href: string }[] }[] = [
+/* ---- More work: smaller projects, each with its own page at /sketch/work/more/[slug] ---- */
+
+export type Project = {
+  slug: string;
+  group: "UX case studies" | "Interaction & motion" | "Branding & marketing";
+  title: string;
+  note: string;
+  summary: string;
+  meta: { label: string; value: string }[];
+  cover?: Figure;
+  blocks: Block[];
+  /** where the original lives, for anyone who wants the full deck */
+  original: { label: string; href: string };
+};
+
+const M = "/images/work/more";
+const img = (name: string, alt: string, caption: string, w: number, h: number): Figure => ({
+  src: `${M}/${name}.webp`,
+  alt,
+  caption,
+  w,
+  h,
+});
+const motionPlaceholder =
+  "Animation file to add: the original lives in a private LottieFiles workspace. Export the .json or .lottie and drop it in /public/prototypes/motion/ to play it here.";
+
+export const projects: Project[] = [
   {
+    slug: "airbnb-stocks",
     group: "UX case studies",
-    items: [
+    title: "AirBnB Stocks",
+    note: "What if AirBnB had stocks? A 3-day concept for host investments",
+    summary:
+      "A hobby project: if AirBnB offered peer-to-peer financial services, how would hosts discover, start and track investments without leaving the hosting tools they already use?",
+    meta: [
+      { label: "Type", value: "Hobby project · concept" },
+      { label: "Duration", value: "3 days" },
+      { label: "Scope", value: "UX research · UX design · Mobile and desktop" },
+      { label: "Tools", value: "Figma · Illustrator · FigJam" },
+    ],
+    cover: img("airbnb-1", "Phone and tablet showing the AirBnB host investment intro: 'Maximize your earnings with Airbnb Investments'.", "The first-run invitation to invest.", 872, 770),
+    blocks: [
       {
-        title: "AirBnB Stocks",
-        note: "What if AirBnB had stocks? A 3-day concept for host investments",
-        href: "https://fluff-trouble-b94.notion.site/Expanding-Possibilities-AirBnB-s-New-Host-Investment-Services-6a74e148e0dc4e9693c9bde3f11ac5e3",
+        type: "p",
+        text: "The brief was open: design two or three screens for a marketing website that shows hosts a new investment feature. How simple or complex the investments are, and what the flows look like, was left to me. I treated it as a full proposal, with the choices and the reasons behind them.",
       },
       {
-        title: "EMR Management",
-        note: "A customisable assistant for nursing staff",
-        href: "https://www.behance.net/gallery/120942149/EMR-Management-UIUX",
+        type: "p",
+        text: "Research pointed one way: hosts wanted more ways to diversify their income and build long-term security, but worried about how complicated investing is and wanted friendly tools and guidance. Two empathy maps captured that for two host personas.",
       },
       {
-        title: "Cab Management",
-        note: "A cab booking app for employees",
-        href: "https://www.behance.net/gallery/120952037/Cab-Management-UIUX",
+        type: "figure",
+        figure: img("airbnb-2", "Empathy map for the first host persona: says, thinks, sees, hears, pains and objectives.", "Empathy map, persona 1.", 1600, 833),
+      },
+      {
+        type: "figure",
+        figure: img("airbnb-3", "Empathy map for the second host persona.", "Empathy map, persona 2.", 1600, 833),
+      },
+      {
+        type: "steps",
+        items: [
+          { title: "Investment types", text: "Clear categories, such as stocks, real estate or mutual funds." },
+          { title: "Risk levels", text: "Low, moderate or high, stated plainly for every option." },
+          { title: "Earnings tracking", text: "Real-time returns, so performance is always visible." },
+          { title: "Withdrawals", text: "Fees, processing times and minimums spelled out up front." },
+        ],
+      },
+      {
+        type: "figure",
+        figure: img("airbnb-4", "User flow from entry through deciding to invest, choosing an option and confirming.", "The user flow.", 1600, 608),
+      },
+      {
+        type: "list",
+        items: [
+          "One side menu on desktop and mobile, with Invest as a top-level item.",
+          "The host landing page reuses AirBnB's existing components, with a mini header for wallet balance and earnings that links to the investment page.",
+          "A first-time popup with a short video and an Invest Now button introduces the feature.",
+        ],
+      },
+      {
+        type: "figure",
+        figure: img("airbnb-5", "Wireframes of the investment screens connected in a flow.", "Wireframes.", 1600, 1301),
+      },
+      {
+        type: "figures",
+        figures: [
+          img("airbnb-6", "Four mobile screens: intro popup, side menu, investments list and a stock detail chart.", "Mobile UI.", 1600, 734),
+          img("airbnb-7", "Two desktop screens: the host dashboard with the investment header, and the investment detail page.", "Desktop UI.", 1600, 539),
+        ],
+      },
+      {
+        type: "list",
+        items: [
+          "Open questions: financial regulation and approvals, brokerage integration, and hosts' real risk tolerance.",
+          "With more time: deeper research and usability testing, more iterations, educational resources, and a wider range of investment types.",
+        ],
       },
     ],
+    original: {
+      label: "Full write-up on Notion",
+      href: "https://fluff-trouble-b94.notion.site/Expanding-Possibilities-AirBnB-s-New-Host-Investment-Services-6a74e148e0dc4e9693c9bde3f11ac5e3",
+    },
   },
   {
+    slug: "emr-management",
+    group: "UX case studies",
+    title: "EMR Management",
+    note: "A customisable assistant for nursing staff",
+    summary:
+      "The objective was an immersive experience for an electronic medical records portal, built around a customisable assistant bot that helps automate clinical charting.",
+    meta: [
+      { label: "Studio", value: "GDS Private Limited" },
+      { label: "Scope", value: "Web portal · Patient app · Pre-screening" },
+      { label: "Tools", value: "Figma · Illustrator · After Effects" },
+    ],
+    cover: img("emr-1", "EMR Management cover: a laptop showing the login screen, 'Choose your AI assistant to automate clinical charting'.", "Choose your assistant.", 1600, 1390),
+    blocks: [
+      {
+        type: "p",
+        text: "After the wireframes and the prototype were done in Figma, I drew the vector elements in Illustrator and animated them in After Effects.",
+      },
+      { type: "figure", figure: img("emr-2", "Portal screens: choosing an assistant, the assistant greeting and a patient record with charting.", "The portal and the assistant.", 1600, 1331) },
+      { type: "figure", figure: img("emr-3", "Patient app: three phone screens for appointments and a voice note.", "The patient app.", 1600, 1255) },
+      { type: "figure", figure: img("emr-4", "Pre-screening: two desktop screens for booking and pre-screening forms.", "Pre-screening.", 1600, 774) },
+    ],
+    original: { label: "Original on Behance", href: "https://www.behance.net/gallery/120942149/EMR-Management-UIUX" },
+  },
+  {
+    slug: "cab-management",
+    group: "UX case studies",
+    title: "Cab Management",
+    note: "A cab booking app for employees",
+    summary: "The objective was an app that lets employees pre-book a cab, with an admin panel to manage the bookings.",
+    meta: [
+      { label: "Studio", value: "GDS Private Limited" },
+      { label: "Scope", value: "Mobile app · Admin panel" },
+      { label: "Tools", value: "Figma · Illustrator" },
+    ],
+    cover: img("cab-1", "Cab Management cover: a phone showing the welcome screen over a yellow city skyline.", "Welcome.", 1600, 1240),
+    blocks: [
+      {
+        type: "p",
+        text: "After the wireframes and the prototype were done in Figma, I drew the vector illustrations in Illustrator.",
+      },
+      { type: "figure", figure: img("cab-2", "Two phones showing booking a cab by date and time, with a confirmation card.", "Booking a cab.", 1600, 1842) },
+      { type: "figure", figure: img("cab-3", "Admin panel: a welcome screen and the bookings table.", "The admin panel.", 1600, 774) },
+    ],
+    original: { label: "Original on Behance", href: "https://www.behance.net/gallery/120952037/Cab-Management-UIUX" },
+  },
+  {
+    slug: "benatkinsonmethod",
     group: "Interaction & motion",
-    items: [
-      { title: "BenAtkinsonMethod", note: "Lottie coin animation", href: "https://app.lottiefiles.com/animation/50c20f8b-3cf4-465a-8e33-786b88a9ef2b" },
-      { title: "E-Learning", note: "Lottie animation for UI", href: "https://app.lottiefiles.com/animation/885b89d9-d993-463d-bbe6-79dfdbe6b108" },
-      { title: "Game UI", note: "Lottie animation for a UI background", href: "https://app.lottiefiles.com/animation/ec86bf52-dba4-4c73-b397-7ec99bc082d9" },
-      { title: "NextGen Customs", note: "Lottie UI loader", href: "https://app.lottiefiles.com/animation/66723858-1860-4bdb-95a4-385409aea1c1" },
+    title: "BenAtkinsonMethod",
+    note: "Lottie coin animation",
+    summary: "A coin animation built as a Lottie, so it plays crisp at any size on the web.",
+    meta: [
+      { label: "Type", value: "Motion · Lottie" },
     ],
+    blocks: [{ type: "placeholder", text: motionPlaceholder }],
+    original: { label: "Original on LottieFiles", href: "https://app.lottiefiles.com/animation/50c20f8b-3cf4-465a-8e33-786b88a9ef2b" },
   },
   {
+    slug: "e-learning",
+    group: "Interaction & motion",
+    title: "E-Learning",
+    note: "Lottie animation for UI",
+    summary: "A Lottie animation designed for an e-learning interface.",
+    meta: [{ label: "Type", value: "Motion · Lottie" }],
+    blocks: [{ type: "placeholder", text: motionPlaceholder }],
+    original: { label: "Original on LottieFiles", href: "https://app.lottiefiles.com/animation/885b89d9-d993-463d-bbe6-79dfdbe6b108" },
+  },
+  {
+    slug: "game-ui",
+    group: "Interaction & motion",
+    title: "Game UI",
+    note: "Lottie animation for a UI background",
+    summary: "An animated background for a game interface, built as a Lottie.",
+    meta: [{ label: "Type", value: "Motion · Lottie" }],
+    blocks: [{ type: "placeholder", text: motionPlaceholder }],
+    original: { label: "Original on LottieFiles", href: "https://app.lottiefiles.com/animation/ec86bf52-dba4-4c73-b397-7ec99bc082d9" },
+  },
+  {
+    slug: "nextgen-customs",
+    group: "Interaction & motion",
+    title: "NextGen Customs",
+    note: "Lottie UI loader",
+    summary: "A loader animation for a customs platform's interface, built as a Lottie.",
+    meta: [{ label: "Type", value: "Motion · Lottie" }],
+    blocks: [{ type: "placeholder", text: motionPlaceholder }],
+    original: { label: "Original on LottieFiles", href: "https://app.lottiefiles.com/animation/66723858-1860-4bdb-95a4-385409aea1c1" },
+  },
+  {
+    slug: "elixr-labs",
     group: "Branding & marketing",
-    items: [
-      { title: "Elixr Labs", note: "Corporate branding", href: "https://www.behance.net/gallery/120949951/Elixr-Labs-Brand-Identity" },
-      { title: "LG Middle East", note: "Marketing campaign", href: "https://www.behance.net/gallery/234703487/LG-Middle-East-Marketing-Campaign" },
-      { title: "Oldskool Cafe & Diner", note: "FMCG branding", href: "https://www.behance.net/gallery/234703551/OldSkool-Cafe-Diner-FMCG-Branding" },
-      { title: "Primavera", note: "Branding and website", href: "https://www.behance.net/gallery/120952819/Primavera-Website-UI" },
+    title: "Elixr Labs",
+    note: "Corporate branding",
+    summary: "“Ingenuity and Perseverance is the DNA of the company with which it overcomes hurdles and delivers tailored solutions on time.” A brand identity built on that line.",
+    meta: [
+      { label: "Type", value: "Brand identity" },
+      { label: "Scope", value: "Logo · Stationery · Presentation · Web · Merchandise · Signage" },
     ],
+    cover: img("elixr-1", "Elixr Labs brand identity cover with the logo on navy and orange.", "The identity.", 1600, 1390),
+    blocks: [
+      { type: "figures", figures: [img("elixr-2", "Logo construction: the Zina and Alphabet X marks combined on a grid.", "Construction.", 1400, 1266), img("elixr-3", "The logo in white and navy on an orange and navy split.", "Colour versions.", 1600, 1446)] },
+      { type: "figure", figure: img("elixr-4", "Letterhead and stationery in orange and navy.", "Stationery.", 1600, 1138) },
+      { type: "figure", figure: img("elixr-5", "Healthcare website mock-ups using the identity.", "Web.", 1600, 774) },
+      { type: "figures", figures: [img("elixr-6", "Corporate presentation slides.", "Presentation.", 1600, 1101), img("elixr-7", "Folder and envelope with the X mark.", "Folder and envelope.", 1600, 1101)] },
+      { type: "figures", figures: [img("elixr-8", "Merchandise: t-shirt, hoodie, mug, ID card and business cards.", "Merchandise.", 1600, 1651), img("elixr-9", "Illuminated Elixr Labs sign on a building wall.", "Signage.", 1600, 1490)] },
+    ],
+    original: { label: "Original on Behance", href: "https://www.behance.net/gallery/120949951/Elixr-Labs-Brand-Identity" },
+  },
+  {
+    slug: "lg-middle-east",
+    group: "Branding & marketing",
+    title: "LG Middle East",
+    note: "Marketing campaign",
+    summary:
+      "A campaign with bold, clear visuals to help Middle East customers identify the EQM mark, avoid counterfeit or second-quality products, and trust in genuine quality.",
+    meta: [
+      { label: "Type", value: "Marketing campaign" },
+      { label: "Disciplines", value: "Graphic design · Illustration · Advertising" },
+    ],
+    cover: img("lg-1", "LG campaign key visual: a smiling woman beside a washing machine, 'with you forever'.", "Key visual.", 1400, 1216),
+    blocks: [
+      { type: "figure", figure: img("lg-2", "Two campaign posters: a sheep among wool, and 'Looks can be deceiving' with rows of eggs.", "Looks can be deceiving.", 1400, 1266) },
+      { type: "figure", figure: img("lg-3", "After-sales service offer poster with the steps to claim it.", "After-sales offer.", 1395, 1399) },
+    ],
+    original: { label: "Original on Behance", href: "https://www.behance.net/gallery/234703487/LG-Middle-East-Marketing-Campaign" },
+  },
+  {
+    slug: "oldskool",
+    group: "Branding & marketing",
+    title: "Oldskool Cafe & Diner",
+    note: "FMCG branding",
+    summary:
+      "At Oldskool Café & Diner, nostalgia blends with creativity: every shake, sticker and design is crafted with playful character and a bold identity, bringing the charm of a retro café.",
+    meta: [
+      { label: "Type", value: "FMCG identity" },
+      { label: "Disciplines", value: "Graphic design · Illustration · Advertising" },
+    ],
+    cover: img("oldskool-1", "Oldskool Shakes logo on black.", "Oldskool Shakes.", 1400, 1216),
+    blocks: [
+      { type: "figure", figure: img("oldskool-2", "A whipped-cream milkshake with the Oldskool Shakes logo.", "Shakes.", 1400, 1266) },
+      { type: "figures", figures: [img("oldskool-3", "Diwali burger poster: 'Let's fire up this Diwali'.", "Festive campaign.", 1400, 1264), img("oldskool-4", "Oldskool Burgers logo and badge stickers.", "Burgers and stickers.", 1400, 1041)] },
+    ],
+    original: { label: "Original on Behance", href: "https://www.behance.net/gallery/234703551/OldSkool-Cafe-Diner-FMCG-Branding" },
+  },
+  {
+    slug: "primavera",
+    group: "Branding & marketing",
+    title: "Primavera",
+    note: "Branding and website",
+    summary: "Branding and a corporate website for Primavera.",
+    meta: [{ label: "Scope", value: "Branding · Website UI" }],
+    cover: img("primavera-1", "Primavera website hero: 'World of Possibilities' over a city at dusk.", "Home.", 1600, 1027),
+    blocks: [
+      { type: "figure", figure: img("primavera-2", "About us and vision and mission sections.", "About.", 1600, 1259) },
+      { type: "figure", figure: img("primavera-3", "Services and product offerings grid.", "Services.", 1600, 1520) },
+      { type: "figure", figure: img("primavera-4", "Investments section and the contact form.", "Investments and contact.", 1600, 1376) },
+    ],
+    original: { label: "Original on Behance", href: "https://www.behance.net/gallery/120952819/Primavera-Website-UI" },
   },
 ];
+
+export const projectGroups = (["UX case studies", "Interaction & motion", "Branding & marketing"] as const).map((group) => ({
+  group,
+  items: projects.filter((p) => p.group === group),
+}));
+export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 
 /** How I work: each line is drawn from the case studies above. */
 export const principles = [
@@ -576,5 +1316,8 @@ export const principles = [
  * - Palletline app age: "15-year-old" in the docx and Figma; the live site card says "11-Year-Old".
  * - Palletline title: "Consultant Product Designer" in the docx; "Lead Product Designer" in Figma (used).
  * - P2D Technology Services end date (live site says Present; Speed Radio is now current).
+ * - Polaris $5M venture capital: from Vishnu (chat, 2026-12-11). Role/team details for Polaris are thin.
+ * - Speed Radio is the current employer: confirm the case study is cleared to publish.
+ * - Motion pieces (BAM, E-Learning, Game UI, NextGen): LottieFiles links are private; files still to add.
  */
 export const SOURCE_NOTES = true;

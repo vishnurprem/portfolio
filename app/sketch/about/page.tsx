@@ -67,10 +67,10 @@ export default function AboutPage() {
           </div>
           <figure className={s.portrait} data-reveal>
             <Image
-              src="/images/photos/hero-portrait.jpg"
-              alt="Vishnu R Prem in a black shirt, looking off to the side."
-              width={513}
-              height={911}
+              src="/images/about-portrait-studio.webp"
+              alt="Vishnu R Prem in a black shirt and jeans, standing against a brown studio backdrop."
+              width={1122}
+              height={1402}
               sizes="(max-width: 860px) 22rem, 30vw"
               priority
             />

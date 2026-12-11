@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { caseStudies, moreWork } from "@/content/sketch";
+import { caseStudies } from "@/content/sketch";
 import { Scribble } from "@/components/sketch/Doodles";
+import { MoreWorkList } from "@/components/sketch/MoreWork";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = {
   title: "Work",
-  description: "Case studies by Vishnu R Prem: Palletline, a logistics platform redesign, and ProTwin, a digital-twin MVP.",
+  description: "Case studies by Vishnu R Prem: Speed Radio, Polaris, Palletline and ProTwin, plus UX, motion and branding projects.",
 };
 
 export default function WorkPage() {
@@ -19,8 +20,8 @@ export default function WorkPage() {
           <Scribble />
         </h1>
         <p className={s.pageLead}>
-          Two products I led from the first workshop to developer handoff, with the decisions, trade-offs and outcomes
-          behind them.
+          Four products I designed from the first sketch to developer handoff, with the decisions, trade-offs and
+          outcomes behind them. Then everything else on the desk.
         </p>
       </header>
 
@@ -59,27 +60,7 @@ export default function WorkPage() {
             More work.
           </h2>
         </header>
-        <div className={s.moreGrid}>
-          {moreWork.map((g) => (
-            <div key={g.group} data-reveal>
-              <h3 className={s.moreGroup}>{g.group}</h3>
-              <ul className={s.moreList}>
-                {g.items.map((it) => (
-                  <li key={it.title + it.note}>
-                    <a href={it.href} target="_blank" rel="noreferrer">
-                      <span className={s.moreTitle}>{it.title}</span>
-                      <span className={s.moreNote}>{it.note}</span>
-                      <span className={s.moreArrow} aria-hidden="true">
-                        ↗
-                      </span>
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <MoreWorkList />
       </section>
     </>
   );

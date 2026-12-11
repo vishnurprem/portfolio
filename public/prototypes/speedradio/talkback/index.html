@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk back — swipe scrub demo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; padding:48px; background:#1a1a1a; font-family:"DM Sans",system-ui,sans-serif; color:#eee; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  p.sub { font-size:14px; color:#999; margin:0 0 36px; max-width:760px; line-height:1.5; }
+  .name { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#888; margin:28px 0 10px; }
+  .cta { position:relative; width:324px; height:56px; touch-action:none; user-select:none; cursor:grab; }
+  .cta.dragging { cursor:grabbing; }
+  .cta .anim { position:absolute; inset:0; }
+  .cta .label { position:absolute; left:66px; top:10px; font-size:16px; font-weight:700; line-height:21px; color:#000; }
+  .cta .sublabel { position:absolute; left:66px; top:31px; font-size:12px; line-height:16px; color:#000; }
+  .readout { font-size:12px; color:#777; margin-top:10px; font-variant-numeric:tabular-nums; }
+  .frames { display:flex; gap:20px; flex-wrap:wrap; margin-top:8px; }
+  .frames > div { }
+  .frames .anim { width:324px; height:56px; }
+  .fl { font-size:11px; color:#777; margin-top:6px; }
+</style>
+</head>
+<body>
+  <h1>Talk back — swipe</h1>
+  <p class="sub">
+    The Lottie is <strong>scrubbed, never played</strong>: frame 0 is 0% travel, frame 60 is 100%.
+    Drag the pill below — the gesture maps travel to <code>goToAndStop(progress&nbsp;&times;&nbsp;60, true)</code>.
+    Release past 60% to commit, below it to spring home.
+  </p>
+
+  <div class="name">Interactive</div>
+  <div class="cta" id="cta">
+    <div class="anim" id="anim"></div>
+    <div class="label" id="lbl">Talk back</div>
+    <div class="sublabel" id="sub">Swipe to join the conversation</div>
+  </div>
+  <div class="readout" id="out">travel 0% · frame 0</div>
+
+  <div class="name">Static frames</div>
+  <div class="frames" id="frames"></div>
+
+<script>
+let data, anim;
+const cta = document.getElementById("cta"), out = document.getElementById("out");
+const lbl = document.getElementById("lbl"), sub = document.getElementById("sub");
+const F = 60, THRESHOLD = 0.6;
+let dragging = false, startX = 0, progress = 0;
+
+const render = p => {
+  progress = Math.max(0, Math.min(1, p));
+  anim.goToAndStop(progress * F, true);
+  const past = progress >= THRESHOLD;
+  lbl.style.opacity = progress < 0.02 ? 1 : 0;
+  sub.style.opacity = progress < 0.02 ? 1 : 0;
+  out.textContent = `travel ${Math.round(progress*100)}% · frame ${Math.round(progress*F)}` +
+                    (past ? " · past commit threshold" : "");
+};
+
+const spring = (from, to, ms, done) => {
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min((now - t0) / ms, 1);
+    const e = 1 - Math.pow(1 - k, 3);
+    render(from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(step); else if (done) done();
+  };
+  requestAnimationFrame(step);
+};
+
+fetch(`talkback-cta-${new URLSearchParams(location.search).get("c")||"red"}-swipe.json`).then(r => r.json()).then(d => {
+  data = d;
+  anim = lottie.loadAnimation({ container: document.getElementById("anim"),
+    renderer: "svg", loop: false, autoplay: false, animationData: d });
+  render(0);
+
+  cta.addEventListener("pointerdown", e => {
+    dragging = true; startX = e.clientX - progress * 264;
+    cta.classList.add("dragging"); cta.setPointerCapture(e.pointerId);
+  });
+  cta.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    render((e.clientX - startX) / 264);
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false; cta.classList.remove("dragging");
+    if (progress >= THRESHOLD) spring(progress, 1, 120);
+    else spring(progress, 0, 260);
+  };
+  cta.addEventListener("pointerup", end);
+  cta.addEventListener("pointercancel", end);
+
+  // static frame strip
+  const wrap = document.getElementById("frames");
+  [0, 15, 30, 45, 60].forEach(f => {
+    const box = document.createElement("div");
+    box.innerHTML = `<div class="anim"></div><div class="fl">frame ${f} · ${Math.round(f/F*100)}%</div>`;
+    wrap.appendChild(box);
+    const a = lottie.loadAnimation({ container: box.querySelector(".anim"),
+      renderer: "svg", loop: false, autoplay: false, animationData: JSON.parse(JSON.stringify(d)) });
+    a.addEventListener("DOMLoaded", () => a.goToAndStop(f, true));
+  });
+}).catch(e => { out.textContent = "FAILED: " + e.message; out.style.color = "#ff6b6f"; });
+</script>
+</body>
+</html>
