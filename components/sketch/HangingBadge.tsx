@@ -27,15 +27,11 @@ const STRANDS: [number, number, number][] = [
   [12, 2.5, 6],
 ];
 
-/** The faces on the card. Each tap moves to the next line and the next face. */
+/** The faces on the card: just the black-and-white sketch for now. Add more and each tap moves to the next. */
 const FACES = [
   {
     src: "/images/sketch-face-ink.webp",
     alt: "A black ink caricature of Vishnu: swept-up hair, glasses and a big grin.",
-  },
-  {
-    src: "/images/sketch-face-shades.webp",
-    alt: "A caricature of Vishnu in dark sunglasses, grinning.",
   },
 ];
 
