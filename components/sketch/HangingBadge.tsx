@@ -8,7 +8,12 @@ import s from "./pages.module.css";
  * An ID card on a lanyard that hangs from the top of the screen.
  * It is a damped pendulum: it sways in a light breeze, swings when the page
  * scrolls, and can be grabbed and flung. The strands lag behind the swing so
- * they read as cord, not a stick. Reduced motion: it simply hangs still.
+ * they read as cord, not a stick.
+ *
+ * The lanyard is elastic: its length is a second, bouncier spring. Pull the
+ * card down and the strands stretch (with a rubber-band limit); let go and it
+ * springs back past rest and settles. Fast swings tug it a little longer too.
+ * Reduced motion: it simply hangs still.
  */
 
 const STRAP = 230; // strap length in px (svg units)
@@ -20,6 +25,18 @@ const STRANDS: [number, number, number][] = [
   [-5, -1, -2],
   [4, 1, 2],
   [12, 2.5, 6],
+];
+
+/** The faces on the card. Each tap moves to the next line and the next face. */
+const FACES = [
+  {
+    src: "/images/sketch-face-ink.webp",
+    alt: "A black ink caricature of Vishnu: swept-up hair, glasses and a big grin.",
+  },
+  {
+    src: "/images/sketch-face-shades.webp",
+    alt: "A caricature of Vishnu in dark sunglasses, grinning.",
+  },
 ];
 
 /** Light, friendly lines. A tap deals the next one. */
@@ -38,6 +55,9 @@ export function HangingBadge() {
   const dragged = useRef(false);
   const kickRef = useRef<(v: number) => void>(() => {});
   const paths = useRef<(SVGPathElement | null)[]>([]);
+  const clip = useRef<SVGGElement>(null);
+  const strap = useRef<SVGSVGElement>(null);
+  const note = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = swing.current;
@@ -56,18 +76,116 @@ export function HangingBadge() {
     const G = 26; // g / L, sets the period (about 1.2 s)
     const DAMP = 0.85;
 
+    // the elastic: extra strap length in svg units, and its speed
+    let stretch = 0;
+    let vStretch = 0;
+    const K = 150; // stiffness: a quick, bouncy spring
+    const C = 4.5; // low damping, so it overshoots a couple of times
+    const MAX = 150; // rubber-band limit when pulled
+    // svg units -> css px (the strap is drawn smaller on phones)
+    const scale = () => (strap.current ? strap.current.getBoundingClientRect().height / (STRAP + 26) : 1) || 1;
+    let px = scale();
+    const card = el.querySelector<HTMLElement>("[data-grab]");
+
+    /* The hero doodles are knocked about by the card. Each one is a small
+       spring around its home spot: a hit shoves and spins it, then it wobbles back. */
+    type Knock = { el: SVGElement; hx: number; hy: number; r: number; x: number; y: number; vx: number; vy: number; a: number; va: number };
+    let doodles: Knock[] = [];
+    const measure = () => {
+      doodles = Array.from(document.querySelectorAll<SVGElement>("[data-knock] > svg"))
+        .map((d) => {
+          const old = doodles.find((o) => o.el === d);
+          const r = d.getBoundingClientRect();
+          const x = old?.x ?? 0;
+          const y = old?.y ?? 0;
+          return {
+            el: d,
+            hx: r.left + r.width / 2 - x + window.scrollX,
+            hy: r.top + r.height / 2 - y + window.scrollY,
+            r: Math.max(r.width, r.height) / 2,
+            x,
+            y,
+            vx: old?.vx ?? 0,
+            vy: old?.vy ?? 0,
+            a: old?.a ?? 0,
+            va: old?.va ?? 0,
+          };
+        })
+        .filter((d) => d.r > 0); // doodles hidden on phones measure as zero
+    };
+    measure();
+    let prevCx = NaN;
+    let prevCy = NaN;
+
+    const collide = (dt: number) => {
+      if (!card || !doodles.length) return;
+      const live = document.documentElement.dataset.entered === "true";
+      const cr = card.getBoundingClientRect();
+      const L = cr.left + window.scrollX;
+      const R = cr.right + window.scrollX;
+      const T = cr.top + window.scrollY;
+      const B = cr.bottom + window.scrollY;
+      const cx = (L + R) / 2;
+      const cy = (T + B) / 2;
+      const cvx = Number.isNaN(prevCx) ? 0 : (cx - prevCx) / dt;
+      const cvy = Number.isNaN(prevCy) ? 0 : (cy - prevCy) / dt;
+      prevCx = cx;
+      prevCy = cy;
+      for (const d of doodles) {
+        const dx = d.hx + d.x;
+        const dy = d.hy + d.y;
+        if (live) {
+          // nearest point of the card to the doodle's centre
+          let nx = dx - Math.max(L, Math.min(R, dx));
+          let ny = dy - Math.max(T, Math.min(B, dy));
+          const dist = Math.hypot(nx, ny);
+          if (dist < d.r) {
+            if (dist < 0.01) {
+              nx = dx - cx;
+              ny = dy - cy;
+            }
+            const n = Math.hypot(nx, ny) || 1;
+            nx /= n;
+            ny /= n;
+            // push it clear, then throw it with the card's speed along the hit
+            d.x += nx * (d.r - dist);
+            d.y += ny * (d.r - dist);
+            const towards = Math.max(0, cvx * nx + cvy * ny);
+            const imp = Math.min(1400, towards * 1.3 + 90);
+            d.vx += nx * imp;
+            d.vy += ny * imp;
+            d.va += (nx * cvy - ny * cvx) * 0.15 + (Math.random() - 0.5) * 240;
+          }
+        }
+        // spring home, a little wobbly
+        d.vx += (-7 * d.x - 2.4 * d.vx) * dt;
+        d.vy += (-7 * d.y - 2.4 * d.vy) * dt;
+        d.va += (-9 * d.a - 2.8 * d.va) * dt;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.a += d.va * dt;
+        d.el.style.translate = `${d.x.toFixed(2)}px ${d.y.toFixed(2)}px`;
+        d.el.style.rotate = `${d.a.toFixed(2)}deg`;
+      }
+    };
+
     const draw = () => {
       el.style.transform = `rotate(${theta}rad)`;
-      // strands bow against the direction of travel
+      const len = STRAP + stretch;
+      // strands bow against the direction of travel, and go slack when the strap is shorter than rest
       const lag = Math.max(-14, Math.min(14, -omega * 6));
+      const slack = Math.max(0, -stretch) * 0.6;
       paths.current.forEach((p, i) => {
         if (!p) return;
         const [top, bottom, bow] = STRANDS[i];
         const x0 = W / 2 + top;
-        const x1 = W / 2 + bottom;
-        const cx = W / 2 + top * 0.55 + bow + lag;
-        p.setAttribute("d", `M${x0} 0 Q${cx} ${STRAP * 0.55} ${x1} ${STRAP}`);
+        // stretched cords pull in tighter at the clip
+        const x1 = W / 2 + bottom * (1 - Math.min(0.6, Math.max(0, stretch) / 200));
+        const cx = W / 2 + top * 0.55 + (bow + Math.sign(bow || 1) * slack) * (1 - Math.max(0, stretch) / 260) + lag;
+        p.setAttribute("d", `M${x0} 0 Q${cx} ${len * 0.55} ${x1} ${len}`);
       });
+      clip.current?.setAttribute("transform", `translate(0 ${stretch})`);
+      if (card) card.style.translate = `0 ${stretch * px}px`;
     };
 
     const tick = (now: number) => {
@@ -79,8 +197,18 @@ export function HangingBadge() {
         const alpha = -G * Math.sin(theta) - DAMP * omega + breeze;
         omega += alpha * dt;
         theta += omega * dt;
+        // the swing's pull outward stretches the cord a little at the bottom of each arc
+        const rest = Math.min(30, omega * omega * 1.6);
+        const a = -K * (stretch - rest) - C * vStretch;
+        // two half steps keep the stiff spring stable at low frame rates
+        for (let k = 0; k < 2; k++) {
+          vStretch += a * (dt / 2);
+          stretch += vStretch * (dt / 2);
+        }
+        stretch = Math.max(-40, Math.min(MAX + 30, stretch));
       }
       draw();
+      collide(dt);
       if (visible) raf = requestAnimationFrame(tick);
     };
 
@@ -92,10 +220,15 @@ export function HangingBadge() {
     let grabOffset = 0;
     let downX = 0;
     let downY = 0;
+    let grabDist = 0;
+    let noteTimer = 0;
+    let prevStretch = 0;
+    // pulling past rest gets harder the further you go, like rubber
+    const rubber = (raw: number) => (raw > 0 ? MAX * (1 - Math.exp(-raw / MAX)) : Math.max(-30, raw * 0.35));
+    const distTo = (x: number, y: number) => Math.hypot(x - pivotX, y - pivotY) / px;
     // CSS rotate is clockwise, which swings the card's bottom to the left
     const angleTo = (x: number, y: number) =>
       Math.max(-1.1, Math.min(1.1, Math.atan2(-(x - pivotX), Math.max(1, y - pivotY))));
-    const card = el.querySelector<HTMLElement>("[data-grab]");
     const down = (e: PointerEvent) => {
       // the pivot is the top centre of the strap, which never moves
       const top = el.parentElement!.getBoundingClientRect();
@@ -106,13 +239,24 @@ export function HangingBadge() {
       downX = e.clientX;
       downY = e.clientY;
       grabOffset = angleTo(e.clientX, e.clientY) - theta;
+      px = scale();
+      // the distance at which the current stretch would be zero
+      grabDist = distTo(e.clientX, e.clientY) - stretch;
+      prevStretch = stretch;
       prevTheta = theta;
       prevT = performance.now();
       card?.setPointerCapture(e.pointerId);
     };
     const move = (e: PointerEvent) => {
       if (!dragging) return;
-      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) dragged.current = true;
+      if (!dragged.current && Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
+        dragged.current = true;
+        if (note.current) {
+          clearTimeout(noteTimer);
+          note.current.textContent = "hey! I said don’t pull me";
+          note.current.dataset.loud = "true";
+        }
+      }
       if (!dragged.current) return;
       const now = performance.now();
       const next = Math.max(-1.1, Math.min(1.1, angleTo(e.clientX, e.clientY) - grabOffset));
@@ -120,13 +264,37 @@ export function HangingBadge() {
       omega = (next - prevTheta) / dt;
       theta = next;
       prevTheta = next;
+      const nextStretch = rubber(distTo(e.clientX, e.clientY) - grabDist);
+      vStretch = (nextStretch - prevStretch) / dt;
+      stretch = nextStretch;
+      prevStretch = nextStretch;
       prevT = now;
     };
     const up = () => {
       dragging = false;
-      if (dragged.current) omega = Math.max(-8, Math.min(8, omega));
+      if (dragged.current) {
+        omega = Math.max(-8, Math.min(8, omega));
+        vStretch = Math.max(-1200, Math.min(1200, vStretch));
+        clearTimeout(noteTimer);
+        noteTimer = window.setTimeout(() => {
+          if (!note.current) return;
+          note.current.textContent = "don’t pull me";
+          delete note.current.dataset.loud;
+        }, 2600);
+      }
     };
-    kickRef.current = (v) => (omega += v);
+    // a tap swings it and gives the cord a little bounce
+    kickRef.current = (v) => {
+      omega += v;
+      vStretch += 260;
+    };
+    const onResize = () => {
+      px = scale();
+      measure();
+    };
+    // doodles settle into place after the entrance, so measure again then
+    const remeasure = window.setTimeout(measure, 2500);
+    window.addEventListener("resize", onResize);
     card?.addEventListener("pointerdown", down);
     card?.addEventListener("pointermove", move);
     card?.addEventListener("pointerup", up);
@@ -165,9 +333,16 @@ export function HangingBadge() {
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(noteTimer);
+      clearTimeout(remeasure);
+      doodles.forEach((d) => {
+        d.el.style.translate = "";
+        d.el.style.rotate = "";
+      });
       io.disconnect();
       mo.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       card?.removeEventListener("pointerdown", down);
       card?.removeEventListener("pointermove", move);
       card?.removeEventListener("pointerup", up);
@@ -177,8 +352,14 @@ export function HangingBadge() {
 
   return (
     <div className={s.badgeDrop}>
+      <span className={s.badgeNote} aria-hidden="true">
+        <span ref={note}>don&rsquo;t pull me</span>
+        <svg viewBox="0 0 60 40">
+          <path d="M4 6 C 22 4, 40 12, 50 30 M41 27 L51 32 L53 21" />
+        </svg>
+      </span>
       <div className={s.badge} ref={swing}>
-        <svg className={s.strap} viewBox={`0 0 ${W} ${STRAP + 26}`} aria-hidden="true">
+        <svg ref={strap} className={s.strap} viewBox={`0 0 ${W} ${STRAP + 26}`} aria-hidden="true">
           {STRANDS.map(([top, bottom, bow], i) => (
             <path
               key={i}
@@ -188,10 +369,12 @@ export function HangingBadge() {
               d={`M${W / 2 + top} 0 Q${W / 2 + top * 0.55 + bow} ${STRAP * 0.55} ${W / 2 + bottom} ${STRAP}`}
             />
           ))}
-          {/* the clip: a loop the strands gather into, and a tab down to the card */}
-          <rect x={W / 2 - 6} y={STRAP - 4} width="12" height="12" rx="5" />
-          <circle cx={W / 2} cy={STRAP + 2} r="2" />
-          <path d={`M${W / 2 - 4} ${STRAP + 8} L${W / 2 - 4} ${STRAP + 24} M${W / 2 + 4} ${STRAP + 8} L${W / 2 + 4} ${STRAP + 24}`} />
+          {/* the clip: a loop the strands gather into, and a tab down to the card; it rides the stretch */}
+          <g ref={clip}>
+            <rect x={W / 2 - 6} y={STRAP - 4} width="12" height="12" rx="5" />
+            <circle cx={W / 2} cy={STRAP + 2} r="2" />
+            <path d={`M${W / 2 - 4} ${STRAP + 8} L${W / 2 - 4} ${STRAP + 24} M${W / 2 + 4} ${STRAP + 8} L${W / 2 + 4} ${STRAP + 24}`} />
+          </g>
         </svg>
         <button
           type="button"
@@ -204,16 +387,23 @@ export function HangingBadge() {
           }}
         >
           <span className={s.badgeHello}>the unofficial me</span>
-          <Image
-            src="/images/sketch-face-ink.webp"
-            alt="A black ink caricature of Vishnu: swept-up hair, sunglasses and a big grin."
-            width={469}
-            height={520}
-            sizes="10rem"
-            className={s.badgeFace}
-            draggable={false}
-            priority
-          />
+          <span className={s.badgeFaceBox}>
+            {FACES.map((f, i) => (
+              <Image
+                key={f.src}
+                src={f.src}
+                alt={i === roast % FACES.length ? f.alt : ""}
+                aria-hidden={i === roast % FACES.length ? undefined : true}
+                width={469}
+                height={520}
+                sizes="10rem"
+                className={s.badgeFace}
+                data-on={i === roast % FACES.length}
+                draggable={false}
+                priority={i === 0}
+              />
+            ))}
+          </span>
           <span className={s.badgeRoast} aria-live="polite">
             {ROASTS[roast]}
           </span>

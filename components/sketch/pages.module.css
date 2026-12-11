@@ -195,12 +195,67 @@
   right: clamp(2rem, 15vw, 16rem);
   z-index: 2;
 }
+/* desktop: hang a little right of centre, clear of the menu */
+@media (min-width: 761px) {
+  .badgeDrop {
+    right: auto;
+    left: 57%;
+  }
+}
 :global(html.js) .badgeDrop {
   transform: translateY(-110%);
 }
 :global(html[data-entered="true"]) .badgeDrop {
   transform: none;
   transition: transform 1.3s cubic-bezier(0.34, 1.45, 0.5, 1) 0.5s;
+}
+/* the hand-written warning next to the card */
+.badgeNote {
+  position: absolute;
+  top: 196px;
+  right: calc(100% - 4px);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.1rem;
+  white-space: nowrap;
+  font-family: var(--hand);
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
+.badgeNote > span {
+  padding: 0 0.2em;
+  transition: color 0.2s;
+}
+.badgeNote > span[data-loud] {
+  color: var(--ink);
+  background: linear-gradient(transparent 55%, var(--accent) 55% 92%, transparent 92%);
+}
+.badgeNote svg {
+  width: 44px;
+  height: 30px;
+  margin-top: 0.5rem;
+  overflow: visible;
+}
+.badgeNote path {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 760px) {
+  .badgeNote {
+    top: 110px;
+    font-size: 1.05rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badgeNote {
+    display: none;
+  }
 }
 .badge {
   display: flex;
@@ -235,7 +290,7 @@
   margin-top: -2px;
   padding: 1.1rem 0.9rem 1rem;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none; /* so a pull down drags the card instead of scrolling the page */
   user-select: none;
   font: inherit;
   color: inherit;
@@ -260,12 +315,33 @@
   line-height: 1;
   color: var(--ink-soft);
 }
-.badgeFace {
+.badgeFaceBox {
+  position: relative;
+  display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 469 / 520;
   margin: 0.5rem 0 0.4rem;
   border: 1px solid var(--line);
   border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+/* both faces are stacked; the current one pops in, the other fades away */
+.badgeFace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.82) rotate(-8deg);
+  transition:
+    opacity 0.18s ease,
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.badgeFace[data-on="true"] {
+  opacity: 1;
+  transform: none;
 }
 .badgeRoast {
   min-height: 3.9em;
@@ -377,8 +453,8 @@
   animation-delay: -2.5s !important;
 }
 .t2 {
-  top: 26%;
-  left: 60%;
+  top: 22%;
+  left: 77%;
   width: 50px !important;
   height: 50px !important;
   --dd: 1.05s;
@@ -393,8 +469,8 @@
   animation-delay: -4.5s !important;
 }
 .t4 {
-  top: 52%;
-  left: 60%;
+  top: 50%;
+  left: 81%;
   width: 42px !important;
   height: 42px !important;
   --dd: 1.35s;

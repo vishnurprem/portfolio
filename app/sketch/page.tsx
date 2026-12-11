@@ -66,7 +66,7 @@ export default function SketchHome() {
 
         <HangingBadge />
 
-        <div className={s.doodles} aria-hidden="true">
+        <div className={s.doodles} aria-hidden="true" data-knock>
           <Doodle shape="star" className={s.d1} />
           <Doodle shape="spiral" className={s.d2} />
           <Doodle shape="arrow" className={s.d3} />
