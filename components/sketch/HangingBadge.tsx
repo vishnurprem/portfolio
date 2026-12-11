@@ -22,14 +22,14 @@ const STRANDS: [number, number, number][] = [
   [12, 2.5, 6],
 ];
 
-/** Self-roasts. A tap deals the next one. */
+/** Light, friendly lines. A tap deals the next one. */
 const ROASTS = [
-  "Moves things 2px to the left. Calls it a redesign.",
-  "Wears sunglasses indoors. Says it's for the contrast ratio.",
-  "Names files final_final_v3. Means it every time.",
-  "Hair takes longer to set up than the design system.",
-  "Will fix your kerning. Nobody asked.",
-  "Says “let's keep it simple”, then adds one more animation.",
+  "Powered by coffee and curiosity.",
+  "Sketches on paper before touching Figma.",
+  "Asks “why?” until the problem gets simple.",
+  "Turns messy workflows into calm screens.",
+  "Speaks fluent designer and fluent developer.",
+  "Will trade a good brief for a good coffee.",
 ];
 
 export function HangingBadge() {
@@ -217,7 +217,7 @@ export function HangingBadge() {
           <span className={s.badgeRoast} aria-live="polite">
             {ROASTS[roast]}
           </span>
-          <span className={s.badgeRole}>tap for another roast</span>
+          <span className={s.badgeRole}>tap for another</span>
         </button>
       </div>
     </div>

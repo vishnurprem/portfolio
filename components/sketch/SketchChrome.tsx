@@ -20,7 +20,7 @@ function Squiggle() {
   );
 }
 
-/** Top nav: hides while scrolling down, comes back on scroll up. */
+/** Top nav: sticky, always visible. */
 export function SketchNav() {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
@@ -32,9 +32,8 @@ export function SketchNav() {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      // on the home page the nav stays put until the hero logo has docked into it
-      const threshold = pathname === "/sketch" ? window.innerHeight * 0.6 : 120;
-      setHidden(y > threshold && y > lastY.current);
+      // the nav is sticky: it never hides
+      setHidden(false);
       lastY.current = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
