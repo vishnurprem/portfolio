@@ -62,7 +62,7 @@ export default function SketchLayout({ children }: { children: React.ReactNode }
             )}
           </ul>
           <p className={styles.colophon}>
-            © {new Date().getFullYear()} Vishnu R Prem. Designed in Figma, built in code.
+            © {new Date().getFullYear()} Vishnu R Prem. Designed and developed at home.
           </p>
         </div>
       </footer>
