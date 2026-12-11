@@ -1,0 +1,203 @@
+/* The pencil preloader. Sits under the CRT tube (z 100), over everything else. */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.loader[data-leaving="true"] {
+  clip-path: inset(0 0 100% 0);
+}
+:global(html[data-intro-seen="true"]) .loader {
+  display: none;
+}
+
+.inner {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  width: min(84vw, 440px);
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+}
+.loader[data-leaving="true"] .inner {
+  transform: translateY(-40px);
+  opacity: 0;
+}
+
+.logo {
+  width: min(62vw, 300px);
+}
+.logo svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.logo path {
+  fill: var(--ink);
+  fill-opacity: 0;
+  stroke: var(--ink);
+  stroke-width: 1.4px;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    trace 2.2s cubic-bezier(0.45, 0, 0.25, 1) forwards,
+    inkIn 0.7s ease 2s forwards;
+}
+.logo path:nth-child(2) {
+  animation-delay: 0.25s, 2.1s;
+}
+.logo path:nth-child(3) {
+  animation-delay: 0.5s, 2.2s;
+}
+.logo path:nth-child(4) {
+  animation-delay: 0.75s, 2.3s;
+}
+@keyframes trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes inkIn {
+  to {
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+}
+
+.line {
+  min-height: 1.3em;
+  margin: 0.6rem 0 0;
+  font-family: var(--hand);
+  font-size: clamp(1.35rem, 3.6vw, 1.7rem);
+  line-height: 1.2;
+  text-align: center;
+}
+.caret {
+  display: inline-block;
+  width: 1px;
+  height: 0.95em;
+  margin-left: 2px;
+  vertical-align: -0.1em;
+  background: var(--ink);
+  animation: blink 0.9s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.actions {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.loader[data-ready="true"] .actions {
+  opacity: 1;
+  transform: none;
+}
+
+.start {
+  position: relative;
+  padding: 0.85rem 2.4rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.start svg {
+  position: absolute;
+  inset: -4px -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 8px);
+  overflow: visible;
+}
+.start path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.45, 0, 0.25, 1) 0.15s;
+}
+.loader[data-ready="true"] .start path {
+  stroke-dashoffset: 0;
+}
+.start span {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+.start:hover span {
+  transform: translateX(3px);
+}
+
+.or {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  margin: 0;
+  font-family: var(--hand);
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+}
+.or svg {
+  width: 13px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: nudge 1.8s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .inner,
+  .actions,
+  .start path {
+    transition: none;
+  }
+  .logo path {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+    stroke-opacity: 0;
+  }
+  .start path {
+    stroke-dashoffset: 0;
+  }
+  .caret,
+  .or svg {
+    animation: none;
+  }
+}

@@ -1,0 +1,157 @@
+import Image from "next/image";
+import Link from "next/link";
+import { experience, profile, skills, tools } from "@/content/profile";
+import { Scribble } from "@/components/sketch/Doodles";
+import s from "@/components/sketch/pages.module.css";
+
+export const metadata = {
+  title: "About",
+  description: "Vishnu R Prem: product designer from Kerala, India, with 10+ years in UX across mobile apps and enterprise platforms.",
+};
+
+/** Dates exactly as known: an unknown start is omitted, an unknown end shows the start only. */
+function dates(start: string | null, end: string | null) {
+  if (start && end) return `${start} – ${end}`;
+  if (end) return end === "Present" ? "Now" : end;
+  if (start) return `From ${start}`;
+  return "";
+}
+
+export default function AboutPage() {
+  return (
+    <>
+      <header className={s.pageHead} data-reveal>
+        <p className={s.hand}>about</p>
+        <h1 className={s.pageTitle}>
+          I didn&apos;t stumble into design.
+          <br />I grew into it.
+          <Scribble />
+        </h1>
+      </header>
+
+      <section className={s.container} style={{ marginTop: "clamp(3rem, 7vw, 5rem)" }} aria-label="My story">
+        <div className={s.aboutGrid}>
+          <div className={s.aboutText} data-reveal>
+            <p>
+              It started over 12 years ago, with curious late nights experimenting on old PCs. Curiosity became craft,
+              and craft became leadership.
+            </p>
+            <p>
+              I&apos;m a product designer from {profile.location} with 10+ years in UX. My work spans mobile apps to
+              enterprise platforms: a logistics system used across 97 depots, a digital-twin platform for construction
+              that went on to raise seed funding, and now consumer audio at Speed Radio.
+            </p>
+            <p>
+              I have a QA background, and it still shapes how I work. I picture the flow end to end before I draw a screen,
+              and I like catching problems in a workshop rather than in a build.
+            </p>
+            <p>
+              Over the years I&apos;ve built and guided design teams, mentored young designers, and partnered with
+              developers, PMs and stakeholders to turn daunting problems into products people can use. I bring a
+              filmmaker&apos;s eye to it: every product is a story, and every screen is a frame in it.
+            </p>
+            <p>
+              When I&apos;m not designing, I&apos;m usually on my motorcycle chasing horizons, or planning the next
+              trip.
+            </p>
+            <p className={s.ctaRow}>
+              {profile.resumeUrl && (
+                <a href={profile.resumeUrl} className={s.btn} target="_blank" rel="noreferrer">
+                  Open my résumé <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              <Link href="/sketch/contact" className={s.btnGhost}>
+                Get in touch
+              </Link>
+            </p>
+          </div>
+          <figure className={s.portrait} data-reveal>
+            <Image
+              src="/images/photos/hero-portrait.jpg"
+              alt="Vishnu R Prem in a black shirt, looking off to the side."
+              width={513}
+              height={911}
+              sizes="(max-width: 860px) 22rem, 30vw"
+              priority
+            />
+            <figcaption>that&apos;s me.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className={s.container} aria-labelledby="exp-title">
+        <header className={s.sectionHead} data-reveal>
+          <p className={s.hand}>experience</p>
+          <h2 id="exp-title" className={s.h2}>
+            Where I&apos;ve worked.
+          </h2>
+        </header>
+        <ol className={s.timeline}>
+          {experience.map((e, i) => (
+            <li key={e.company} data-reveal style={{ ["--i" as string]: i }}>
+              <span className={s.timelineDate}>{dates(e.start, e.end)}</span>
+              <span className={s.timelineRole}>{e.title}</span>
+              <span className={s.timelineCo}>{e.company}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className={s.container} aria-labelledby="kit-title">
+        <header className={s.sectionHead} data-reveal>
+          <p className={s.hand}>the kit</p>
+          <h2 id="kit-title" className={s.h2}>
+            Skills and tools.
+          </h2>
+        </header>
+        <div className={s.twoCol} data-reveal>
+          <div>
+            <h3>Skills</h3>
+            <ul className={s.chips}>
+              {skills.map((k) => (
+                <li key={k}>{k}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3>Tools</h3>
+            <ul className={s.chips}>
+              {tools.map((k) => (
+                <li key={k}>{k}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className={s.container} aria-labelledby="off-title">
+        <header className={s.sectionHead} data-reveal>
+          <p className={s.hand}>off the clock</p>
+          <h2 id="off-title" className={s.h2}>
+            Exploration, on the road too.
+          </h2>
+        </header>
+        <div className={s.photoRow} data-reveal>
+          <figure>
+            <Image
+              src="/images/photos/lens-motorcycle-hills.jpg"
+              alt="Vishnu on his motorcycle, hills behind him."
+              width={683}
+              height={911}
+              sizes="(max-width: 640px) 90vw, 35vw"
+            />
+          </figure>
+          <figure>
+            <Image
+              src="/images/photos/kerala-backwaters-wide.jpg"
+              alt="Vishnu standing by palm-lined water, in black and white."
+              width={1215}
+              height={911}
+              sizes="(max-width: 640px) 90vw, 55vw"
+            />
+          </figure>
+        </div>
+      </section>
+    </>
+  );
+}

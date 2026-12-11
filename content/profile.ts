@@ -17,12 +17,15 @@ export const profile = {
 
   siteUrl: "https://www.vishnurprem.com",
 
-  // ---- Contact: ADD BEFORE LAUNCH ---------------------------------------
-  email: null as string | null,
-  linkedin: null as string | null,
-  behance: null as string | null, // project galleries exist on behance.net; profile URL not on live site
+  // ---- Contact: as published on the live vishnurprem.com (checked 2026-12-11)
+  email: "vishnurprem@gmail.com" as string | null,
+  linkedin: "https://www.linkedin.com/in/vishnurp/" as string | null,
+  behance: "https://www.behance.net/vishnurprem" as string | null,
+  dribbble: "https://dribbble.com/vishnurprem" as string | null,
   /** Set to "/resume/vishnu-r-prem-resume.pdf" once the PDF is in public/resume */
   resumePdf: null as string | null,
+  /** The résumé the live site links to (Google Drive). */
+  resumeUrl: "https://drive.google.com/file/d/112JxqHU36BNpHtmnKHEdkm2vdIhKoqzQ/view" as string | null,
 
   /** Do not claim availability unless explicitly confirmed. */
   availability: null as string | null,
