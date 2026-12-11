@@ -248,7 +248,7 @@
 }
 @media (max-width: 760px) {
   .badgeNote {
-    top: 110px;
+    top: 196px;
     font-size: 1.05rem;
   }
 }
@@ -360,7 +360,7 @@
 }
 @media (max-width: 760px) {
   .hero {
-    padding-top: calc(var(--bz) + 15.5rem);
+    padding-top: calc(var(--bz) + 21rem);
   }
   .badgeCard {
     width: 7rem;
@@ -376,7 +376,7 @@
     display: none;
   }
   .strap {
-    height: 84px;
+    height: 170px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -500,15 +500,18 @@
   .t6 {
     display: none;
   }
+  /* phones: the doodles gather in the open space beside the hanging card */
   .t1 {
-    top: auto;
-    bottom: 5%;
-    left: 8%;
+    top: 96px;
+    bottom: auto;
+    left: 7%;
   }
   .t5 {
-    bottom: 4%;
-    left: auto;
-    right: 10%;
+    top: 258px;
+    bottom: auto;
+    left: 9%;
+    width: 60px !important;
+    height: 60px !important;
   }
 }
 @keyframes float {
@@ -521,14 +524,26 @@
   }
 }
 @media (max-width: 760px) {
-  .d1,
-  .d4,
   .d5 {
     display: none;
   }
+  .d1 {
+    top: 64px;
+    right: auto;
+    left: 44%;
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .d4 {
+    top: 160px;
+    left: 12%;
+  }
   .d2 {
-    top: auto;
-    bottom: 10%;
+    top: 420px;
+    bottom: auto;
+    right: 9%;
+    width: 40px !important;
+    height: 40px !important;
   }
 }
 
