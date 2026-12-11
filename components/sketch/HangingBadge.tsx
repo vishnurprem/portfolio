@@ -221,7 +221,6 @@ export function HangingBadge() {
     let downX = 0;
     let downY = 0;
     let grabDist = 0;
-    let noteTimer = 0;
     let prevStretch = 0;
     // pulling past rest gets harder the further you go, like rubber
     const rubber = (raw: number) => (raw > 0 ? MAX * (1 - Math.exp(-raw / MAX)) : Math.max(-30, raw * 0.35));
@@ -251,8 +250,8 @@ export function HangingBadge() {
       if (!dragging) return;
       if (!dragged.current && Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
         dragged.current = true;
-        if (note.current) {
-          clearTimeout(noteTimer);
+        // once pulled, the note stays changed
+        if (note.current && !note.current.dataset.loud) {
           note.current.textContent = "hey! I said don’t pull me";
           note.current.dataset.loud = "true";
         }
@@ -275,12 +274,6 @@ export function HangingBadge() {
       if (dragged.current) {
         omega = Math.max(-8, Math.min(8, omega));
         vStretch = Math.max(-1200, Math.min(1200, vStretch));
-        clearTimeout(noteTimer);
-        noteTimer = window.setTimeout(() => {
-          if (!note.current) return;
-          note.current.textContent = "don’t pull me";
-          delete note.current.dataset.loud;
-        }, 2600);
       }
     };
     // a tap swings it and gives the cord a little bounce
@@ -333,7 +326,6 @@ export function HangingBadge() {
 
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(noteTimer);
       clearTimeout(remeasure);
       doodles.forEach((d) => {
         d.el.style.translate = "";
