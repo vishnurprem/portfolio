@@ -22,6 +22,7 @@ export type Block =
   | { type: "phones"; figures: Figure[] }
   /** a live, clickable prototype embedded in an iframe */
   | { type: "prototype"; src: string; title: string; caption: string; height: number }
+  | { type: "protoRow"; items: { src: string; title: string; caption: string; height: number }[] }
   /** a visible gap: content still to be supplied by Vishnu */
   | { type: "placeholder"; text: string };
 
@@ -206,22 +207,43 @@ export const caseStudies: CaseStudy[] = [
       {
         id: "funnel",
         kicker: "First visit",
-        title: "From an ad to the app, without losing the story",
+        title: "The first minute: a welcome, a shared clip, an email",
         blocks: [
           {
             type: "p",
-            text: "Many listeners arrive from a short social ad. The plan we agreed in review: the ad plays the first part of a clip and the landing picks up the second, so people get what they clicked for. Landing pages are set by the link that brought you, whether a shared clip, an ad or a creator link. I prototyped the journey from an Instagram ad through a guest web feed, Google sign-in and onboarding to the installed app, with real voiceovers and word-synced captions. The persona and story in it are fictional.",
+            text: "Most people meet Speed Radio on the web before they ever install it, so the first popup does a lot of work. Which one you see depends on how you arrived. Typing speedradio.com gets the welcome: what this is, who near you enjoyed it, and one button to play. Opening a link a friend shared gets their face, the clip they sent, and Listen. Neither asks you to sign up first.",
           },
           {
-            type: "prototype",
-            src: "/prototypes/speedradio/ad-flow/index.html",
-            title: "Instagram ad to Speed Radio funnel prototype",
-            caption: "Click through the funnel. Turn your sound on for the voiceovers.",
-            height: 920,
+            type: "protoRow",
+            items: [
+              {
+                src: "/prototypes/speedradio/welcome-popup/index.html",
+                title: "Speed Radio welcome popup prototype",
+                caption: "Welcome, for a first visit to speedradio.com.",
+                height: 860,
+              },
+              {
+                src: "/prototypes/speedradio/share-popup/index.html",
+                title: "Speed Radio shared-clip popup prototype",
+                caption: "Shared clip, when a friend sends you a link.",
+                height: 860,
+              },
+            ],
           },
           {
             type: "p",
-            text: "For a first visit to speedradio.com I explored six directions for the welcome, from live voices typing in to a giant 60 orbited by real clips. In every one the play button is visible and tappable from the first frame.",
+            text: "Once you sign up, the welcome email carries on from there. It has one job: get you to the first clip. So it says hello, shows the clip already lined up from the topics you picked, and gives you one button. The name in it is a stand-in.",
+          },
+          {
+            type: "prototype",
+            src: "/prototypes/speedradio/welcome-email/index.html",
+            title: "Speed Radio welcome email",
+            caption: "The welcome email, sent right after sign-up.",
+            height: 940,
+          },
+          {
+            type: "p",
+            text: "Before settling on the welcome, I explored six directions for it, from live voices typing in to a giant 60 orbited by real clips. In every one the play button is visible and tappable from the first frame.",
           },
           {
             type: "figure",

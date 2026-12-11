@@ -11,6 +11,30 @@ export function Fig({ f, wide = false }: { f: Figure; wide?: boolean }) {
   );
 }
 
+type Proto = { src: string; title: string; caption: string; height: number };
+
+/** An interactive prototype in an iframe, with a browser-style bar and a full-screen link. */
+function ProtoFrame({ src, title, caption, height }: Proto) {
+  return (
+    <figure className={s.proto} data-reveal>
+      <div className={s.protoBar}>
+        <span className={s.protoDots} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className={s.protoLabel}>live prototype</span>
+        <a href={src} target="_blank" rel="noreferrer" className={s.protoOpen}>
+          Open full screen <span aria-hidden="true">↗</span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+      <iframe src={src} title={title} loading="lazy" style={{ height }} />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
+
 export function RenderBlock({ b }: { b: Block }) {
   switch (b.type) {
     case "p":
@@ -70,25 +94,16 @@ export function RenderBlock({ b }: { b: Block }) {
           ))}
         </ul>
       );
-    case "prototype":
+    case "protoRow":
       return (
-        <figure className={s.proto} data-reveal>
-          <div className={s.protoBar}>
-            <span className={s.protoDots} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className={s.protoLabel}>live prototype</span>
-            <a href={b.src} target="_blank" rel="noreferrer" className={s.protoOpen}>
-              Open full screen <span aria-hidden="true">↗</span>
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </div>
-          <iframe src={b.src} title={b.title} loading="lazy" style={{ height: b.height }} />
-          <figcaption>{b.caption}</figcaption>
-        </figure>
+        <div className={s.protoRow}>
+          {b.items.map((p) => (
+            <ProtoFrame key={p.src} {...p} />
+          ))}
+        </div>
       );
+    case "prototype":
+      return <ProtoFrame {...b} />;
     case "placeholder":
       return (
         <p className={s.placeholder} data-reveal>

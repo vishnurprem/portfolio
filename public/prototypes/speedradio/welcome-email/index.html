@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
+<title>Hey Maya, glad you're here 👋</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+table{border-collapse:collapse} img{border:0;outline:none;text-decoration:none;display:block}
+body{margin:0;padding:0;background:#141414}
+a{color:#fff}
+.card{transition:transform .2s ease,border-color .2s ease}
+.card:hover{border-color:#EA1C25!important;transform:translateY(-2px)}
+.btn a{transition:transform .15s ease,box-shadow .15s ease}
+.btn a:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #FFD23C!important}
+.chip a:hover{background:#1d1d1d!important;border-color:#2DB1A9!important}
+.follow:hover{background:#fff!important;color:#000!important}
+.bars{display:inline-block;height:14px;line-height:14px;white-space:nowrap;vertical-align:middle;margin-right:2px}
+.bar{display:inline-block;width:3px;margin-right:2px;background:#EA1C25;border-radius:2px;vertical-align:bottom}
+.bar.b4{margin-right:0}
+@media (prefers-reduced-motion:no-preference){
+  .pulse{animation:sr-pulse 1.8s ease-in-out infinite}
+  .bob{animation:sr-bob 2.4s ease-in-out infinite}
+  .bar{animation:sr-bar .9s ease-in-out infinite alternate}
+  .bar.b2{animation-delay:.15s} .bar.b3{animation-delay:.3s} .bar.b4{animation-delay:.45s}
+  .pop{animation:sr-pop .6s cubic-bezier(.2,1.6,.4,1) both}
+}
+@keyframes sr-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes sr-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes sr-bar{from{height:6px}to{height:14px}}
+@keyframes sr-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+/* Weekly mood tabs (kinetic). Only active when the radio inputs survive the client. */
+.mood-in{display:none!important}
+.mood-tabs{display:none}
+.mood-in ~ .mood-tabs{display:block}
+.mood-in ~ .mood-panels .mood-h{display:none}
+#mood1:checked ~ .mood-panels .p2,#mood1:checked ~ .mood-panels .p3,
+#mood2:checked ~ .mood-panels .p1,#mood2:checked ~ .mood-panels .p3,
+#mood3:checked ~ .mood-panels .p1,#mood3:checked ~ .mood-panels .p2{display:none}
+#mood1:checked ~ .mood-tabs .t1,#mood2:checked ~ .mood-tabs .t2,#mood3:checked ~ .mood-tabs .t3{background:#fff!important;color:#000!important;border-color:#fff!important}
+.mood-tabs label{cursor:pointer}
+
+@media only screen and (max-width:620px){
+.wrap{width:100%!important;max-width:100%!important}
+.px{padding-left:20px!important;padding-right:20px!important}
+.h1{font-size:30px!important;line-height:35px!important}
+.h2{font-size:22px!important;line-height:28px!important}
+.stack{display:block!important;width:100%!important;box-sizing:border-box!important}
+.stack-gap{padding:0 0 12px 0!important}
+.hide-m{display:none!important}
+.full{width:100%!important;height:auto!important}
+.feat-l{padding:0 0 14px 0!important}
+.btn a{display:block!important}
+.stat-n{font-size:26px!important}
+.quote-xl{font-size:22px!important;line-height:28px!important}
+.feat-img{width:96px!important;height:96px!important}
+}
+.m .wrap{width:100%!important;max-width:100%!important}
+.m .px{padding-left:20px!important;padding-right:20px!important}
+.m .h1{font-size:30px!important;line-height:35px!important}
+.m .h2{font-size:22px!important;line-height:28px!important}
+.m .stack{display:block!important;width:100%!important;box-sizing:border-box!important}
+.m .stack-gap{padding:0 0 12px 0!important}
+.m .hide-m{display:none!important}
+.m .full{width:100%!important;height:auto!important}
+.m .feat-l{padding:0 0 14px 0!important}
+.m .btn a{display:block!important}
+.m .stat-n{font-size:26px!important}
+.m .quote-xl{font-size:22px!important;line-height:28px!important}
+.m .feat-img{width:96px!important;height:96px!important}</style></head>
+<body style="margin:0;padding:0;background:#141414">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#141414">Your feed is set up with the topics you picked. Press play whenever you're ready.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#141414"><tr><td align="center" style="padding:24px 0">
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;background:#000;border-radius:20px;overflow:hidden">
+<tr><td align="center" style="background:#ECECEE;padding:30px 40px 18px"><img src="assets/lockup-dark.png" width="150" height="30" alt="SpeedRadio" style="width:150px;height:auto;margin:0 auto"></td></tr>
+<tr><td class="px" style="background:#ECECEE;padding:0 40px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-radius:22px;overflow:hidden;background:#F6F6F7;border:1px solid #DCDDE0">
+<tr><td style="background:#FFFFFF;padding:0;line-height:0">
+<img class="full" src="assets/welcome-banner.jpg" width="520" height="260" alt="Comic panel: a girl with a backpack cheering, fist in the air, city skyline behind her" style="width:520px;max-width:100%;height:auto;display:block"></td></tr>
+<tr><td class="px" style="background:#FFFFFF;padding:24px 28px 22px">
+<p style="margin:0 0 10px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:.12em;font-weight:800;color:#EA1C25;text-transform:uppercase">Welcome aboard</p>
+<h1 class="h1" style="margin:0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:34px;line-height:38px;letter-spacing:-.025em;font-weight:800;color:#111111">Hey Maya, glad you're here.</h1>
+<p style="margin:12px 0 0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:25px;color:#5E6168">Your feed is all set with the topics you picked. Here's the first one we lined up for you.</p>
+<a href="#" style="text-decoration:none;display:block;margin-top:18px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:#F3F3F5;border-radius:16px"><tr>
+<td width="64" valign="middle" style="width:64px;padding:12px 0 12px 12px"><img src="assets/st14713.jpg" width="52" height="52" alt="" style="width:52px;height:52px;border-radius:12px;display:block;object-fit:cover"></td>
+<td valign="middle" style="padding:12px 14px">
+<p style="margin:0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:21px;font-weight:800;color:#111111">A 10 minute habit that shifts thinking patterns</p>
+<p style="margin:3px 0 0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:17px;font-weight:600;color:#7A7D84">Little Wins Journal · 0:38</p></td>
+<td width="44" valign="middle" style="width:44px;padding-right:12px"><span style="display:block;width:32px;height:32px;line-height:32px;border-radius:16px;background:#EA1C25;color:#fff;text-align:center;font-size:12px">&#9654;&#xFE0E;</span></td></tr></table></a>
+</td></tr>
+<tr><td class="px" style="background:#F6F6F7;border-top:1px solid #E6E7EA;padding:18px 28px 22px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="btn" style="border-collapse:separate"><tr><td align="center" style="border-radius:999px"><a href="#" class="pulse" style="display:block;text-align:center;padding:16px 24px;border-radius:999px;background:#EA1C25;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:17px;line-height:20px;font-weight:800;color:#fff;text-decoration:none"><span style="font-size:13px;vertical-align:1px">&#9654;&#xFE0E;</span>&nbsp;&nbsp;Start listening</a></td></tr></table>
+<p style="margin:12px 0 0;text-align:center;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:19px;color:#7A7D84">Not your thing? Swipe up, and there's another one right behind it.</p>
+</td></tr></table></td></tr>
+<tr><td align="center" style="background:#ECECEE;padding:6px 40px 34px">
+<p style="margin:0 0 10px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#7A7D84">You're getting this because you just joined SpeedRadio.</p>
+<p style="margin:0 0 8px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#7A7D84">
+<a href="#" style="color:#3A3D44;text-decoration:underline">Choose what we send</a> &nbsp;·&nbsp;
+<a href="#" style="color:#3A3D44;text-decoration:underline">Unsubscribe</a> &nbsp;·&nbsp;
+<a href="#" style="color:#3A3D44;text-decoration:underline">Privacy</a></p>
+<p style="margin:0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;color:#9A9DA4">© 2026 SpeedRadio</p></td></tr>
+</table></td></tr></table></body></html>

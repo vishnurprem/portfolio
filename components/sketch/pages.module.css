@@ -955,7 +955,7 @@
   scroll-margin-top: calc(var(--bz) + 5rem);
   min-width: 0;
 }
-.section > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto) {
+.section > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto):not(.protoRow) {
   max-width: 46rem;
 }
 .section + .section {
@@ -1438,6 +1438,17 @@
   border: 1.5px solid var(--ink);
   border-radius: 0 0 12px 12px;
   background: #1a1a1a;
+}
+/* several prototypes side by side, stacking on narrow screens */
+.protoRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.5rem;
+  max-width: 60rem;
+  margin: 2rem 0;
+}
+.protoRow .proto {
+  margin: 0;
 }
 .proto figcaption {
   margin-top: 0.7rem;
