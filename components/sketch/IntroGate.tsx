@@ -17,40 +17,92 @@ const SCREEN = { x: 258, y: 124, w: 284, h: 212 };
 const range = (from: number, to: number, step: number) =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
 
+/* keyboard keys, drawn in perspective: each row follows the slanted sides of the board */
+const KB = { top: 516, bot: 562, topL: 184, topR: 616, slant: 28 / 46 };
+const rowKeys = (row: number) => {
+  const y0 = 519 + row * 10.6;
+  const y1 = y0 + 7.6;
+  const l0 = KB.topL - (y0 - KB.top) * KB.slant + 9;
+  const r0 = KB.topR + (y0 - KB.top) * KB.slant - 9;
+  const l1 = KB.topL - (y1 - KB.top) * KB.slant + 9;
+  const r1 = KB.topR + (y1 - KB.top) * KB.slant - 9;
+  // the bottom row has a space bar in the middle
+  const cuts = row === 4 ? [0, 0.12, 0.24, 0.36, 0.7, 0.8, 0.9, 1] : range(0, 14, 1).map((i) => i / 14);
+  const out: string[] = [];
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const a = cuts[i];
+    const b = cuts[i + 1];
+    const g = 0.12 / 14; // gap between keys
+    const x = (l: number, r: number, t: number) => (l + (r - l) * t).toFixed(1);
+    out.push(
+      `M${x(l0, r0, a + g)} ${y0} L${x(l0, r0, b - g)} ${y0} L${x(l1, r1, b - g)} ${y1.toFixed(1)} L${x(l1, r1, a + g)} ${y1.toFixed(1)} Z`,
+    );
+  }
+  return out.join(" ");
+};
+
 /** [path, delay in s], in the order the pencil draws them. */
 const STROKES: [string, number][] = [
   // desk line
-  ["M20 492 C200 488 600 495 780 490", 0],
-  // monitor body, screen, depth
-  ["M238 90 H562 Q580 90 580 108 V372 Q580 390 562 390 H238 Q220 390 220 372 V108 Q220 90 238 90 Z", 0.15],
-  ["M272 124 H528 Q542 124 542 138 V322 Q542 336 528 336 H272 Q258 336 258 322 V138 Q258 124 272 124 Z", 0.45],
-  ["M580 110 L612 132 V352 L580 382", 0.6],
-  ["M276 142 L300 130 M276 158 L318 136", 0.75],
-  ["M262 362 H304", 0.8],
-  ["M505 362 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M523 362 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0", 0.85],
-  ["M340 390 L322 404 M460 390 L478 404", 0.9],
-  // system unit
-  ["M178 404 H622 Q630 404 630 412 V482 Q630 490 622 490 H178 Q170 490 170 482 V412 Q170 404 178 404 Z", 0.95],
-  ["M630 410 L652 424 V478 L630 490", 1.1],
-  ["M450 422 H604 V458 H450 Z M462 436 H592 V442 H462 Z", 1.15],
-  ["M205 450 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M240 450 H252", 1.2],
-  [range(300, 420, 12).map((x) => `M${x} 462 V478`).join(" "), 1.25],
-  // keyboard
-  ["M190 516 H610 L640 566 H160 Z", 1.35],
-  ["M182 529 H618 M174 542 H626 M167 554 H633 M330 557 H470 L472 563 H328 Z", 1.5],
-  ["M400 516 C400 506 420 500 430 492", 1.55],
-  // mouse
-  ["M700 528 C700 508 740 508 740 528 V554 C740 576 700 576 700 554 Z M700 537 H740 M720 511 V537", 1.6],
-  ["M720 511 C720 484 690 474 652 476", 1.7],
-  // coffee
-  ["M80 450 H124 V486 Q124 491 119 491 H85 Q80 491 80 486 Z M124 458 C142 458 142 480 124 480", 1.7],
-  ["M95 440 C89 430 101 425 95 414 M109 440 C103 430 115 425 109 414", 1.85],
+  ["M10 494 C200 490 600 497 790 491", 0],
+  // monitor: body, the recessed bezel, the screen, its side, glare
+  ["M236 86 H564 Q584 86 584 106 V374 Q584 394 564 394 H236 Q216 394 216 374 V106 Q216 86 236 86 Z", 0.15],
+  ["M252 106 H548 Q562 106 562 120 V340 Q562 354 548 354 H252 Q238 354 238 340 V120 Q238 106 252 106 Z", 0.35],
+  ["M272 124 H528 Q542 124 542 138 V322 Q542 336 528 336 H272 Q258 336 258 322 V138 Q258 124 272 124 Z", 0.5],
+  ["M576 92 L612 116 Q618 120 618 128 V354 Q618 362 612 366 L578 390", 0.6],
+  ["M276 148 L306 128 M278 166 L330 132", 0.7],
+  ["M262 374 H314", 0.75],
+  ["M507 374 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M525 374 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0", 0.8],
+  ["M326 394 V401 H376 V394 M424 394 V401 H474 V394", 0.85],
+  // system unit: body, side, power, vents, floppy drive, light
+  ["M176 402 H624 Q632 402 632 410 V482 Q632 490 624 490 H176 Q168 490 168 482 V410 Q168 402 176 402 Z", 0.9],
+  ["M632 406 L654 420 Q658 423 658 428 V474 Q658 480 653 482 L632 490", 1.0],
+  ["M446 418 H606 V452 H446 Z M460 433 H592 M574 444 H592", 1.05],
+  ["M196 446 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 M202 446 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M232 446 H246", 1.1],
+  [range(296, 416, 10).map((x) => `M${x} 432 V468`).join(" "), 1.15],
+  ["M578 468 H600 Q603 468 603 471 V474 Q603 477 600 477 H578 Q575 477 575 474 V471 Q575 468 578 468 Z", 1.2],
+  // keyboard: board, front edge, keys, cable
+  ["M196 510 H604 Q612 510 616 516 L644 562 Q646 570 638 570 H162 Q154 570 156 562 L184 516 Q188 510 196 510 Z", 1.25],
+  ["M156 566 V574 Q156 580 164 580 H636 Q644 580 644 574 V566", 1.35],
+  [rowKeys(0), 1.4],
+  [rowKeys(1), 1.45],
+  [rowKeys(2), 1.5],
+  [rowKeys(3), 1.55],
+  [rowKeys(4), 1.6],
+  ["M400 510 C400 500 418 496 424 490", 1.6],
+  // mouse and its cable
+  ["M702 532 C700 506 746 506 746 534 V552 C746 580 702 580 702 552 Z M702 538 H746 M724 510 V538", 1.65],
+  ["M724 510 C726 484 694 476 658 474", 1.75],
+  // mug: rim, coffee, body, handle, steam
+  ["M76 450 a26 7 0 1 0 52 0 a26 7 0 1 0 -52 0", 1.65],
+  ["M83 451 a19 4 0 1 0 38 0 a19 4 0 1 0 -38 0", 1.75],
+  ["M76 450 V484 Q76 495 102 495 Q128 495 128 484 V450", 1.7],
+  ["M128 458 C150 456 152 484 128 484 M128 465 C141 465 141 477 128 477", 1.8],
+  ["M92 436 C86 426 98 420 92 408 M103 438 C97 426 109 418 103 402 M114 436 C108 426 120 420 114 410", 1.9],
+  // the little marks: sparkles by the mug and the monitor, a star with a loop
+  ["M56 446 L66 454 M50 462 L62 465 M62 432 L68 444", 2.0],
+  ["M188 66 L206 76 M212 38 L220 60 M242 30 L240 52", 2.0],
+  ["M690 94 L696 111 L714 111 L700 122 L705 140 L690 129 L675 140 L680 122 L666 111 L684 111 Z", 2.05],
+  ["M686 152 C702 172 692 196 676 200 C662 203 660 188 672 186 C684 185 678 210 650 222", 2.15],
 ];
 
-/* light hatching on the shaded sides */
+/* shading: cross-hatching on the sides, and cast shadows on the desk */
 const HATCH = [
-  ...range(150, 360, 16).map((y) => `M584 ${y} L608 ${y - 14}`),
-  ...range(428, 482, 12).map((y) => `M633 ${y} L649 ${y - 10}`),
+  // monitor side
+  ...range(128, 352, 7).map((y) => `M586 ${y + 12} L614 ${y - 4}`),
+  ...range(140, 352, 14).map((y) => `M588 ${y} L612 ${y + 10}`),
+  // system unit side
+  ...range(424, 480, 6).map((y) => `M635 ${y + 6} L655 ${y - 4}`),
+  // the bezel's inner shadow along the top and left
+  ...range(244, 552, 9).map((x) => `M${x} 110 L${x + 5} 118`),
+  // mug body, darker on the left
+  ...range(456, 490, 5).map((y) => `M79 ${y} L89 ${y - 6}`),
+  ...range(458, 488, 8).map((y) => `M116 ${y} L125 ${y - 5}`),
+  // shadows on the desk
+  ...range(64, 146, 6).map((x) => `M${x} 503 L${x + 8} 496`),
+  ...range(640, 712, 7).map((x) => `M${x} 499 L${x + 9} 492`),
+  ...range(150, 652, 8).map((x) => `M${x} 588 L${x + 9} 581`),
+  ...range(690, 760, 6).map((x) => `M${x} 588 L${x + 8} 582`),
 ].join(" ");
 
 /** The traced logo. Memoised so typing re-renders never reset its strokes. */
@@ -63,25 +115,37 @@ const TracedLogo = memo(function TracedLogo({ svg, logoRef }: { svg: string; log
   );
 });
 
-/** The PC drawing, memoised for the same reason. */
+/** The PC drawing, memoised for the same reason. Every line is drawn twice, the second a lighter, offset pass. */
 const OldPc = memo(function OldPc() {
   return (
     <svg className={styles.pc} viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
       <defs>
         <filter id="pencil" x="-2%" y="-2%" width="104%" height="104%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="2.2" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" />
+          <feDisplacementMap in="SourceGraphic" scale="2.6" />
         </filter>
       </defs>
       <g filter="url(#pencil)">
         <path className={styles.hatch} d={HATCH} />
         {STROKES.map(([d, delay], i) => (
-          <path key={i} className={styles.ink} d={d} pathLength={1} style={{ ["--d" as string]: `${delay}s` }} />
+          <g key={i} style={{ ["--d" as string]: `${delay}s` }}>
+            <path className={styles.ink} d={d} pathLength={1} />
+            <path className={styles.inkGhost} d={d} pathLength={1} />
+          </g>
         ))}
       </g>
     </svg>
   );
 });
+
+/** Three little pencil dashes, either side of the line of text. */
+function Dashes({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg className={styles.dashes} viewBox="0 0 30 30" aria-hidden="true" style={flip ? { transform: "scaleX(-1)" } : undefined}>
+      <path d="M4 6 L14 12 M2 16 L14 16 M4 26 L14 20" />
+    </svg>
+  );
+}
 
 /**
  * The pencil preloader. The old PC draws itself, the script logo traces on its
@@ -197,7 +261,7 @@ export function IntroGate({ logoSvg }: { logoSvg: string }) {
       if (reduced) {
         setLine(LINES[0]);
       } else {
-        await wait(2400); // the PC and the logo draw first
+        await wait(2800); // the PC and the logo draw first
         for (const l of LINES) {
           for (let i = 1; i <= l.length; i++) {
             if (!alive) return;
@@ -271,10 +335,14 @@ export function IntroGate({ logoSvg }: { logoSvg: string }) {
             <TracedLogo svg={logoSvg} logoRef={logo} />
           </div>
         </div>
-        <p className={styles.line} aria-live="polite">
-          {line}
-          <span className={styles.caret} aria-hidden="true" />
-        </p>
+        <div className={styles.lineRow}>
+          <Dashes />
+          <p className={styles.line} aria-live="polite">
+            {line}
+            <span className={styles.caret} aria-hidden="true" />
+          </p>
+          <Dashes flip />
+        </div>
         <div className={styles.actions}>
           {/* scrolling is the way in; the prompt is also a button for a tap, a click or Enter */}
           <button ref={startBtn} type="button" className={styles.scrollStart} tabIndex={ready ? 0 : -1}>

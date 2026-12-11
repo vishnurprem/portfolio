@@ -44,10 +44,10 @@
   height: 100%;
   overflow: visible;
 }
-.ink {
+.ink,
+.inkGhost {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -55,17 +55,27 @@
   animation: trace 0.9s cubic-bezier(0.45, 0, 0.3, 1) forwards;
   animation-delay: var(--d);
 }
+.ink {
+  stroke-width: 1.9;
+}
+/* a second, lighter pass of the pencil, slightly off the first */
+.inkGhost {
+  stroke-width: 0.9;
+  opacity: 0.45;
+  transform: translate(1.6px, 1.1px);
+  animation-delay: calc(var(--d) + 0.12s);
+}
 .hatch {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 0.7;
+  stroke-width: 0.8;
   stroke-linecap: round;
   opacity: 0;
-  animation: hatchIn 0.8s ease 2s forwards;
+  animation: hatchIn 0.9s ease 2.1s forwards;
 }
 @keyframes hatchIn {
   to {
-    opacity: 0.45;
+    opacity: 0.6;
   }
 }
 .screen {
@@ -117,9 +127,32 @@
   }
 }
 
+.lineRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 0.2rem;
+}
+.dashes {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: hatchIn 0.6s ease 2.6s forwards;
+}
+@media (max-width: 520px) {
+  .dashes {
+    display: none;
+  }
+}
 .line {
   min-height: 1.3em;
-  margin: 0.2rem 0 0;
+  margin: 0;
   font-family: var(--hand);
   font-size: clamp(1.35rem, 3.6vw, 1.7rem);
   line-height: 1.2;
@@ -258,7 +291,7 @@
 }
 
 /* zooming in: the words step aside, the camera does the rest */
-.loader[data-zoom="true"] .line,
+.loader[data-zoom="true"] .lineRow,
 .loader[data-zoom="true"] .actions {
   opacity: 0;
   transform: translateY(12px);
@@ -275,12 +308,15 @@
     transition: none;
   }
   .ink,
-  .hatch {
+  .inkGhost,
+  .hatch,
+  .dashes {
     animation: none;
     stroke-dashoffset: 0;
   }
-  .hatch {
-    opacity: 0.45;
+  .hatch,
+  .dashes {
+    opacity: 0.6;
   }
   .logo path {
     animation: none;
