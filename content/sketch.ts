@@ -60,32 +60,33 @@ export const caseStudies: CaseStudy[] = [
     slug: "speedradio",
     index: "01",
     title: "Speed Radio",
-    headline: "A voice-first social app, from feed to car dashboard, specified down to the frame.",
+    headline: "A social audio app of short spoken clips, designed for phones and the web, and simplified in weekly reviews with the CEO.",
     summary:
-      "I design Speed Radio, an app where people answer questions with their voice and talk back to each other, across iOS, Android, the web and the car.",
-    tags: ["Consumer mobile", "Interaction design", "Motion specs", "Prototyping"],
+      "I design Speed Radio, a social audio app where people listen to short spoken clips, under a minute, from real people and Stations, across iOS, Android, the web and the car.",
+    tags: ["Consumer mobile", "Onboarding", "Stakeholder reviews", "Prototyping"],
     meta: [
       { label: "Role", value: "Product Designer" },
       { label: "Year", value: "2026, ongoing" },
       { label: "Platforms", value: "iOS · Android · Web · CarPlay / Android Auto" },
-      { label: "Scope", value: "Product UI · Interaction & motion · Prototypes · Developer handoff" },
+      { label: "Scope", value: "Product UI · Onboarding · Prototypes · Developer handoff" },
+      { label: "Working with", value: "The CEO, developers and the content team, directly" },
       { label: "Tools", value: "Figma · Lottie · HTML prototypes" },
     ],
     tldr: [
-      "Speed Radio is a feed of voice: a question, a stack of spoken responses, and a Talk back button to add your own.",
-      "I designed the app end to end and wrote the motion and interaction specs engineers build from, including a frame-by-frame spec for the feed-to-responses transition.",
-      "I built clickable prototypes to test flows before code: the Talk back swipe, and the whole journey from an Instagram ad to the installed app.",
+      "Speed Radio is a feed of short spoken clips, under a minute each, from real people and Stations, communities built around a topic.",
+      "I design it end to end and present the work directly to the CEO, usually with the developers on the call, then turn each review into a list of changes in the Figma file.",
+      "Those reviews made the app simpler: features were cut, the home was rebuilt so it never looks empty, and onboarding now lets people leave and pick up exactly where they stopped.",
     ],
     metrics: [
-      { value: "137", label: "screens across 9 modules in the live design-handoff export" },
-      { value: "4", label: "colourways of the Talk back control, built as scrubbable Lottie" },
-      { value: "60%", label: "swipe travel to commit a Talk back, below that it springs home" },
-      { value: "4", label: "surfaces designed: iOS, Android, the web and the car" },
+      { value: "137", label: "screens across 9 modules in the design-handoff export" },
+      { value: "4", label: "versions of every onboarding screen: Android, iOS, mobile web and desktop" },
+      { value: "6", label: "directions explored for the welcome on a first visit to speedradio.com" },
+      { value: "1", label: "audio source playing at a time, the rule every screen is designed around" },
     ],
     hero: {
-      src: `${SR}/hero.webp`,
-      alt: "Two Speed Radio phone screens: the red feed with a question and a voice response card, and the responses sheet opened at full height.",
-      caption: "The feed, and a conversation opened at full height.",
+      src: `${SR}/hero-v2.webp`,
+      alt: "Two Speed Radio phone screens: the red home with a row of story bubbles above a playing clip, and the Find people screen mixing people and Stations.",
+      caption: "The new home with its story tray, and Find people.",
       w: 862,
       h: 1000,
     },
@@ -93,19 +94,19 @@ export const caseStudies: CaseStudy[] = [
       {
         id: "context",
         kicker: "The product",
-        title: "Radio you can talk back to",
+        title: "Spoken clips. Under a minute.",
         blocks: [
           {
             type: "p",
-            text: "Speed Radio is built around voice. Every card in the feed is a question with a spoken answer. You swipe through answers, agree or disagree, and hit Talk back to record your own. People gather in Stations, communities around a topic, so a feed always has a home.",
+            text: "Speed Radio plays short audio clips from real people and Stations, with captions that follow the voice. You swipe up for the next clip. A row of story bubbles across the top holds the people and Stations you follow, and the same app runs in the browser at speedradio.com.",
           },
           {
             type: "phones",
             figures: [
-              phone("landing", "Speed Radio landing screen.", "Landing.", 360, 800),
-              phone("onb-topics", "Onboarding: choose the topics you care about.", "Pick topics.", 360, 800),
-              phone("onb-stations", "Onboarding: follow suggested Stations.", "Follow Stations.", 360, 800),
-              phone("feed", "Home feed: a question and a voice response card with the Talk back control.", "The feed."),
+              phone("v2-landing", "Speed Radio landing screen with a fan of clip cards and a Sign in with Google button.", "Landing.", 360, 800),
+              phone("v2-home", "Home: story bubbles across the top and a playing clip with its caption, likes, comments and share.", "Home."),
+              phone("v2-find-people", "Find people: a search field, optional contacts, and suggestions mixing Stations and people with Follow buttons.", "Find people."),
+              phone("v2-web-home", "The same home in a mobile browser at speedradio.app.", "Mobile web.", 390, 900),
             ],
           },
         ],
@@ -113,57 +114,135 @@ export const caseStudies: CaseStudy[] = [
       {
         id: "role",
         kicker: "My role",
-        title: "Designer, prototyper and spec writer",
+        title: "Designer, prototyper and the person in the room",
         blocks: [
           {
             type: "list",
             items: [
-              "Designed the app's screens and states, from onboarding to profiles, notifications and sharing.",
-              "Audited the Figma file before handoff, measuring every frame the transitions depend on.",
-              "Wrote interaction and motion specs as functions engineers can implement directly on iOS and Android.",
-              "Built interactive prototypes in HTML and Lottie, so flows could be felt, not just reviewed.",
-              "Designed the in-car surfaces for CarPlay and Android Auto within each platform's templates.",
+              "Design the app's screens and states across iOS, Android and the web, from onboarding to discovery, profiles and notifications.",
+              "Present the work directly to the CEO, with the developers in the call, and own the follow-ups.",
+              "Build interactive prototypes in HTML and Lottie, so flows can be felt, not just reviewed.",
+              "Write handoff specs engineers build from, and design the in-car surfaces for CarPlay and Android Auto.",
             ],
           },
         ],
       },
       {
-        id: "screens",
-        kicker: "The app",
-        title: "One feed, many moods",
+        id: "stakeholders",
+        kicker: "Working with stakeholders",
+        title: "Reviews with the CEO, decisions in the file",
         blocks: [
           {
             type: "p",
-            text: "The feed runs in four colourways. Around it sit Stations, search, profiles and a notification centre.",
+            text: "There is no layer between me and the people who decide. I walk the CEO through the work on a call, often with the developers listening in, and the feedback is direct. After each call I go through the recording and write a numbered list of changes, each one pointing to the screen it touches, so nothing said in a review gets lost and the developers see the same list I do.",
           },
           {
-            type: "phones",
-            figures: [
-              phone("feed-red", "The feed in its red colourway.", "Red."),
-              phone("feed-yellow", "The feed in its yellow colourway.", "Yellow."),
-              phone("feed-teal", "The feed in its teal colourway.", "Teal."),
-              phone("feed-cream", "The feed in its cream colourway.", "Cream."),
+            type: "p",
+            text: "The pattern across those reviews was simplification. Some of what changed:",
+          },
+          {
+            type: "list",
+            items: [
+              "Talk back, the swipe-to-reply control I had prototyped in detail, took too much of the feed card. It came out, and the upvote became a heart.",
+              "The home must never look empty. New users now see popular accounts in the story tray from day one, instead of a lonely Find people prompt.",
+              "People and Stations are mixed in every suggestion list. The team thinks of them as different things; listeners just see accounts worth following.",
+              "Search lost its discovery module. Tapping Search opens straight to the keyboard, with suggestions only once you type.",
+              "Tapping a story bubble opens that profile and plays it there, rather than a sheet with a second player. Only one audio source plays at a time.",
+              "Invites kept the share link and dropped the QR code. Contacts lead to a searchable contact book instead of a dead-end screen, and an \u201cInvited 2 days ago\u201d status stops anyone being invited twice.",
             ],
           },
           {
             type: "phones",
             figures: [
-              phone("stations", "Stations tab listing communities to follow.", "Stations.", 390, 843),
-              phone("station-profile", "A Station's profile page with its questions.", "A Station."),
-              phone("search", "Search results showing voice clips.", "Search."),
-              phone("notifications", "Notification centre.", "Notifications."),
+              phone("v2-home", "Home with story bubbles: Find people, then Stations and people mixed together, each with a ring when there is something new.", "Story tray, mixed accounts."),
+              phone("v2-find-people", "Find people with suggestions mixing Stations and people, plus a share link instead of a QR code.", "Find people."),
+              phone("v2-more-like", "More like Travel Diaries: suggestions shown after following, with a mini player still playing at the bottom.", "More like this, while the clip keeps playing."),
             ],
+          },
+          {
+            type: "p",
+            text: "The lesson I keep from those calls: before designing anything that plays, know what is already playing. Every extra layer can break the one beneath it, and every extra state costs a sprint of building and testing. Part of my job is to spot that early, not just lay out the screen.",
+          },
+        ],
+      },
+      {
+        id: "onboarding",
+        kicker: "Onboarding v2",
+        title: "Leave any time, lose nothing",
+        blocks: [
+          {
+            type: "p",
+            text: "Onboarding got shorter and safer. Politics and Find friends came out, Gender came in, and the progress bar is now six steps: Age, Gender, Topics, Stations, Profile and Setting up. Your answers are saved to your account after every step. Going back from Age asks whether you want to leave; leaving signs you out, and signing in again resumes at the exact step you left, answers kept.",
+          },
+          {
+            type: "phones",
+            figures: [
+              phone("v2-age", "Onboarding step 1: How old are you? with age ranges and a note on why the real age is needed.", "1 · Age.", 360, 800),
+              phone("v2-gender", "Onboarding step 2: What's your gender? with four options.", "2 · Gender.", 360, 800),
+              phone("v2-topics", "Onboarding step 3: pick at least five topics from a searchable grid.", "3 · Topics.", 360, 800),
+              phone("v2-stations", "Onboarding step 4: follow suggested Stations.", "4 · Stations.", 360, 800),
+            ],
+          },
+          {
+            type: "phones",
+            figures: [
+              phone("v2-leave", "Leave onboarding? dialog: You're a few steps away, with Continue onboarding and Leave and sign out.", "Back on Age asks first.", 360, 800),
+              phone("v2-resume", "Signed in again: back on Age with the earlier answer still selected and a Welcome back toast.", "Welcome back, answer kept.", 360, 800),
+              phone("v2-moment", "Made for the moment: explains physical activity and location before the system asks for permission.", "Explain before the system asks.", 360, 800),
+            ],
+          },
+          {
+            type: "figure",
+            figure: {
+              src: `${SR}/v2-onboarding-board.webp`,
+              alt: "The onboarding v2 board: the full flow on Android and iOS, the back, leave and resume paths on both, and the mobile web version.",
+              caption: "The whole flow, drawn for Android, iOS and mobile web, with the leave and resume paths.",
+              w: 2000,
+              h: 1451,
+            },
+          },
+        ],
+      },
+      {
+        id: "funnel",
+        kicker: "First visit",
+        title: "From an ad to the app, without losing the story",
+        blocks: [
+          {
+            type: "p",
+            text: "Many listeners arrive from a short social ad. The plan we agreed in review: the ad plays the first part of a clip and the landing picks up the second, so people get what they clicked for. Landing pages are set by the link that brought you, whether a shared clip, an ad or a creator link. I prototyped the journey from an Instagram ad through a guest web feed, Google sign-in and onboarding to the installed app, with real voiceovers and word-synced captions. The persona and story in it are fictional.",
+          },
+          {
+            type: "prototype",
+            src: "/prototypes/speedradio/ad-flow/index.html",
+            title: "Instagram ad to Speed Radio funnel prototype",
+            caption: "Click through the funnel. Turn your sound on for the voiceovers.",
+            height: 920,
+          },
+          {
+            type: "p",
+            text: "For a first visit to speedradio.com I explored six directions for the welcome, from live voices typing in to a giant 60 orbited by real clips. In every one the play button is visible and tappable from the first frame.",
+          },
+          {
+            type: "figure",
+            figure: {
+              src: `${SR}/v2-welcome-board.webp`,
+              alt: "Board of welcome modal directions: the original card and six new directions, D1 to D6, plus the motion beats of D5 and D6.",
+              caption: "Welcome directions D1 to D6, with the first two seconds of D5 and D6.",
+              w: 2000,
+              h: 1406,
+            },
           },
         ],
       },
       {
         id: "talk-back",
-        kicker: "Interaction",
-        title: "Talk back: a swipe you can feel",
+        kicker: "A feature we cut",
+        title: "Talk back: a swipe you could feel",
         blocks: [
           {
             type: "p",
-            text: "Talk back is a swipe, not a tap. The animation is a Lottie that is scrubbed, never played: the drag position maps straight to the animation frame. Release past 60% of the travel and it commits; below that it springs home. Try it below.",
+            text: "Before the simplification, replying was a swipe. The animation was a Lottie that is scrubbed, never played: the drag position maps straight to the animation frame. Release past 60% of the travel and it commits; below that it springs home. It came out of the feed in review, as above, but the prototype still shows how I work out an interaction before anyone builds it.",
           },
           {
             type: "prototype",
@@ -175,98 +254,19 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
-        id: "morph",
-        kicker: "Motion spec",
-        title: "From card to conversation, frame by frame",
-        blocks: [
-          {
-            type: "p",
-            text: "Tapping into a response opens its conversation in a half-sheet. The card you were listening to shrinks into place above the sheet while the sheet rises. Measuring the frames showed the card had to become 0.779× as wide but only 0.625× as tall. No single scale can do that, so I specified every property as its own function of progress p, from 0 to 1.",
-          },
-          {
-            type: "list",
-            items: [
-              "The card morphs from 358×520 to 279×325, and the sheet rises as y = 844 − 477p.",
-              "The playback line never fades, so you never lose your place in the audio.",
-              "The question is the shared element. As it crosses the sheet's edge it is drawn twice and clipped: black on red above the edge, white on dark below.",
-              "The station name would have collided with the question mid-flight. I made it a fade pair instead: it fades out by p = 0.25 and back in on the sheet from p = 0.8.",
-              "With reduced motion on, nothing scales or travels. The card cross-fades in place and the sheet simply appears. The scrim still dims, because opacity isn't motion.",
-            ],
-          },
-          {
-            type: "phones",
-            figures: [
-              phone("kf-p0", "Transition keyframe at p = 0: the feed at rest.", "p = 0, at rest."),
-              phone("kf-p50", "Transition keyframe at p = 0.5: card shrinking, sheet halfway up.", "p = 0.5."),
-              phone("kf-p94", "Transition keyframe at p = 0.94: the question drawn in two colours where it crosses the sheet edge.", "p = 0.94, the colour crossover."),
-              phone("kf-p100", "Transition keyframe at p = 1: card compact above the half-sheet.", "p = 1, first detent."),
-            ],
-          },
-          {
-            type: "figures",
-            figures: [
-              {
-                src: `${SR}/section11-states.webp`,
-                alt: "Three phone states side by side: the feed, the Talk back control mid-swipe, and the responses sheet with the composer.",
-                caption: "States around the transition: rest, mid-swipe and the composer.",
-                w: 1600,
-                h: 1424,
-              },
-              {
-                src: `${SR}/kf-detent2.webp`,
-                alt: "Second detent: the sheet at full height with the card reduced to a 56-point mini player bar.",
-                caption: "Full detent: the card collapses to a mini player.",
-                w: 390,
-                h: 844,
-              },
-            ],
-          },
-        ],
-      },
-      {
-        id: "funnel",
-        kicker: "Prototype",
-        title: "From an Instagram ad to the installed app",
-        blocks: [
-          {
-            type: "p",
-            text: "Growth starts outside the app. I prototyped the whole first-run journey: an Instagram ad opens a guest web feed, a topic sheet, Google sign-in, onboarding, the notification ask, a web home, and finally the store and the app. It plays real voiceovers with word-synced captions. The persona and story in it are fictional.",
-          },
-          {
-            type: "prototype",
-            src: "/prototypes/speedradio/ad-flow/index.html",
-            title: "Instagram ad to Speed Radio funnel prototype",
-            caption: "Click through the funnel. Turn your sound on for the voiceovers.",
-            height: 920,
-          },
-          {
-            type: "figure",
-            figure: {
-              src: `${SR}/funnel-sheet1.webp`,
-              alt: "Contact sheet of the funnel: the ad landing, Google account chooser, permission screen, setup loader, notification ask and the signed-in home.",
-              caption: "The funnel, screen by screen.",
-              w: 1600,
-              h: 1708,
-            },
-          },
-        ],
-      },
-      {
         id: "beyond",
         kicker: "Beyond the app",
         title: "The lock screen, the share sheet and the car",
         blocks: [
           {
             type: "p",
-            text: "Voice keeps playing when the phone is locked, and conversations travel through links. I designed the lock-screen player, the share preview and the overflow actions.",
+            text: "Audio keeps playing when the phone is locked, and clips travel through links. I designed the lock-screen player and the share preview.",
           },
           {
             type: "phones",
             figures: [
-              phone("lockscreen", "iOS lock-screen player for a Speed Radio response.", "Lock screen.", 941, 1672),
-              phone("whatsapp", "A shared response previewed in WhatsApp.", "Share preview."),
-              phone("more-options", "Feed card with its overflow actions open.", "More options.", 391, 847),
-              phone("profile", "My Profile, showing the Stations I follow.", "Profile."),
+              phone("lockscreen", "iOS lock-screen player for a Speed Radio clip.", "Lock screen.", 941, 1672),
+              phone("whatsapp", "A shared clip previewed in WhatsApp.", "Share preview."),
             ],
           },
           {
@@ -288,15 +288,15 @@ export const caseStudies: CaseStudy[] = [
       {
         id: "handoff",
         kicker: "Handoff",
-        title: "Specs engineers can paste into code",
+        title: "Specs engineers can build from",
         blocks: [
           {
             type: "list",
             items: [
-              "A Figma build section with keyframes at p = 0, 0.25, 0.5, 0.75, 0.94 and 1, plus the full detent, keyboard and reduced-motion states.",
-              "Components with explicit variants: the response card at full, compact and bar sizes, and the talk bar as a pill or a composer.",
-              "Interactive HTML specs next to the Figma file, so motion is reviewed moving, not as stills.",
-              "Resolved conflicts written into the file itself, with the rule and the reason.",
+              "Every flow drawn for each platform it runs on, with the edge cases next to it: back, leave, resume, errors and permissions.",
+              "Developer notes in the file where a decision depends on the backend, like the 5 Stations and 5 people in the story tray coming from the existing discovery API.",
+              "Interactive HTML prototypes next to the Figma file, so motion and audio are reviewed moving, not as stills.",
+              "Review decisions written into the file itself, with the rule and the reason.",
             ],
           },
         ],
