@@ -203,7 +203,7 @@ export function HangingBadge() {
             kickRef.current(Math.random() > 0.5 ? 1.4 : -1.4);
           }}
         >
-          <span className={s.badgeHello}>official visitor pass</span>
+          <span className={s.badgeHello}>the unofficial me</span>
           <Image
             src="/images/sketch-face-ink.webp"
             alt="A black ink caricature of Vishnu: swept-up hair, sunglasses and a big grin."
