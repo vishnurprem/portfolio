@@ -5,6 +5,18 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        // vishnurprem.com opens the sketch site; the 3D site stays at "/" on
+        // the vercel.app address.
+        source: "/",
+        has: [{ type: "host", value: "(www\\.)?vishnurprem\\.com" }],
+        destination: "/sketch",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

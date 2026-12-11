@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   description:
     "Vishnu R Prem is a product designer from Kerala, India, with 10+ years in UX. Case studies in enterprise logistics and spatial construction software.",
   // The sketch site is one of two options; it stays out of search until it's chosen.
-  robots: { index: false, follow: false },
 };
 
 export default function SketchLayout({ children }: { children: React.ReactNode }) {
@@ -61,9 +60,6 @@ export default function SketchLayout({ children }: { children: React.ReactNode }
                 </a>
               </li>
             )}
-            <li>
-              <a href="/">3D version</a>
-            </li>
           </ul>
           <p className={styles.colophon}>
             © {new Date().getFullYear()} Vishnu R Prem. Designed in Figma, built in code.
