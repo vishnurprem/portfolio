@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, IBM_Plex_Mono, Instrument_Serif, Inter, Pixelify_Sans } from "next/font/google";
-import { SiteNav } from "@/components/navigation/SiteNav";
-import { NextChapter } from "@/components/layout/NextChapter";
-import { AudioProvider } from "@/components/audio/AudioProvider";
-import { CRTOverlay } from "@/components/layout/CRTOverlay";
 import { profile } from "@/content/profile";
 import "./globals.css";
 
@@ -52,6 +48,7 @@ export const metadata: Metadata = {
  *   so the intro never replays unasked.)
  */
 const introBootScript = `(function(){var d=document.documentElement;d.classList.add('js');
+if(location.pathname.indexOf('/sketch')===0)return;
 var m='portal-cinematic';try{var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,
 c=navigator.connection,sd=c&&c.saveData,lo=(navigator.hardwareConcurrency||4)<=2;
 if(rm||sd||lo)m='portal-static';}catch(e){}d.classList.add(m);
@@ -73,19 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Flag JS before paint so reveal styles never hide content for no-JS visitors */}
         <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
       </head>
-      <body>
-        <AudioProvider>
-          <a href="#main" className="skip-link">
-            Skip to content
-          </a>
-          <SiteNav />
-          <main id="main" tabIndex={-1}>
-            {children}
-          </main>
-          <NextChapter />
-          <CRTOverlay />
-          <div className="grain" aria-hidden="true" />
-        </AudioProvider>
+      <body>{children}
       </body>
     </html>
   );
