@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * Contact form endpoint. Mail goes out through Resend's HTTP API.
  *
  * Environment (set on Vercel, never sent to the browser):
- *   RESEND_API_KEY  required to send
+ *   RESEND_API_KEY  required to send (also read as "resendkey", the name used on Vercel)
  *   CONTACT_TO      where messages land (defaults to Vishnu's inbox)
  *   CONTACT_FROM    sender; defaults to Resend's shared address, which works
  *                   before a domain is verified
@@ -30,7 +30,10 @@ const FROM = process.env.CONTACT_FROM || "Portfolio contact <onboarding@resend.d
 const MIN_AGE_MS = 4_000;
 const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
-const secret = () => process.env.CONTACT_SECRET || process.env.RESEND_API_KEY || "dev-only-secret";
+/** The Resend key, under either name it may be saved as on Vercel. */
+const resendKey = () =>
+  process.env.RESEND_API_KEY || process.env.resendkey || process.env.RESENDKEY || process.env.RESEND_KEY;
+const secret = () => process.env.CONTACT_SECRET || resendKey() || "dev-only-secret";
 const sign = (ts: string) => createHmac("sha256", secret()).update(`contact:${ts}`).digest("hex");
 
 /** GET hands out a fresh token: "<timestamp>.<signature>". */
@@ -104,7 +107,7 @@ export async function POST(req: NextRequest) {
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
   if (rateLimited(ip)) return fail(429, "You've sent a few already. Please try again in a little while.");
 
-  const key = process.env.RESEND_API_KEY;
+  const key = resendKey();
   if (!key) return fail(503, "The form isn't switched on yet. Please reach me on LinkedIn for now.");
 
   const text = `New message from your portfolio\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\n\n${message}\n`;
