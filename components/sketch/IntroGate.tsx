@@ -138,15 +138,6 @@ const OldPc = memo(function OldPc() {
   );
 });
 
-/** Three little pencil dashes, either side of the line of text. */
-function Dashes({ flip = false }: { flip?: boolean }) {
-  return (
-    <svg className={styles.dashes} viewBox="0 0 30 30" aria-hidden="true" style={flip ? { transform: "scaleX(-1)" } : undefined}>
-      <path d="M4 6 L14 12 M2 16 L14 16 M4 26 L14 20" />
-    </svg>
-  );
-}
-
 /**
  * The pencil preloader. The old PC draws itself, the script logo traces on its
  * screen and two lines type out; then it waits for the visitor. Start, a scroll,
@@ -336,12 +327,10 @@ export function IntroGate({ logoSvg }: { logoSvg: string }) {
           </div>
         </div>
         <div className={styles.lineRow}>
-          <Dashes />
           <p className={styles.line} aria-live="polite">
             {line}
             <span className={styles.caret} aria-hidden="true" />
           </p>
-          <Dashes flip />
         </div>
         <div className={styles.actions}>
           {/* scrolling is the way in; the prompt is also a button for a tap, a click or Enter */}
