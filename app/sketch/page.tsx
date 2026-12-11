@@ -75,6 +75,12 @@ export default function SketchHome() {
           <Doodle shape="squiggle" className={s.d4} />
           <Doodle shape="cursor" className={s.d5} />
           <Doodle shape="plus" className={s.d6} />
+          <Doodle shape="hills" className={s.t1} />
+          <Doodle shape="plane" className={s.t2} />
+          <Doodle shape="wind" className={s.t3} />
+          <Doodle shape="clapper" className={s.t4} />
+          <Doodle shape="motorcycle" className={s.t5} />
+          <Doodle shape="beach" className={s.t6} />
         </div>
       </section>
 

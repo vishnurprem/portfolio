@@ -367,6 +367,74 @@
   --dd: 0.75s;
   animation-delay: -5s !important;
 }
+/* life outside the screen: travel, rides, films, hills, beaches, fresh air */
+.t1 {
+  top: 13%;
+  left: 36%;
+  width: 58px !important;
+  height: 58px !important;
+  --dd: 0.9s;
+  animation-delay: -2.5s !important;
+}
+.t2 {
+  top: 26%;
+  left: 60%;
+  width: 50px !important;
+  height: 50px !important;
+  --dd: 1.05s;
+  animation-delay: -1.5s !important;
+}
+.t3 {
+  top: 34%;
+  left: 45%;
+  width: 46px !important;
+  height: 46px !important;
+  --dd: 1.2s;
+  animation-delay: -4.5s !important;
+}
+.t4 {
+  top: 52%;
+  left: 60%;
+  width: 42px !important;
+  height: 42px !important;
+  --dd: 1.35s;
+  animation-delay: -3.5s !important;
+}
+.t5 {
+  bottom: 9%;
+  left: 52%;
+  width: 70px !important;
+  height: 70px !important;
+  --dd: 1.5s;
+  animation-delay: -6s !important;
+}
+.t6 {
+  bottom: 8%;
+  right: 7%;
+  width: 60px !important;
+  height: 60px !important;
+  --dd: 1.65s;
+  animation-delay: -0.5s !important;
+}
+/* phones have no room around the copy: keep just the hills and the motorcycle */
+@media (max-width: 760px) {
+  .t2,
+  .t3,
+  .t4,
+  .t6 {
+    display: none;
+  }
+  .t1 {
+    top: auto;
+    bottom: 5%;
+    left: 8%;
+  }
+  .t5 {
+    bottom: 4%;
+    left: auto;
+    right: 10%;
+  }
+}
 @keyframes float {
   0%,
   100% {

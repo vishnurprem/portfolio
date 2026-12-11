@@ -18,6 +18,15 @@ const SHAPES: Record<string, string> = {
   circle: "M20 4 C 31 4, 37 12, 36 21 C 35 31, 27 37, 19 36 C 9 35, 3 28, 4 19 C 5 10, 12 5, 22 5",
   plus: "M20 6 V34 M6 20 H34",
   cursor: "M8 4 L8 32 L15 25 L20 36 L25 34 L20 23 L30 23 Z",
+  // the things outside the screen: rides, films, hills, beaches, travel, fresh air
+  motorcycle:
+    "M2 29 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M26 29 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M8 29 L13 22 M32 29 L27 17 L29 12 M26 12 H33 M5 19 H15 C 17 15, 24 14, 27 18 L13 22 M15 23 H23 V29 H15 Z M14 31 H3 M30 16 L34 15",
+  clapper: "M6 16 H34 V34 H6 Z M6 16 L5 9 L33 4 L34 11 Z M12 8 L15 14 M19 7 L22 13 M26 6 L29 12 M6 22 H34",
+  hills: "M2 33 L13 17 L19 25 L27 12 L38 33 M23 18 L27 21 L31 18 M7 9 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0",
+  beach:
+    "M21 34 C 21 26, 20 18, 17 12 M17 12 C 12 8, 7 9, 4 13 M17 12 C 20 6, 26 6, 30 9 M17 12 C 13 13, 10 17, 10 21 M17 12 C 22 12, 27 15, 28 19 M2 36 C 6 33, 10 39, 14 36 S 22 33, 26 36 S 34 39, 38 36",
+  plane: "M4 21 L36 7 L23 33 L18 24 Z M18 24 L36 7 M18 24 L17 31 L22 28",
+  wind: "M3 14 H24 C 30 14, 30 6, 25 6 C 21 6, 21 11, 24 11 M3 22 H32 C 38 22, 38 30, 33 30 C 29 30, 29 25, 32 25 M3 30 H17",
 };
 
 export function Doodle({ shape, className = "", style }: { shape: keyof typeof SHAPES; className?: string; style?: React.CSSProperties }) {
