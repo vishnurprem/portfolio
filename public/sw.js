@@ -5,7 +5,7 @@
  * - Anything else offline: the /sketch/offline screen, where the game still plays.
  * Bump VERSION to drop every old cache.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `vrp-pages-${VERSION}`;
 const ASSETS = `vrp-assets-${VERSION}`;
 const OFFLINE_URL = "/sketch/offline";
@@ -55,7 +55,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok && url.pathname.startsWith("/sketch")) {
+          if (res.ok && (url.pathname.startsWith("/sketch") || (url.pathname === "/" && /vishnurprem\.com$/.test(url.hostname)))) {
             const copy = res.clone();
             caches.open(PAGES).then((c) => c.put(url.pathname, copy));
           }
