@@ -12,6 +12,7 @@ import { SkillsRibbon } from "@/components/sketch/SkillsRibbon";
 import { HangingBadge } from "@/components/sketch/HangingBadge";
 import { SketchGame } from "@/components/sketch/SketchGame";
 import { HeroLogo } from "@/components/sketch/HeroLogo";
+import { ProofCards } from "@/components/sketch/ProofCards";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = { title: { absolute: "Vishnu R Prem — Product Design Lead" } };
@@ -25,12 +26,6 @@ function readLogo() {
 /* Returning visitors (this session) skip the preloader: decided before paint. */
 const seenScript = `try{if(sessionStorage.getItem('${INTRO_KEY}')){var d=document.documentElement;d.dataset.introSeen='true';d.dataset.entered='true';}}catch(e){}`;
 
-const PROOF = [
-  { value: "12+ Years", label: "In product design, strategy and leadership" },
-  { value: "$5M", label: "Raised by Polaris using my interactive prototype" },
-  { value: "AI-Enabled", label: "From design exploration to functional, code-based prototypes" },
-  { value: "0 → 1", label: "Building products and design teams from the ground up" },
-];
 
 export default function SketchHome() {
   return (
@@ -89,14 +84,7 @@ export default function SketchHome() {
 
       {/* ---- Proof ---- */}
       <section className={s.container} aria-label="At a glance">
-        <ul className={s.proof}>
-          {PROOF.map((p, i) => (
-            <li key={p.label} data-reveal style={{ ["--i" as string]: i }}>
-              <span className={s.proofValue}>{p.value}</span>
-              <span className={s.proofLabel}>{p.label}</span>
-            </li>
-          ))}
-        </ul>
+        <ProofCards />
       </section>
 
       {/* ---- Selected work ---- */}
