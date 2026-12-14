@@ -5,9 +5,6 @@ const SKILLS = ["Product strategy", "AI product design", "Prototyping in code", 
 export function SkillsRibbon() {
   return (
     <section className={s.ribbon} aria-label="Skills">
-      <div className={s.header}>
-        <span className={s.label}>what I bring to the table</span>
-      </div>
       <ul className={s.accessibleList}>{SKILLS.map(skill => <li key={skill}>{skill}</li>)}</ul>
       <div className={s.visual} aria-hidden="true">
         {[false, true].map(outline => (
