@@ -111,7 +111,7 @@ export function CoffeeBot() {
       if (dist < 4) return;
       el.dataset.walking = "";
       el.dataset.facing = r > right ? "left" : "right";
-      el.style.transitionDuration = `${Math.max(0.6, dist / 70)}s`;
+      el.style.setProperty("--walk", `${Math.max(0.6, dist / 70)}s`);
       el.style.right = `${r}px`;
       right = r;
       window.setTimeout(() => { delete el.dataset.walking; }, Math.max(600, (dist / 70) * 1000));
@@ -121,7 +121,7 @@ export function CoffeeBot() {
     const stop = () => {
       hovered = true;
       right = window.innerWidth - el.getBoundingClientRect().right;
-      el.style.transitionDuration = "0s";
+      el.style.setProperty("--walk", "0s");
       el.style.right = `${right}px`;
       delete el.dataset.walking;
     };
