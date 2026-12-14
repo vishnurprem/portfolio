@@ -142,3 +142,31 @@
 @media (prefers-reduced-motion: reduce) {
   .launcher .botSvg, .eyes, .antenna, .cup, .steam, .kicker::before, .typing i { animation: none !important; }
 }
+/* ---- contact page: Brewbot's own section ---- */
+.card {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.6rem, 4vw, 3rem); background: #0b0b0b; color: #fff; border-radius: 18px;
+  box-shadow: 0 0 0 1.5px #0b0b0b, 8px 8px 0 #ffd43b;
+}
+.card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+.card > * { position: relative; }
+.cardBot { width: clamp(7rem, 16vw, 11rem); aspect-ratio: 1; padding: 1rem; background: #fdfdfb; border: 3px solid #ffd43b; animation: cardBob 2.6s ease-in-out infinite; }
+.cardBot .botSvg { transform: none; filter: none; }
+@keyframes cardBob { 50% { translate: 0 -8px; } }
+.cardKicker { font-family: var(--ff-pixel), monospace; font-size: .56rem; letter-spacing: .08em; text-transform: uppercase; color: #ffd43b; }
+.cardTitle { margin: .7rem 0 .6rem; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.05; }
+.cardText { margin: 0; max-width: 34rem; color: rgba(255,255,255,.75); line-height: 1.6; }
+.cardList { display: grid; gap: .4rem; margin: 1.1rem 0 1.6rem; padding: 0; list-style: none; font-size: .92rem; }
+.cardList span { color: #ffd43b; margin-right: .35rem; }
+.cardButton {
+  display: inline-flex; align-items: center; gap: .6rem; padding: .95rem 1.25rem .88rem; border: 2px solid #ffd43b; border-radius: 0;
+  background: #ffd43b; color: #0b0b0b; font-family: var(--ff-pixel), monospace; font-size: .66rem; letter-spacing: .06em; text-transform: uppercase;
+  cursor: pointer; box-shadow: 4px 4px 0 #fff; transition: transform .08s steps(2), box-shadow .08s steps(2);
+}
+.cardButton:hover { background: #ffe066; }
+.cardButton:active { transform: translate(4px, 4px); box-shadow: none; }
+.cardButton:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@media (max-width: 640px) {
+  .card { grid-template-columns: 1fr; justify-items: start; }
+}
+@media (prefers-reduced-motion: reduce) { .cardBot { animation: none; } }

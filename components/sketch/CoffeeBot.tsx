@@ -424,7 +424,7 @@ function Chips({ items, values, onPick }: { items: string[]; values?: string[]; 
 }
 
 /** Brewbot: a little pixel robot holding a steaming coffee cup. */
-function Bot({ small }: { small?: boolean }) {
+export function Bot({ small }: { small?: boolean }) {
   return (
     <svg className={small ? s.botSmall : s.botSvg} viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
       <rect x="11" y="0" width="2" height="2" fill="#ffd43b" className={s.antenna} />
