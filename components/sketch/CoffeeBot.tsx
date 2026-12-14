@@ -68,7 +68,6 @@ export function CoffeeBot() {
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [error, setError] = useState("");
-  const [peek, setPeek] = useState(false);
   const token = useRef("");
   const greeted = useRef(false);
   const hp = useRef<HTMLInputElement>(null);
@@ -79,45 +78,37 @@ export function CoffeeBot() {
   const sameZone = tz === "Asia/Kolkata" || tz === "Asia/Calcutta";
 
   // a small "Coffee?" bubble, once per visit, until the bot is opened
-  useEffect(() => {
-    if (open) return;
-    let seen = false;
-    try { seen = !!sessionStorage.getItem("vrp-coffee-opened"); } catch {}
-    if (seen) return;
-    const show = setTimeout(() => setPeek(true), 6000);
-    const hide = setTimeout(() => setPeek(false), 13000);
-    return () => { clearTimeout(show); clearTimeout(hide); };
-  }, [open]);
-
-  // Brewbot strolls along the bottom of the screen, clear of the rounded corners,
-  // and steps aside whenever it stops on top of something (links, text, images)
+  // Brewbot lives on the black frame at the bottom of the screen and strolls along it,
+  // between the rounded corners. Hover stops it (it hops into its box); a click opens
+  // the chat right above wherever it's standing. Now and then it says something.
   const launcher = useRef<HTMLButtonElement>(null);
+  const openRef = useRef(false);
+  const [panelRight, setPanelRight] = useState<number | null>(null);
+  useEffect(() => { openRef.current = open; }, [open]);
   useEffect(() => {
     const el = launcher.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const HOME = 40;
-    let right = HOME;
+    if (!el) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const corner = () => parseFloat(getComputedStyle(el).getPropertyValue("--bzr")) || 48;
+    const min = () => corner() + 6;
+    const max = () => window.innerWidth - corner() - el.offsetWidth - 6;
+    let right = min() + 30;
     let timer = 0;
-    const busy = (r: number) => {
-      const box = el.getBoundingClientRect();
-      const x = window.innerWidth - r - box.width / 2;
-      const ys = [box.top + 6, box.top + box.height / 2, box.bottom - 6];
-      return ys.some((y) =>
-        document.elementsFromPoint(x, y).some((n) => !el.contains(n) && !n.closest("#coffee-panel") && n.matches("a, button, input, textarea, select, img, video, canvas, h1, h2, h3, p, li, dd, label, [role=button]")),
-      );
-    };
+    let hovered = false;
+    el.style.right = `${right}px`;
+
     const walkTo = (r: number) => {
+      r = Math.min(Math.max(r, min()), Math.max(min(), max()));
       const dist = Math.abs(r - right);
       if (dist < 4) return;
+      const secs = Math.max(0.8, dist / 60);
       el.dataset.walking = "";
       el.dataset.facing = r > right ? "left" : "right";
-      el.style.setProperty("--walk", `${Math.max(0.6, dist / 70)}s`);
+      el.style.setProperty("--walk", `${secs}s`);
       el.style.right = `${r}px`;
       right = r;
-      window.setTimeout(() => { delete el.dataset.walking; }, Math.max(600, (dist / 70) * 1000));
+      window.setTimeout(() => { if (el.style.right === `${r}px`) delete el.dataset.walking; }, secs * 1000);
     };
-    // hovering stops it on the spot, so it's easy to click
-    let hovered = false;
     const stop = () => {
       hovered = true;
       right = window.innerWidth - el.getBoundingClientRect().right;
@@ -126,39 +117,67 @@ export function CoffeeBot() {
       delete el.dataset.walking;
     };
     const go = () => { hovered = false; };
+    const tick = () => {
+      if (!hovered && !openRef.current && !still) {
+        // a stroll: sometimes short, sometimes across the screen
+        const span = max() - min();
+        const r = Math.random() < 0.6 ? right + (Math.random() - 0.5) * Math.min(420, span) : min() + Math.random() * span;
+        walkTo(r);
+      }
+      timer = window.setTimeout(tick, 6000 + Math.random() * 6000);
+    };
     el.addEventListener("pointerenter", stop);
     el.addEventListener("focus", stop);
     el.addEventListener("pointerleave", go);
     el.addEventListener("blur", go);
-    const tick = () => {
-      if (hovered) { timer = window.setTimeout(tick, 2000); return; }
-      if (el.dataset.open !== undefined) { walkTo(HOME); timer = window.setTimeout(tick, 4000); return; }
-      const max = Math.max(HOME, window.innerWidth * 0.45);
-      // try a few spots; prefer one with nothing underneath
-      let target = HOME;
-      for (let i = 0; i < 8; i++) {
-        const r = HOME + Math.random() * (max - HOME);
-        if (!busy(r)) { target = r; break; }
-      }
-      walkTo(target);
-      timer = window.setTimeout(tick, 7000 + Math.random() * 6000);
-    };
-    // if the page scrolls content under it, shuffle away
-    const onScroll = () => {
-      if (hovered || el.dataset.walking !== undefined || el.dataset.open !== undefined) return;
-      if (busy(right)) { window.clearTimeout(timer); tick(); }
-    };
-    timer = window.setTimeout(tick, 4000);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    timer = window.setTimeout(tick, 3000);
+    const keepInside = () => walkTo(right);
+    window.addEventListener("resize", keepInside);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", keepInside);
       el.removeEventListener("pointerenter", stop);
       el.removeEventListener("focus", stop);
       el.removeEventListener("pointerleave", go);
       el.removeEventListener("blur", go);
     };
   }, []);
+
+  // little things Brewbot says while it walks
+  const LINES = [
+    "Psst… fancy a coffee chat with Vishnu? ☕",
+    "Click me to book a 1:1 with Vishnu",
+    "Founder? Hiring? Let's set up a chat!",
+    "Ask me how to connect with Vishnu",
+    "Online or over a real cup, your call ☕",
+  ];
+  const [line, setLine] = useState<string | null>(null);
+  useEffect(() => {
+    if (open) { setLine(null); return; }
+    let i = 0;
+    let hide = 0;
+    const show = () => {
+      setLine(LINES[i++ % LINES.length]);
+      hide = window.setTimeout(() => setLine(null), 4500);
+    };
+    const first = window.setTimeout(show, 5000);
+    const every = window.setInterval(show, 22000);
+    return () => { clearTimeout(first); clearInterval(every); clearTimeout(hide); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  /** open the chat just above where Brewbot is standing */
+  const toggle = () => {
+    const el = launcher.current;
+    if (!open && el) {
+      const box = el.getBoundingClientRect();
+      const w = Math.min(384, window.innerWidth - 28);
+      const center = box.left + box.width / 2;
+      const left = Math.min(Math.max(center - w / 2, 14), window.innerWidth - w - 14);
+      setPanelRight(window.innerWidth - left - w);
+    }
+    setOpen((o) => !o);
+  };
 
   useEffect(() => {
     const go = () => setOpen(true);
@@ -168,7 +187,6 @@ export function CoffeeBot() {
 
   useEffect(() => {
     if (!open) return;
-    setPeek(false);
     try { sessionStorage.setItem("vrp-coffee-opened", "1"); } catch {}
     if (!greeted.current) {
       greeted.current = true;
@@ -304,17 +322,17 @@ export function CoffeeBot() {
         type="button"
         className={s.launcher}
         data-open={open || undefined}
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         aria-expanded={open}
         aria-controls="coffee-panel"
         aria-label={open ? "Close Coffee with Vishnu" : "Coffee with Vishnu: set up a 1:1"}
       >
-        {peek && !open && <span className={s.peek} aria-hidden="true">Coffee with Vishnu? ☕</span>}
+        {line && !open && <span key={line} className={s.peek} aria-hidden="true">{line}</span>}
         <Bot />
       </button>
 
       {open && (
-        <div id="coffee-panel" className={s.panel} role="dialog" aria-label="Coffee with Vishnu">
+        <div id="coffee-panel" className={s.panel} role="dialog" aria-label="Coffee with Vishnu" style={panelRight !== null ? { right: panelRight } : undefined}>
           <header className={s.head}>
             <span className={s.headBot} aria-hidden="true"><Bot small /></span>
             <div>

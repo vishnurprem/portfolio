@@ -1,17 +1,57 @@
-/* ---- Brewbot launcher: a floating, bobbing pixel robot ---- */
+/* ---- Brewbot: lives on the black frame at the bottom of the screen ----
+   It stands on the bezel and strolls between the rounded corners (JS sets `right`).
+   Hover: it stops, its box pops in and it hops up into it. */
 .launcher {
-  position: fixed; right: clamp(.9rem, 2.5vw, 1.8rem); bottom: clamp(.9rem, 2.5vw, 1.8rem); z-index: 60;
-  width: 4.4rem; height: 4.4rem; padding: .55rem; border: 2px solid #0b0b0b; border-radius: 0;
-  background: #fdfdfb; box-shadow: 4px 4px 0 #0b0b0b; cursor: pointer;
-  animation: bob 2.6s ease-in-out infinite;
-  transition: transform .1s steps(2), box-shadow .1s steps(2);
+  position: fixed; z-index: 101; right: 64px;
+  bottom: calc(var(--bz, 16px) * .45);
+  width: 3.4rem; height: 3.4rem; padding: .3rem;
+  border: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; cursor: pointer;
+  transition: right var(--walk, 0s) linear, translate .14s ease-out, background-color .12s, border-color .12s, box-shadow .12s;
 }
-.launcher:hover { animation-play-state: paused; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #0b0b0b; background: #fff8d6; }
-.launcher:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #0b0b0b; }
-.launcher:focus-visible { outline: 3px solid #ffd43b; outline-offset: 4px; }
-.launcher[data-open] { animation: none; background: #ffd43b; }
-@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+.launcher .botSvg { transform: translateY(.45rem); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .35)); }
+.launcher[data-walking] .botSvg { animation: walk .32s steps(2) infinite; }
+.launcher[data-facing="left"] .botSvg { scale: -1 1; }
+@keyframes walk { 0%, 100% { transform: translateY(.45rem) rotate(0); } 50% { transform: translateY(.3rem) rotate(5deg); } }
 
+/* hover / focus: stop, box appears, hop up into it */
+.launcher:hover, .launcher:focus-visible, .launcher[data-open] {
+  translate: 0 calc(-1 * var(--bz, 16px) - .4rem);
+  background: #fdfdfb; border-color: #0b0b0b; box-shadow: 4px 4px 0 #0b0b0b;
+}
+.launcher[data-open] { background: #ffd43b; }
+.launcher:hover .botSvg, .launcher:focus-visible .botSvg { animation: hopIn .42s cubic-bezier(.3, 1.5, .5, 1) both; }
+.launcher[data-open] .botSvg { transform: none; animation: none; }
+@keyframes hopIn {
+  0% { transform: translateY(.45rem) scale(1, 1); }
+  20% { transform: translateY(.6rem) scale(1.1, .86); }
+  55% { transform: translateY(-.55rem) scale(.95, 1.06); }
+  80% { transform: translateY(.06rem) scale(1.04, .96); }
+  100% { transform: translateY(0) scale(1); }
+}
+.launcher:focus-visible { outline: 3px solid #ffd43b; outline-offset: 3px; }
+.launcher:active { translate: 0 calc(-1 * var(--bz, 16px) - .2rem); box-shadow: 1px 1px 0 #0b0b0b; }
+
+/* its name tag, flush on top of the box */
+.launcher::after {
+  content: "Brewbot"; position: absolute; left: 50%; bottom: 100%; translate: -50% 0; margin-bottom: 2px;
+  padding: .38rem .55rem .32rem; background: #0b0b0b; color: #ffd43b; white-space: nowrap;
+  font-family: var(--ff-pixel), monospace; font-size: .5rem; letter-spacing: .06em; text-transform: uppercase;
+  clip-path: inset(100% 0 0 0); pointer-events: none; transition: clip-path .18s steps(3) .15s;
+}
+.launcher:hover::after, .launcher:focus-visible::after { clip-path: inset(0 0 0 0); }
+.launcher[data-open]::after { clip-path: inset(100% 0 0 0); transition: none; }
+
+/* what Brewbot says now and then */
+.peek {
+  position: absolute; left: 50%; bottom: calc(100% + .35rem); translate: -50% 0;
+  width: max-content; max-width: 15rem; padding: .55rem .7rem .5rem;
+  background: #fdfdfb; color: #0b0b0b; border: 2px solid #0b0b0b; box-shadow: 3px 3px 0 #ffd43b;
+  font-family: var(--sans), system-ui, sans-serif; font-size: .78rem; line-height: 1.3; text-align: center;
+  pointer-events: none; animation: say 4.5s steps(1) both;
+}
+.peek::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: 6px solid transparent; border-top-color: #0b0b0b; }
+@keyframes say { 0% { opacity: 0; transform: translateY(4px); } 4% { opacity: 1; transform: none; } 94% { opacity: 1; } 100% { opacity: 0; } }
+.launcher:hover .peek { display: none; }
 .botSvg { display: block; width: 100%; height: 100%; }
 .botSmall { display: block; width: 2.2rem; height: 2.2rem; }
 .eyes { animation: blink 4s steps(1) infinite; transform-origin: 12px 8.5px; }
@@ -24,18 +64,9 @@
 .steam2 { animation-delay: .8s; }
 @keyframes steam { 0% { opacity: 0; transform: translateY(1px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-2px); } }
 
-.peek {
-  position: absolute; right: calc(100% + .8rem); bottom: .6rem; white-space: nowrap;
-  padding: .55rem .75rem .5rem; background: #0b0b0b; color: #ffd43b; border: 2px solid #0b0b0b;
-  font-family: var(--ff-pixel), monospace; font-size: .55rem; letter-spacing: .04em; text-transform: uppercase;
-  box-shadow: 3px 3px 0 #ffd43b; animation: pop .35s steps(3) both;
-}
-.peek::after { content: ""; position: absolute; right: -8px; bottom: 10px; border: 4px solid transparent; border-left-color: #0b0b0b; }
-@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
-
 /* ---- the chat panel ---- */
 .panel {
-  position: fixed; right: clamp(.9rem, 2.5vw, 1.8rem); bottom: calc(clamp(.9rem, 2.5vw, 1.8rem) + 5.4rem); z-index: 61;
+  position: fixed; right: 40px; bottom: calc(var(--bz, 16px) + 4.6rem); z-index: 102;
   display: flex; flex-direction: column; width: min(24rem, calc(100vw - 1.8rem)); height: min(34rem, calc(100dvh - 8.5rem));
   background: #fdfdfb; color: #0b0b0b; border: 2px solid #0b0b0b; box-shadow: 6px 6px 0 #ffd43b, 6px 6px 0 2px #0b0b0b;
   font-family: var(--sans), system-ui, sans-serif; animation: open .28s steps(4) both;
@@ -102,40 +133,12 @@
   .panel, .bot, .me, .chip, .ticket, .peek { animation-duration: .01s; }
 }
 @media print { .launcher, .panel { display: none; } }
-/* stays clear of the rounded screen corners, and walks */
-.launcher { right: 40px; bottom: clamp(2rem, 4vh, 2.8rem); z-index: 70; transition-property: right, transform, box-shadow; transition-timing-function: linear, steps(2), steps(2); }
-.launcher[data-walking] { animation: waddle .28s steps(2) infinite; }
-.launcher[data-walking] .botSvg { animation: step .28s steps(2) infinite; }
-.launcher[data-facing="left"] .botSvg { transform: scaleX(-1); }
-@keyframes waddle { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
-@keyframes step { 50% { rotate: 4deg; } }
-.launcher[data-facing="left"][data-walking] .botSvg { animation-name: stepL; }
-@keyframes stepL { 50% { rotate: -4deg; } }
-.panel { right: 40px; bottom: calc(clamp(2rem, 4vh, 2.8rem) + 5.4rem); z-index: 71; }
-.peek { pointer-events: none; }
+
 @media (max-width: 600px) {
-  .launcher { bottom: 1.6rem; }
-  .panel { right: .6rem; left: .6rem; bottom: 6rem; height: min(34rem, calc(100dvh - 7.5rem)); }
+  .launcher { width: 3rem; height: 3rem; }
+  .panel { left: .6rem !important; right: .6rem !important; width: auto; height: min(34rem, calc(100dvh - 7rem)); }
+  .peek { max-width: 11rem; font-size: .72rem; }
 }
-/* no box: just the little robot. The frame and its name appear on hover */
-.launcher { background: transparent; border-color: transparent; box-shadow: none; padding: .2rem; overflow: visible; }
-.launcher .botSvg { filter: drop-shadow(2px 2px 0 rgba(11, 11, 11, .18)); }
-.launcher::after {
-  content: "Brewbot"; position: absolute; left: 50%; bottom: calc(100% + .45rem); translate: -50% 4px;
-  padding: .4rem .55rem .35rem; background: #0b0b0b; color: #ffd43b; white-space: nowrap;
-  font-family: var(--ff-pixel), monospace; font-size: .5rem; letter-spacing: .06em; text-transform: uppercase;
-  opacity: 0; pointer-events: none; transition: opacity .15s steps(2), translate .15s steps(2);
+@media (prefers-reduced-motion: reduce) {
+  .launcher .botSvg, .eyes, .antenna, .cup, .steam, .kicker::before, .typing i { animation: none !important; }
 }
-.launcher:hover, .launcher:focus-visible { background: #fdfdfb; border-color: #0b0b0b; box-shadow: 4px 4px 0 #0b0b0b; }
-.launcher:hover::after, .launcher:focus-visible::after { opacity: 1; translate: -50% 0; }
-.launcher[data-open] { background: #ffd43b; border-color: #0b0b0b; box-shadow: 4px 4px 0 #0b0b0b; }
-.launcher[data-open]::after { opacity: 0; }
-/* hover: stand still, no bobbing or waddling */
-.launcher:hover, .launcher:focus-visible, .launcher:hover .botSvg { animation: none !important; }
-/* hover: the frame pops in, Brewbot hops into it, the name tag sits flush on top */
-.launcher { transition-property: right, background-color, border-color, box-shadow; transition-duration: var(--walk, 0s), .12s, .12s, .12s; }
-.launcher::after { bottom: 100%; translate: -50% 0; margin-bottom: 2px; clip-path: inset(100% 0 0 0); opacity: 1; transition: clip-path .18s steps(3) .12s; }
-.launcher:hover::after, .launcher:focus-visible::after { clip-path: inset(0 0 0 0); translate: -50% 0; }
-.launcher:hover .botSvg, .launcher:focus-visible .botSvg { animation: hop .38s cubic-bezier(.3, 1.6, .5, 1) both !important; }
-@keyframes hop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(2px) scale(1.08, .9); } 55% { transform: translateY(-9px) scale(.96, 1.05); } 80% { transform: translateY(1px) scale(1.04, .96); } 100% { transform: translateY(0) scale(1); } }
-.launcher[data-open]::after { clip-path: inset(100% 0 0 0); }
