@@ -81,6 +81,13 @@ function GameSession({ onExit }: { onExit: () => void }) {
   const pause = () => {
     if (phaseRef.current === "playing" || phaseRef.current === "countdown") { clearInput(); changePhase("paused"); }
   };
+  // quitting mid-round asks first; on the start and game-over screens there's nothing to lose
+  const [confirmQuit, setConfirmQuit] = useState(false);
+  const askQuit = () => {
+    const p = phaseRef.current;
+    if (p === "playing" || p === "countdown" || p === "paused") { pause(); setConfirmQuit(true); }
+    else onExit();
+  };
   const resume = () => { sfx()?.unlock(); countdown.current = 3; setCount(3); sfx()?.beep(); changePhase("countdown"); canvas.current?.focus(); };
   const begin = () => {
     const rect = stage.current?.getBoundingClientRect();
@@ -269,7 +276,13 @@ function GameSession({ onExit }: { onExit: () => void }) {
   const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
-  return <dialog ref={dialog} className={s.dialog} aria-labelledby="game-title" onCancel={e => { e.preventDefault(); if (phaseRef.current === "playing" || phaseRef.current === "countdown") pause(); else onExit(); }}>
+  return <dialog ref={dialog} className={s.dialog} aria-labelledby="game-title" onCancel={e => {
+    e.preventDefault();
+    if (confirmQuit) { setConfirmQuit(false); return; }
+    if (phaseRef.current === "playing" || phaseRef.current === "countdown") pause();
+    else if (phaseRef.current === "paused") askQuit();
+    else onExit();
+  }}>
     <header className={s.header}>
       <div><span className={s.eyebrow}>a little mischief by Vishnu</span><h2 id="game-title">Don’t Pull Me<span aria-hidden="true">.</span></h2></div>
       <div className={s.controls}>
@@ -277,7 +290,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
           <span aria-hidden="true">{muted ? "🔇" : "🔊"}</span>
         </button>
         {(phase === "playing" || phase === "countdown") && <button type="button" onClick={pause}>Pause <span aria-hidden="true">Ⅱ</span></button>}
-        <button type="button" onClick={onExit} aria-label="Exit game">Exit <span aria-hidden="true">↗</span></button>
+        <button type="button" onClick={askQuit} aria-label="Exit game">Exit <span aria-hidden="true">↗</span></button>
       </div>
     </header>
     <div className={s.hud} aria-label="Game score">
@@ -307,7 +320,16 @@ function GameSession({ onExit }: { onExit: () => void }) {
       >Drag the card to smash doodles and the logo. Protect its string. Use arrow keys to move and Space to release.</canvas>
       {phase === "playing" && <p className={s.tip}>{hud.warmup > 0 ? `Warm-up · string protected for ${hud.warmup}s` : "Smash the doodles. Protect the string."}</p>}
       {phase === "countdown" && <div className={s.countdown} role="status"><span>{count}</span><p>Get ready to make a mess.</p></div>}
-      {(phase === "ready" || phase === "paused" || phase === "over") && <div className={s.scrim}>
+      {confirmQuit && <div className={s.scrim}>
+        <div className={s.panel} role="alertdialog" aria-labelledby="quit-title" aria-describedby="quit-text">
+          <span className={s.hand}>Quit game?</span>
+          <h3 id="quit-title" className={s.panelTitle}>Leaving so soon?</h3>
+          <p id="quit-text">Your round is paused. If you quit now, this score of <b>{hud.score.toLocaleString()}</b> won’t be saved.</p>
+          <button type="button" className={s.primary} autoFocus onClick={() => { setConfirmQuit(false); resume(); }}>Keep playing <span aria-hidden="true">▸</span></button>
+          <button type="button" className={s.back} onClick={() => { setConfirmQuit(false); onExit(); }}>Quit to portfolio</button>
+        </div>
+      </div>}
+      {!confirmQuit && (phase === "ready" || phase === "paused" || phase === "over") && <div className={s.scrim}>
         <div className={s.panel}>
           <span className={s.hand}>{phase === "ready" ? "Player 1 · ready" : phase === "paused" ? "Paused" : "Game over"}</span>
           <h3 className={s.panelTitle}>{phase === "ready" ? "Go on. Pull it." : phase === "paused" ? "Holding that thought." : "The string got caught."}          </h3>
@@ -346,7 +368,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
             <button type="button" className={s.primary} onClick={begin}>One more round <span aria-hidden="true">↻</span></button>
             {boardOn && <div className={s.boardWrap}><p className={s.boardTitle}>Top pullers</p><Leaderboard top={top} highlight={myRank} /></div>}
           </>}
-          <button type="button" className={s.back} onClick={onExit}>Back to portfolio</button>
+          <button type="button" className={s.back} onClick={askQuit}>Back to portfolio</button>
         </div>
       </div>}
     </div>
