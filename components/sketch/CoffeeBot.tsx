@@ -116,7 +116,22 @@ export function CoffeeBot() {
       right = r;
       window.setTimeout(() => { delete el.dataset.walking; }, Math.max(600, (dist / 70) * 1000));
     };
+    // hovering stops it on the spot, so it's easy to click
+    let hovered = false;
+    const stop = () => {
+      hovered = true;
+      right = window.innerWidth - el.getBoundingClientRect().right;
+      el.style.transitionDuration = "0s";
+      el.style.right = `${right}px`;
+      delete el.dataset.walking;
+    };
+    const go = () => { hovered = false; };
+    el.addEventListener("pointerenter", stop);
+    el.addEventListener("focus", stop);
+    el.addEventListener("pointerleave", go);
+    el.addEventListener("blur", go);
     const tick = () => {
+      if (hovered) { timer = window.setTimeout(tick, 2000); return; }
       if (el.dataset.open !== undefined) { walkTo(HOME); timer = window.setTimeout(tick, 4000); return; }
       const max = Math.max(HOME, window.innerWidth * 0.45);
       // try a few spots; prefer one with nothing underneath
@@ -130,12 +145,19 @@ export function CoffeeBot() {
     };
     // if the page scrolls content under it, shuffle away
     const onScroll = () => {
-      if (el.dataset.walking !== undefined || el.dataset.open !== undefined) return;
+      if (hovered || el.dataset.walking !== undefined || el.dataset.open !== undefined) return;
       if (busy(right)) { window.clearTimeout(timer); tick(); }
     };
     timer = window.setTimeout(tick, 4000);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.clearTimeout(timer); window.removeEventListener("scroll", onScroll); };
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      el.removeEventListener("pointerenter", stop);
+      el.removeEventListener("focus", stop);
+      el.removeEventListener("pointerleave", go);
+      el.removeEventListener("blur", go);
+    };
   }, []);
 
   useEffect(() => {
