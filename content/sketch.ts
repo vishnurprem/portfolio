@@ -1523,9 +1523,7 @@ export const projects: Project[] = [
         items: [
           { src: `${SRM}/logo-spinner-1.json`, label: "Logo spinner" },
           { src: `${SRM}/logo-spinner-2.json`, label: "Logo spinner, short loop" },
-          { src: `${SRM}/like.json`, label: "Like" },
           { src: `${SRM}/like-interactive.json`, label: "Like, interactive" },
-          { src: `${SRM}/like-interactive-2.json`, label: "Like, interactive (variant)" },
           { src: `${SRM}/follow-check.json`, label: "Follow check" },
           { src: `${SRM}/voice-chat.json`, label: "Voice chat" },
           { src: `${SRM}/record-player.json`, label: "Record player button" },
