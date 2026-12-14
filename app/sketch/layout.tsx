@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s — Vishnu R Prem",
   },
   description:
-    "Vishnu R Prem is a product designer from Kerala, India, with 10+ years in UX. Case studies in enterprise logistics and spatial construction software.",
+    "Vishnu R Prem is a product designer from Kerala, India, with 12+ years in UX. Case studies in enterprise logistics and spatial construction software.",
   // The sketch site is one of two options; it stays out of search until it's chosen.
 };
 

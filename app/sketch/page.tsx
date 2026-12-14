@@ -26,7 +26,7 @@ function readLogo() {
 const seenScript = `try{if(sessionStorage.getItem('${INTRO_KEY}')){var d=document.documentElement;d.dataset.introSeen='true';d.dataset.entered='true';}}catch(e){}`;
 
 const PROOF = [
-  { value: "10+ Years", label: "In product design, strategy and leadership" },
+  { value: "12+ Years", label: "In product design, strategy and leadership" },
   { value: "$5M", label: "Raised by Polaris using my interactive prototype" },
   { value: "AI-Enabled", label: "From design exploration to functional, code-based prototypes" },
   { value: "0 → 1", label: "Building products and design teams from the ground up" },
@@ -53,7 +53,7 @@ export default function SketchHome() {
             Product Design Lead <span aria-hidden="true">·</span> {profile.location}
           </p>
           <p className={`${s.heroLead} ${s.enter}`} style={{ ["--e" as string]: 3 }}>
-            I lead product design and stay hands-on, from deciding what to build to prototyping how it should work. Over 10+ years in UX, I’ve designed consumer audio, enterprise platforms, and AI-powered tools.
+            I lead product design and stay hands-on, from deciding what to build to prototyping how it should work. Over 12+ years in UX, I’ve designed consumer audio, enterprise platforms, and AI-powered tools.
           </p>
           <p className={`${s.ctaRow} ${s.enter}`} style={{ ["--e" as string]: 4 }}>
             <Link href="#work" className={s.btn}>
