@@ -26,19 +26,26 @@ const captures=new Set();
 const target={setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),releasePointerCapture:id=>captures.delete(id)};
 const event=(y,id=1,pointerType='mouse')=>({pointerId:id,clientX:100,clientY:y,button:0,isPrimary:true,pointerType,currentTarget:target});
 function drag(distance,{cancel=false,pointerType='mouse'}={}){card().props.onPointerDown(event(100,1,pointerType));card().props.onPointerMove(event(100+distance,1,pointerType));if(cancel)card().props.onPointerCancel();else card().props.onPointerUp(event(100+distance,1,pointerType));click(1);}
-assert.equal(caption(),'Powered by coffee and curiosity.');
-click(1);assert.equal(caption(),'I might have a prototype for that.');
-drag(12);assert.equal(caption(),'I might have a prototype for that.');
-drag(24);assert.equal(caption(),'Hey, I said don’t pull me!');
-drag(40,{pointerType:'touch'});assert.equal(caption(),'You did it again.');
-drag(40);assert.equal(caption(),'Curiosity won, huh?');
-drag(40);assert.equal(caption(),'I’m telling the QA team.');
-drag(40);assert.equal(caption(),'Hey, I said don’t pull me!');
-click(0);assert.equal(caption(),'One more coffee?');
-drag(60,{cancel:true,pointerType:'touch'});assert.equal(caption(),'One more coffee?');
-key('ArrowDown');assert.equal(caption(),'You did it again.');
-click(0);assert.equal(caption(),'Yes, I tested the hover state.');
-click(0);assert.equal(caption(),'Powered by coffee and curiosity.');
+const face=()=>render().find(n=>n.type==='img').props.alt.replace('Vishnu: ','');
+const status=()=>render().find(n=>n.props?.role==='status').props.children;
+// checks expression, caption and the single announcement together
+const expect=(expr,text,announced=text)=>{assert.equal(face(),expr);assert.equal(caption(),text);assert.equal(status(),announced);};
+const TAPS=[['smirk','Couldn’t resist, could you?'],['wink','Okay, you have my attention.'],['laugh','Now you’re just making me laugh.'],['grin','Good to meet you, too.']];
+const PULLS=[['startled','Hey, I said don’t pull me!'],['playful frown','You did it again.'],['side-eye','Curiosity won, huh?'],['mock betrayal','And I thought we were friends.']];
+// initial grin is separate from the recurring tap grin, and nothing is announced yet
+expect('grin','Powered by coffee and curiosity.','');
+// full tap loop, twice: returning to the grin shows the recurring caption, never the initial one
+for(let round=0;round<2;round++)for(const [e,t] of TAPS){click(1);expect(e,t);}
+// short drag and cancelled gesture change nothing
+drag(12);expect(...TAPS[3]);
+drag(60,{cancel:true,pointerType:'touch'});expect(...TAPS[3]);
+// full pull loop, twice, mixing mouse, touch and keyboard
+const pulls=[()=>drag(24),()=>drag(40,{pointerType:'touch'}),()=>key('ArrowDown'),()=>drag(40)];
+for(let round=0;round<2;round++)PULLS.forEach(([e,t],i)=>{pulls[i]();expect(e,t);});
+// a tap after a pull resumes the tap sequence where it left off (after the grin comes the smirk)
+click(0);expect(...TAPS[0]);
+drag(30);expect(...PULLS[0]);
+click(0);expect(...TAPS[1]);
 assert.equal(render().filter(n=>n.props?.role==='status').length,1);
 assert.equal(card().props['aria-describedby'],'badge-instructions');
-console.log('PASS: initial frame, taps, short drag, 24px threshold, independent sequences, repeated pulls, synthetic touch, cancellation, keyboard pull, click suppression, single live region. Physics effects excluded (reduced-motion handler simulation).');
+console.log('PASS: initial vs recurring grin, both full loops twice, captions match expressions, short drag and cancel ignored, 24px threshold, touch and keyboard pulls, tap resumes after pull, click suppression, single live region. Physics effects excluded (reduced-motion handler simulation).');
