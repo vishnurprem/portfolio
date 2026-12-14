@@ -11,6 +11,7 @@ import { SkillsRibbon } from "@/components/sketch/SkillsRibbon";
 import { HangingBadge } from "@/components/sketch/HangingBadge";
 import { HeroLogo } from "@/components/sketch/HeroLogo";
 import { ProofArcade } from "@/components/sketch/ProofArcade";
+import { BrewbotButton } from "@/components/sketch/BrewbotCard";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = { title: { absolute: "Vishnu R Prem — Product Designer & UX Designer, Kerala, India" }, alternates: { canonical: "/" } };
@@ -162,6 +163,7 @@ export default function SketchHome() {
           Looking for a product designer who can own the work end to end? I&apos;d love to hear what you&apos;re building.
         </p>
         <p className={s.ctaRow}>
+          <BrewbotButton />
           <Link href="/contact" className={s.btn}>
             Write to me <span aria-hidden="true">→</span>
           </Link>

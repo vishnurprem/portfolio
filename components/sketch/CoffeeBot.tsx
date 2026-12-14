@@ -109,7 +109,47 @@ export function CoffeeBot() {
       right = r;
       window.setTimeout(() => { if (el.style.right === `${r}px`) delete el.dataset.walking; }, secs * 1000);
     };
+    // when a Brewbot button ([data-brewbot-perch]) is on screen, jump onto it and dance;
+    // scroll away and it hops back down to the frame
+    let perched: HTMLElement | null = null;
+    const place = () => {
+      if (!perched) return;
+      const r = perched.getBoundingClientRect();
+      el.style.right = `${window.innerWidth - (r.left + r.width / 2) - el.offsetWidth / 2}px`;
+      el.style.bottom = `${window.innerHeight - r.top - 4}px`;
+    };
+    const jump = (secs: number) => {
+      el.style.setProperty("--walk", `${secs}s`);
+      el.style.setProperty("--jump", `${secs}s`);
+      el.dataset.jumping = "";
+      window.setTimeout(() => {
+        delete el.dataset.jumping;
+        if (perched) { el.style.setProperty("--walk", "0s"); el.style.setProperty("--jump", "0s"); }
+      }, secs * 1000);
+    };
+    const checkPerch = () => {
+      const btn = document.querySelector<HTMLElement>("[data-brewbot-perch]");
+      const r = btn?.getBoundingClientRect();
+      const visible = !!btn && !!r && r.width > 0 && r.top > window.innerHeight * 0.12 && r.bottom < window.innerHeight * 0.92;
+      if (visible && !perched && !openRef.current) {
+        perched = btn!;
+        delete el.dataset.walking;
+        el.dataset.perch = "";
+        jump(still ? 0 : 0.7);
+        place();
+      } else if (perched && (!visible || openRef.current)) {
+        perched = null;
+        delete el.dataset.perch;
+        jump(still ? 0 : 0.6);
+        el.style.bottom = "";
+        el.style.right = `${right}px`;
+      } else if (perched) place();
+    };
+    window.addEventListener("scroll", checkPerch, { passive: true });
+    const perchPoll = window.setInterval(checkPerch, 700); // page changes, resizes
+
     const stop = () => {
+      if (perched) { hovered = true; return; }
       hovered = true;
       right = window.innerWidth - el.getBoundingClientRect().right;
       el.style.setProperty("--walk", "0s");
@@ -118,7 +158,7 @@ export function CoffeeBot() {
     };
     const go = () => { hovered = false; };
     const tick = () => {
-      if (!hovered && !openRef.current && !still) {
+      if (!hovered && !openRef.current && !still && !perched) {
         // a stroll: sometimes short, sometimes across the screen
         const span = max() - min();
         const r = Math.random() < 0.6 ? right + (Math.random() - 0.5) * Math.min(420, span) : min() + Math.random() * span;
@@ -135,6 +175,8 @@ export function CoffeeBot() {
     window.addEventListener("resize", keepInside);
     return () => {
       window.clearTimeout(timer);
+      window.clearInterval(perchPoll);
+      window.removeEventListener("scroll", checkPerch);
       window.removeEventListener("resize", keepInside);
       el.removeEventListener("pointerenter", stop);
       el.removeEventListener("focus", stop);
@@ -334,6 +376,9 @@ export function CoffeeBot() {
       >
         {line && !open && <span key={line} className={s.peek} aria-hidden="true">{line}</span>}
         <Bot />
+        <span className={s.stars} aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ ["--n" as string]: i }} />)}
+        </span>
       </button>
 
       {open && (
