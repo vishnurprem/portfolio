@@ -10,7 +10,6 @@ import { Doodle } from "@/components/sketch/Doodles";
 import { MoreWorkList } from "@/components/sketch/MoreWork";
 import { SkillsRibbon } from "@/components/sketch/SkillsRibbon";
 import { HangingBadge } from "@/components/sketch/HangingBadge";
-import { SketchGame } from "@/components/sketch/SketchGame";
 import { HeroLogo } from "@/components/sketch/HeroLogo";
 import { ProofArcade } from "@/components/sketch/ProofArcade";
 import s from "@/components/sketch/pages.module.css";
@@ -35,7 +34,6 @@ export default function SketchHome() {
 
       {/* ---- Hero ---- */}
       <section className={s.hero} aria-labelledby="hero-title">
-        <SketchGame />
         <div className={s.heroInner}>
           <p className={`${s.hand} ${s.enter}`} style={{ ["--e" as string]: 0 }}>
             hi, I&apos;m
