@@ -161,3 +161,8 @@
 /* the whole-name rule shows the actual script logo, in yellow on the dark panel */
 .rules .ruleLogo { width: auto; height: 2.6rem; margin: -.25rem 0 .2rem; filter: brightness(0) saturate(100%) invert(84%) sepia(52%) saturate(1000%) hue-rotate(358deg) brightness(103%); animation: bob 1.4s steps(2) infinite; animation-delay: .4s; }
 @media (prefers-reduced-motion: reduce) { .rules .ruleLogo { animation: none; } }
+/* offline banner across the top of the game */
+.offline { flex: none; margin: 0; padding: .55rem 1rem .5rem; text-align: center; background: #0b0b0b; color: var(--accent); border-bottom: 2px solid var(--accent); font-family: var(--ff-pixel), monospace; font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; }
+.offline span { display: inline-block; animation: blinkTxt 1s steps(1) infinite; }
+@media (max-width: 600px) { .offline { font-size: .48rem; } }
+@media (prefers-reduced-motion: reduce) { .offline span { animation: none; } }
