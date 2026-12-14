@@ -310,9 +310,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
       {(phase === "ready" || phase === "paused" || phase === "over") && <div className={s.scrim}>
         <div className={s.panel}>
           <span className={s.hand}>{phase === "ready" ? "Player 1 · ready" : phase === "paused" ? "Paused" : "Game over"}</span>
-          <h3 className={s.panelTitle}>{phase === "ready" ? "Go on. Pull it." : phase === "paused" ? "Holding that thought." : "The string got caught."}
-            {phase === "ready" && <svg className={s.sparkle} viewBox="0 0 30 24" aria-hidden="true"><path d="M6 18 L3 4 M13 16 L15 2 M18 20 L28 13" /></svg>}
-          </h3>
+          <h3 className={s.panelTitle}>{phase === "ready" ? "Go on. Pull it." : phase === "paused" ? "Holding that thought." : "The string got caught."}          </h3>
           {phase === "ready" ? <>
             <p>Drag and release my ID card to smash the flying doodles. Chip away at my name, a piece per hit. If a doodle touches the string, it’s game over.</p>
             <ul className={s.rules}>
