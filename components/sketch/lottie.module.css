@@ -7,4 +7,8 @@
 .tile figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 1rem; border-top: 1px solid var(--line); background: var(--paper, #fbfaf6); font-size: .85rem; color: var(--ink-soft); }
 .tile button { flex: none; padding: .3rem .7rem; border: 1px solid var(--ink); border-radius: 99px; background: none; color: var(--ink); font: inherit; font-size: .75rem; cursor: pointer; }
 .tile button:hover { background: var(--accent); }
+/* phone-shaped video */
+.video { display: grid; justify-items: center; gap: .9rem; margin: 0 0 clamp(2.5rem, 5vw, 4rem); }
+.video video { display: block; width: min(100%, 19rem); height: auto; border: 6px solid #0b0b0b; border-radius: 2.2rem; background: #0b0b0b; box-shadow: 6px 6px 0 var(--accent); }
+.video figcaption { max-width: 28rem; text-align: center; font-size: .85rem; color: var(--ink-soft); }
 @media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); } }

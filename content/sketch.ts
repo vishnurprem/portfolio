@@ -23,6 +23,8 @@ export type Block =
   /** a live, clickable prototype embedded in an iframe */
   | { type: "prototype"; src: string; title: string; caption: string; height: number }
   | { type: "protoRow"; items: { src: string; title: string; caption: string; height: number }[] }
+  /** a short looping, muted video in a phone-shaped frame */
+  | { type: "video"; src: string; poster: string; label: string; w: number; h: number }
   /** Lottie animations from /public/prototypes/motion, played in a grid */
   | { type: "lottie"; items: { src: string; label: string; dark?: boolean }[] }
   /** a visible gap: content still to be supplied by Vishnu */
@@ -1516,8 +1518,16 @@ export const projects: Project[] = [
     title: "SpeedRadio animations",
     note: "Lottie motion for the SpeedRadio app",
     summary: "The Lottie animations used across SpeedRadio: the logo spinner, likes and follows, music and voice states, swipe hints and loaders.",
-    meta: [{ label: "Type", value: "Motion · Lottie" }],
+    meta: [{ label: "Type", value: "Motion · Lottie · Video" }],
     blocks: [
+      {
+        type: "video",
+        src: `${SRM}/onboarding-tagline.mp4`,
+        poster: `${SRM}/onboarding-tagline.jpg`,
+        label: "Onboarding intro: the SpeedRadio logo, then “Spoken clips. Under a minute.” over the app screens.",
+        w: 720,
+        h: 1600,
+      },
       {
         type: "lottie",
         items: [
