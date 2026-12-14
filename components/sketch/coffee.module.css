@@ -170,3 +170,45 @@
   .card { grid-template-columns: 1fr; justify-items: start; }
 }
 @media (prefers-reduced-motion: reduce) { .cardBot { animation: none; } }
+
+/* ---- the home page Brewbot button ---- */
+.perchButton {
+  display: inline-flex; align-items: center; gap: .55rem; padding: .85rem 1.15rem .8rem; border: 2px solid #0b0b0b; border-radius: 0;
+  background: #ffd43b; color: #0b0b0b; font-family: var(--ff-pixel), monospace; font-size: .62rem; letter-spacing: .05em; text-transform: uppercase;
+  cursor: pointer; box-shadow: 4px 4px 0 #0b0b0b; transition: transform .08s steps(2), box-shadow .08s steps(2);
+}
+.perchButton:hover { background: #ffe066; }
+.perchButton:active { transform: translate(4px, 4px); box-shadow: none; }
+.perchButton:focus-visible { outline: 2px solid #0b0b0b; outline-offset: 4px; }
+
+/* ---- perched on that button: jump up, dance, stars ---- */
+.launcher { transition: right var(--walk, 0s) linear, bottom var(--jump, 0s) cubic-bezier(.3, 1.35, .5, 1), translate .14s ease-out, background-color .12s, border-color .12s, box-shadow .12s; }
+.launcher[data-jumping] { transition-timing-function: cubic-bezier(.45, 0, .3, 1), cubic-bezier(.3, 1.35, .5, 1), ease-out, ease, ease, ease; }
+.launcher[data-jumping] .botSvg { animation: leap var(--jump, .7s) ease-in-out both; }
+@keyframes leap { 0% { transform: translateY(.45rem) scale(1.1, .85); } 30% { transform: translateY(-1.2rem) scale(.92, 1.1) rotate(-12deg); } 70% { transform: translateY(-.6rem) rotate(8deg); } 100% { transform: translateY(.45rem) scale(1); } }
+.launcher[data-perch]:not([data-jumping]) .botSvg { animation: dance .9s ease-in-out infinite; }
+@keyframes dance {
+  0%, 100% { transform: translateY(.45rem) rotate(0); }
+  20% { transform: translateY(-.15rem) rotate(-10deg); }
+  40% { transform: translateY(.45rem) rotate(0) scale(1.06, .92); }
+  60% { transform: translateY(-.15rem) rotate(10deg); }
+  80% { transform: translateY(.45rem) rotate(0) scale(1.06, .92); }
+}
+.launcher[data-perch]:hover .botSvg { animation: none; transform: translateY(0); }
+.launcher[data-perch]:hover { translate: 0 -.4rem; }
+
+.stars { position: absolute; inset: 0; pointer-events: none; display: none; }
+.launcher[data-perch]:not([data-jumping]) .stars { display: block; }
+.stars i {
+  position: absolute; left: 50%; top: 40%; width: 10px; height: 10px; background: #ffd43b;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  --a: calc(var(--n) * 60deg - 90deg);
+  animation: fly 1.8s ease-out infinite; animation-delay: calc(var(--n) * -.3s);
+}
+.stars i:nth-child(even) { background: #0b0b0b; width: 7px; height: 7px; }
+@keyframes fly {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(4px) scale(.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(3.2rem) rotate(180deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .stars { display: none !important; } .launcher[data-perch] .botSvg { animation: none !important; } }

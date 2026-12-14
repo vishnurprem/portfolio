@@ -29,3 +29,12 @@ export function BrewbotCard() {
     </div>
   );
 }
+
+/** A Brewbot call-to-action. When it scrolls into view, the walking Brewbot jumps up and dances on it. */
+export function BrewbotButton({ label = "Chat with Brewbot" }: { label?: string }) {
+  return (
+    <button type="button" className={s.perchButton} data-brewbot-perch onClick={() => window.dispatchEvent(new Event("open-coffee"))}>
+      {label} <span aria-hidden="true">☕</span>
+    </button>
+  );
+}
