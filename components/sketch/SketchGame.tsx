@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SHAPES } from "./Doodles";
 import { SketchGameEngine, clamp } from "./game-engine";
+import { fetchBoard, Leaderboard, SaveScore, type Entry } from "./ScoreBoard";
 import s from "./game.module.css";
 
 type Phase = "ready" | "countdown" | "playing" | "paused" | "over";
@@ -35,6 +36,13 @@ function GameSession({ onExit }: { onExit: () => void }) {
   const [storageAvailable, setStorageAvailable] = useState(true);
   const pointer = useRef<number | null>(null);
   const keys = useRef(new Set<string>());
+  // leaderboard: top 10, a signed run token per round, and the round's exact final numbers
+  const [top, setTop] = useState<Entry[]>([]);
+  const [boardOn, setBoardOn] = useState(false);
+  const [runToken, setRunToken] = useState("");
+  const [myRank, setMyRank] = useState<number | undefined>();
+  const [final, setFinal] = useState({ score: 0, hits: 0, pieces: 0 });
+  const loadBoard = () => fetchBoard().then((b) => { setTop(b.top); setBoardOn(b.enabled); setRunToken(b.token); });
   const changePhase = (next: Phase) => { phaseRef.current = next; setPhase(next); };
   const clearInput = () => { keys.current.clear(); pointer.current = null; engine.current?.release(); };
   const pause = () => {
@@ -45,6 +53,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
     const rect = stage.current?.getBoundingClientRect();
     if (!rect) return;
     engine.current = new SketchGameEngine(rect.width, rect.height);
+    setRunToken(""); setMyRank(undefined); loadBoard();
     clearInput(); setHud(EMPTY); resume();
   };
 
@@ -58,6 +67,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
       bestRef.current = Number.isFinite(stored) && stored >= 0 ? stored : 0;
       setBest(bestRef.current);
     } catch { setStorageAvailable(false); }
+    loadBoard();
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const motion = () => { reducedRef.current = mq.matches; setReduced(mq.matches); };
     motion(); mq.addEventListener("change", motion);
@@ -179,6 +189,9 @@ function GameSession({ onExit }: { onExit: () => void }) {
         g.step(dt);
         if (g.over) {
           clearInput(); changePhase("over");
+          const pieces = g.logoGone.filter(Boolean).length;
+          setFinal({ score: g.score, hits: g.hits, pieces });
+          setHud({ score: g.score, level: g.level, hits: g.hits, pieces, warmup: 0 });
           if (g.score > bestRef.current) {
             bestRef.current = g.score; setBest(g.score);
             try { localStorage.setItem(BEST_KEY, String(g.score)); } catch { setStorageAvailable(false); }
@@ -241,6 +254,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
             <p className={s.small}>Your first 6 seconds are protected. Yellow circles warn you where the next doodles will enter.</p>
             {reduced && <p className={s.small}>Extra motion effects are off. Moving targets are essential to this game.</p>}
             <button type="button" className={s.primary} onClick={begin}>Let’s play <span aria-hidden="true">↗</span></button>
+            {boardOn && top.length > 0 && <div className={s.boardWrap}><p className={s.boardTitle}>Top pullers</p><Leaderboard top={top} /></div>}
           </> : phase === "paused" ? <>
             <p>The clock and doodles are paused. Your score is safe.</p>
             <button type="button" className={s.primary} onClick={resume}>Keep playing <span aria-hidden="true">→</span></button>
@@ -248,7 +262,12 @@ function GameSession({ onExit }: { onExit: () => void }) {
             <p className={s.result} aria-live="polite"><strong>{hud.score.toLocaleString()}</strong> points</p>
             <p>{hud.hits} doodles smashed · {hud.pieces}/9 name pieces</p>
             <p className={s.small}>{storageAvailable ? `Best on this browser: ${best.toLocaleString()}` : "Browser storage is unavailable. This score lasts for this visit."}</p>
+            {boardOn && final.score > 0 && runToken && (
+              <SaveScore key={runToken} score={final.score} hits={final.hits} pieces={final.pieces} token={runToken}
+                onSaved={(t, rank) => { setTop(t); setMyRank(rank); }} />
+            )}
             <button type="button" className={s.primary} onClick={begin}>One more round <span aria-hidden="true">↻</span></button>
+            {boardOn && <div className={s.boardWrap}><p className={s.boardTitle}>Top pullers</p><Leaderboard top={top} highlight={myRank} /></div>}
           </>}
           <button type="button" className={s.back} onClick={onExit}>Back to portfolio</button>
         </div>
