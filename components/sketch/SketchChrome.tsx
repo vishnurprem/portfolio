@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { animate, inView, scroll } from "motion";
 import { profile } from "@/content/profile";
 import styles from "./shell.module.css";
+import { SketchGame } from "./SketchGame";
 
 const NAV = [
   { href: "/sketch/work", label: "Work" },
@@ -86,8 +87,9 @@ export function SketchNav() {
           )}
         </ul>
       </nav>
-      {/* the home page puts its "Start game" button here */}
-      {pathname === "/sketch" && <div id="game-slot" className={styles.gameSlot} />}
+      {/* the arcade "Start game" button, on every page; the game opens over whatever page you're on */}
+      <div id="game-slot" className={styles.gameSlot} />
+      <SketchGame />
     </header>
   );
 }

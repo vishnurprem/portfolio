@@ -6,7 +6,8 @@
 .start:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .startIcon { animation: none; } }
-:global(html.js:not([data-entered="true"])) .start { visibility: hidden; }
+/* hidden only while the home page's intro is still playing */
+:global(html.js:has([data-intro-loader]):not([data-entered="true"])) .start { visibility: hidden; }
 .dialog { position: fixed; inset: 0; margin: auto; width: calc(100vw - var(--bz) * 2); height: calc(100dvh - var(--bz) * 2); max-width: none; max-height: none; padding: 0; border: 1.5px solid var(--ink); border-radius: var(--bzr); color: var(--ink); background-color: var(--paper); background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(17,17,17,.018) 3px 4px); overflow: hidden; font-family: var(--sans); }
 .dialog[open] { display: flex; flex-direction: column; }
 .dialog::backdrop { background: rgba(13,14,11,.96); }
