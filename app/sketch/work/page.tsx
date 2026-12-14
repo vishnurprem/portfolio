@@ -1,66 +1,67 @@
-import Image from "next/image";
-import Link from "next/link";
-import { caseStudies } from "@/content/sketch";
+import { caseStudies, projects, type Project } from "@/content/sketch";
 import { Scribble } from "@/components/sketch/Doodles";
-import { MoreWorkList } from "@/components/sketch/MoreWork";
+import { WorkBrowser, type WorkCat, type WorkItem } from "@/components/sketch/WorkBrowser";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = {
   title: "Work",
-  description: "Case studies by Vishnu R Prem: SpeedRadio, Polaris, Palletline and ProTwin, plus UX, motion and branding projects.",
+  description: "Work by Vishnu R Prem: case studies for SpeedRadio, Polaris, Palletline and ProTwin, plus UX & UI, motion and branding projects.",
 };
 
+const CAT: Record<Project["group"], WorkCat> = {
+  "UX case studies": "ux",
+  "Interaction & motion": "motion",
+  "Branding & marketing": "brand",
+};
+
+/** Thumbnail for a project: its cover, else a video poster or the first Lottie it plays. */
+function thumb(p: Project): Pick<WorkItem, "image" | "lottie"> {
+  if (p.cover) return { image: { src: p.cover.src, alt: p.cover.alt, w: p.cover.w, h: p.cover.h } };
+  for (const b of p.blocks) {
+    if (b.type === "figure") return { image: { src: b.figure.src, alt: b.figure.alt, w: b.figure.w, h: b.figure.h } };
+    if (b.type === "video") return { image: { src: b.poster, alt: b.label, w: b.w, h: b.h } };
+    if (b.type === "lottie" && b.items[0]) return { lottie: b.items[0].src };
+  }
+  return {};
+}
+
 export default function WorkPage() {
+  const items: WorkItem[] = [
+    ...caseStudies.map((c) => ({
+      href: `/sketch/work/${c.slug}`,
+      title: c.title,
+      note: c.headline,
+      cat: "case" as const,
+      tags: c.tags,
+      image: { src: c.hero.src, alt: c.hero.alt, w: c.hero.w, h: c.hero.h },
+      feature: true,
+    })),
+    ...projects.map((p) => ({
+      href: `/sketch/work/more/${p.slug}`,
+      title: p.title,
+      note: p.note,
+      cat: CAT[p.group],
+      tags: [],
+      ...thumb(p),
+    })),
+  ];
+
   return (
     <>
       <header className={s.pageHead} data-reveal>
         <p className={s.hand}>work</p>
         <h1 className={s.pageTitle}>
-          Selected work
+          All the work
           <Scribble />
         </h1>
         <p className={s.pageLead}>
-          Four products I designed from the first sketch to developer handoff, with the decisions, trade-offs and
-          outcomes behind them. Then everything else on the desk.
+          Product case studies from the first sketch to developer handoff, plus UX &amp; UI, motion and branding projects. Pick a
+          category, or open anything that catches your eye.
         </p>
       </header>
 
-      <section className={s.container} aria-label="Case studies" style={{ marginTop: "clamp(3.5rem, 8vw, 6rem)" }}>
-        <div className={s.workList}>
-          {caseStudies.map((c, i) => (
-            <Link key={c.slug} href={`/sketch/work/${c.slug}`} className={s.workCard} data-reveal data-flip={i % 2 ? "true" : "false"}>
-              <div className={s.workMedia}>
-                <Image src={c.hero.src} alt={c.hero.alt} width={c.hero.w} height={c.hero.h} sizes="(max-width: 860px) 90vw, 40vw" priority={i === 0} />
-              </div>
-              <div className={s.workText}>
-                <p className={s.workIndex}>{c.index}</p>
-                <h2 className={s.workTitle}>{c.title}</h2>
-                <p className={s.workHeadline}>{c.headline}</p>
-                <p className={s.workMetric}>
-                  <strong>{c.metrics[0].value}</strong> {c.metrics[0].label}
-                </p>
-                <ul className={s.tags}>
-                  {c.tags.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-                <span className={s.readMore}>
-                  Read the case study <span aria-hidden="true">→</span>
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className={s.container} aria-labelledby="more-title">
-        <header className={s.sectionHead} data-reveal>
-          <p className={s.hand}>also on the desk</p>
-          <h2 id="more-title" className={s.h2}>
-            More work.
-          </h2>
-        </header>
-        <MoreWorkList />
+      <section className={s.container} aria-label="Projects" style={{ marginTop: "clamp(2.5rem, 6vw, 4rem)" }}>
+        <WorkBrowser items={items} />
       </section>
     </>
   );
