@@ -85,6 +85,8 @@ export function SketchNav() {
           )}
         </ul>
       </nav>
+      {/* the home page puts its "Start game" button here */}
+      {pathname === "/sketch" && <div id="game-slot" className={styles.gameSlot} />}
     </header>
   );
 }

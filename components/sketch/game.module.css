@@ -1,6 +1,11 @@
-.start { position: absolute; top: calc(var(--bz) + 1rem); left: var(--pad); z-index: 65; display: inline-flex; align-items: center; gap: .6rem; border: 1px solid var(--ink); border-radius: 99px; background: var(--paper); color: var(--ink); padding: .55rem .9rem; font: inherit; font-size: .8rem; cursor: pointer; }
-.start > span:first-child { font-size: 1.2rem; line-height: 1; }
-.start:hover { background: var(--accent); }
+/* arcade "start game" button: yellow and black, pixel type, a hard pixel shadow that presses in */
+.start { display: inline-flex; align-items: center; gap: .6rem; padding: .7rem .95rem .62rem; border: 2px solid var(--ink); border-radius: 0; background: var(--accent); color: var(--ink); font-family: var(--ff-pixel), monospace; font-size: .62rem; line-height: 1; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; box-shadow: 4px 4px 0 var(--ink); transition: transform .08s steps(2), box-shadow .08s steps(2); }
+.startIcon { font-size: .6rem; animation: blink 1.1s steps(1) infinite; }
+.start:hover { background: #ffe066; }
+.start:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.start:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .startIcon { animation: none; } }
 :global(html.js:not([data-entered="true"])) .start { visibility: hidden; }
 .dialog { position: fixed; inset: 0; margin: auto; width: calc(100vw - var(--bz) * 2); height: calc(100dvh - var(--bz) * 2); max-width: none; max-height: none; padding: 0; border: 1.5px solid var(--ink); border-radius: var(--bzr); color: var(--ink); background-color: var(--paper); background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(17,17,17,.018) 3px 4px); overflow: hidden; font-family: var(--sans); }
 .dialog[open] { display: flex; flex-direction: column; }
@@ -66,7 +71,7 @@
 .countdown p { font-family: var(--hand); font-size: 1.4rem; }
 .footer { padding: .6rem 1rem; text-align: center; border-top: 1px solid var(--line); font-size: .65rem; color: var(--ink-soft); }
 @media (max-width: 600px) {
-  .start { left: calc(var(--bz) + 1rem); top: calc(var(--bz) + .8rem); font-size: .72rem; }
+  .start { font-size: .5rem; padding: .6rem .7rem .54rem; gap: .45rem; box-shadow: 3px 3px 0 var(--ink); }
   .header { padding: .8rem 1rem .3rem; }
   .eyebrow { font-size: .78rem; }
   .controls { gap: .35rem; }

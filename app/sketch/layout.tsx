@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Caveat } from "next/font/google";
+import { Caveat, Press_Start_2P } from "next/font/google";
 import { profile } from "@/content/profile";
 import { RevealObserver, SketchNav } from "@/components/sketch/SketchChrome";
 import styles from "@/components/sketch/shell.module.css";
 
 /* Handwriting is used only for small notes and kickers. */
 const hand = Caveat({ subsets: ["latin"], weight: ["400", "600"], variable: "--ff-caveat", display: "swap" });
+/* Pixel type, only for the arcade "start game" button. */
+const pixel = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--ff-pixel", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function SketchLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${hand.variable} ${styles.root}`}>
+    <div className={`${hand.variable} ${pixel.variable} ${styles.root}`}>
       <a href="#main" className={styles.skip}>
         Skip to content
       </a>

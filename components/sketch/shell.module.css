@@ -187,6 +187,29 @@
 .menuBtn {
   display: none;
 }
+/* the home page's arcade "start game" button sits at the far right, after Résumé */
+.gameSlot {
+  display: flex;
+  flex: none;
+  margin-left: clamp(1rem, 2.5vw, 2rem);
+}
+.gameSlot:empty {
+  display: none;
+}
+/* keep the links grouped on the right, next to the button */
+.nav > nav {
+  margin-left: auto;
+}
+@media (max-width: 640px) {
+  .gameSlot {
+    order: 1;
+    margin-left: auto;
+    margin-right: 0.6rem;
+  }
+  .menuBtn {
+    order: 2;
+  }
+}
 
 @media (max-width: 640px) {
   .menuBtn {
