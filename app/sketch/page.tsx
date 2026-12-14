@@ -70,7 +70,9 @@ export default function SketchHome() {
           <Doodle shape="spiral" className={s.d2} />
           <Doodle shape="arrow" className={s.d3} />
           <Doodle shape="squiggle" className={s.d4} />
-          <Doodle shape="cursor" className={s.d5} />
+          <Doodle shape="gamepad" className={s.g1} />
+          <Doodle shape="joystick" className={s.g2} />
+          <Doodle shape="pixelHeart" className={s.g3} />
           <Doodle shape="plus" className={s.d6} />
           <Doodle shape="hills" className={s.t1} />
           <Doodle shape="plane" className={s.t2} />

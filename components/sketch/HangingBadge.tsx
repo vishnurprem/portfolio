@@ -16,7 +16,9 @@ import s from "./pages.module.css";
  * Reduced motion: it simply hangs still.
  */
 
-const STRAP = 230; // strap length in px (svg units)
+const STRAP_MOBILE = 230; // strap length in px (svg units)
+const STRAP_DESKTOP = 380; // desktop hangs the card 150px lower
+const DESKTOP = "(min-width: 761px)";
 const W = 60; // svg width
 
 // pencil strands: [top x offset, bottom x offset, bow]
@@ -162,6 +164,46 @@ export function HangingBadge() {
   const paths = useRef<(SVGPathElement | null)[]>([]);
   const clip = useRef<SVGGElement>(null);
   const strap = useRef<SVGSVGElement>(null);
+  const hit = useRef<SVGPathElement>(null);
+  const [STRAP, setStrap] = useState(STRAP_MOBILE);
+  const strapLen = useRef(STRAP_MOBILE);
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP);
+    const sync = () => {
+      strapLen.current = mq.matches ? STRAP_DESKTOP : STRAP_MOBILE;
+      setStrap(strapLen.current);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  // a pull is the same gesture whether it starts on the card or on the strings
+  const gestureDown = (e: React.PointerEvent<Element>) => {
+    if (!e.isPrimary || e.button !== 0 || gesture.current) return;
+    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    dragged.current = false;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const gestureMove = (e: React.PointerEvent<Element>) => {
+    const start = gesture.current;
+    if (!start || start.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) dragged.current = true;
+  };
+  const gestureUp = (e: React.PointerEvent<Element>) => {
+    const start = gesture.current;
+    if (!start || start.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) dragged.current = true;
+    if (e.clientY - start.y >= 24) pull();
+    gesture.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+  };
+  const gestureCancel = () => {
+    gesture.current = null;
+    dragged.current = true;
+  };
+  const gestureLost = () => {
+    gesture.current = null;
+  };
 
   useEffect(() => {
     const el = swing.current;
@@ -188,7 +230,7 @@ export function HangingBadge() {
     const C = 4.5; // low damping, so it overshoots a couple of times
     const MAX = 150; // rubber-band limit when pulled
     // svg units -> css px (the strap is drawn smaller on phones)
-    const scale = () => (strap.current ? strap.current.getBoundingClientRect().height / (STRAP + 26) : 1) || 1;
+    const scale = () => (strap.current ? strap.current.getBoundingClientRect().height / (strapLen.current + 26) : 1) || 1;
     let px = scale();
     const card = el.querySelector<HTMLElement>("[data-grab]");
 
@@ -276,7 +318,8 @@ export function HangingBadge() {
 
     const draw = () => {
       el.style.transform = `rotate(${theta}rad)`;
-      const len = STRAP + stretch;
+      px = scale();
+      const len = strapLen.current + stretch;
       // strands bow against the direction of travel, and go slack when the strap is shorter than rest
       const lag = Math.max(-14, Math.min(14, -omega * 6));
       const slack = Math.max(0, -stretch) * 0.6;
@@ -289,6 +332,8 @@ export function HangingBadge() {
         const cx = W / 2 + top * 0.55 + (bow + Math.sign(bow || 1) * slack) * (1 - Math.max(0, stretch) / 260) + lag;
         p.setAttribute("d", `M${x0} 0 Q${cx} ${len * 0.55} ${x1} ${len}`);
       });
+      // the wide invisible grab line follows the middle of the strands
+      hit.current?.setAttribute("d", `M${W / 2} 0 Q${W / 2 + lag} ${len * 0.55} ${W / 2} ${len}`);
       clip.current?.setAttribute("transform", `translate(0 ${stretch})`);
       if (card) card.style.translate = `0 ${stretch * px}px`;
     };
@@ -351,7 +396,7 @@ export function HangingBadge() {
       prevStretch = stretch;
       prevTheta = theta;
       prevT = performance.now();
-      card?.setPointerCapture(e.pointerId);
+      (e.currentTarget as Element).setPointerCapture(e.pointerId);
     };
     const move = (e: PointerEvent) => {
       if (!dragging || e.pointerId !== activePointer) return;
@@ -393,11 +438,16 @@ export function HangingBadge() {
     // doodles settle into place after the entrance, so measure again then
     const remeasure = window.setTimeout(measure, 2500);
     window.addEventListener("resize", onResize);
-    card?.addEventListener("pointerdown", down);
-    card?.addEventListener("pointermove", move);
-    card?.addEventListener("pointerup", up);
-    card?.addEventListener("pointercancel", up);
-    card?.addEventListener("lostpointercapture", up);
+    // the card and the strings can both be grabbed
+    const grabbable = [card, hit.current].filter(Boolean) as Element[];
+    const listeners = [
+      ["pointerdown", down],
+      ["pointermove", move],
+      ["pointerup", up],
+      ["pointercancel", up],
+      ["lostpointercapture", up],
+    ] as const;
+    grabbable.forEach((g) => listeners.forEach(([type, fn]) => g.addEventListener(type, fn as EventListener)));
 
     // scrolling gives it a nudge
     const onScroll = () => {
@@ -441,11 +491,7 @@ export function HangingBadge() {
       mo.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
-      card?.removeEventListener("pointerdown", down);
-      card?.removeEventListener("pointermove", move);
-      card?.removeEventListener("pointerup", up);
-      card?.removeEventListener("pointercancel", up);
-      card?.removeEventListener("lostpointercapture", up);
+      grabbable.forEach((g) => listeners.forEach(([type, fn]) => g.removeEventListener(type, fn as EventListener)));
     };
   }, []);
 
@@ -468,6 +514,18 @@ export function HangingBadge() {
               d={`M${W / 2 + top} 0 Q${W / 2 + top * 0.55 + bow} ${STRAP * 0.55} ${W / 2 + bottom} ${STRAP}`}
             />
           ))}
+          {/* an invisible, finger-wide line over the strands, so they can be pulled too */}
+          <path
+            ref={hit}
+            className={s.strapGrab}
+            data-strap-grab
+            d={`M${W / 2} 0 Q${W / 2} ${STRAP * 0.55} ${W / 2} ${STRAP}`}
+            onPointerDown={gestureDown}
+            onPointerMove={gestureMove}
+            onPointerUp={gestureUp}
+            onPointerCancel={gestureCancel}
+            onLostPointerCapture={gestureLost}
+          />
           {/* the clip: a loop the strands gather into, and a tab down to the card; it rides the stretch */}
           <g ref={clip}>
             <rect x={W / 2 - 6} y={STRAP - 4} width="12" height="12" rx="5" />
@@ -482,27 +540,11 @@ export function HangingBadge() {
           aria-label="Change Vishnu’s expression"
           aria-describedby="badge-instructions"
           aria-keyshortcuts="ArrowDown"
-          onPointerDown={(e) => {
-            if (!e.isPrimary || e.button !== 0 || gesture.current) return;
-            gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-            dragged.current = false;
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            const start = gesture.current;
-            if (!start || start.id !== e.pointerId) return;
-            if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) dragged.current = true;
-          }}
-          onPointerUp={(e) => {
-            const start = gesture.current;
-            if (!start || start.id !== e.pointerId) return;
-            if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) dragged.current = true;
-            if (e.clientY - start.y >= 24) pull();
-            gesture.current = null;
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-          }}
-          onPointerCancel={() => { gesture.current = null; dragged.current = true; }}
-          onLostPointerCapture={() => { gesture.current = null; }}
+          onPointerDown={gestureDown}
+          onPointerMove={gestureMove}
+          onPointerUp={gestureUp}
+          onPointerCancel={gestureCancel}
+          onLostPointerCapture={gestureLost}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
