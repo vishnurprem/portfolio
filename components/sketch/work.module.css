@@ -33,9 +33,10 @@
 
 @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-  .tabs { position: static; flex-wrap: nowrap; overflow-x: auto; width: 100%; border-radius: 16px; scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { flex: none; padding: .5rem .85rem; font-size: .85rem; }
+  /* phones: every filter visible at once, as wrapping chips (no hidden sideways scroll) */
+  .tabs { position: static; flex-wrap: wrap; gap: .5rem; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .tab { padding: .5rem .85rem; border: 1.5px solid var(--ink); font-size: .85rem; background: var(--paper, #fbfaf6); }
+  .tab[aria-pressed="true"] { border-color: var(--ink); }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
