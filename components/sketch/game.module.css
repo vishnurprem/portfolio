@@ -26,8 +26,17 @@
 .panel h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; margin: .7rem 0 1rem; }
 .panel p { font-size: .9rem; line-height: 1.55; margin: .8rem 0; }
 .panel .small { font-size: .76rem; color: var(--ink-soft); }
-.rules { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; font-size: .7rem; margin: 1rem 0; }
-.rules b { display: block; font-family: var(--serif); font-size: 1.5rem; font-weight: 400; }
+.panelTitle { position: relative; display: table; margin-inline: auto !important; }
+.sparkle { position: absolute; top: -.35em; right: -1.05em; width: .75em; height: .6em; overflow: visible; }
+.sparkle path { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(1px 1px 0 var(--ink)); }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; padding: 0; margin: 1.3rem 0 1.1rem; }
+.rules li { display: grid; justify-items: center; gap: .15rem; padding: 0 .4rem; }
+.rules li + li { border-left: 1px solid var(--line); }
+.rules svg { width: 2.4rem; height: 2.4rem; margin-bottom: .35rem; overflow: visible; }
+.rules svg path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rules svg path.fill { fill: var(--accent); }
+.rules span { font-size: .78rem; font-weight: 500; }
+.rules b { font-family: var(--sans); font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
 .dialog .primary { background: var(--ink); color: var(--paper); margin-top: .5rem; padding: .75rem 1.3rem; }
 .dialog .primary:hover { background: var(--ink-soft); }
 .dialog .back { display: block; margin: .7rem auto 0; border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: .3em; font-size: .75rem; }

@@ -2,19 +2,20 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { esc, resendKey, sendMail } from "@/lib/mail";
 import { redis, redisConfigured } from "@/lib/redis";
+import { CHIP_COOLDOWN, NAME_CHIPS, scoreFrom } from "@/components/sketch/game-engine";
 
 /**
  * "Don't Pull Me" leaderboard.
  *
  *   GET  -> { top: [{ name, score }], token }   top 10, plus a signed run token for the next game
- *   POST { token, name, email, score, hits, pieces } -> { ok, rank, best }
+ *   POST { token, name, email, score, hits, chips } -> { ok, rank, best }
  *
  * Only the name is ever shown. Emails are stored privately (one entry per email, best score kept)
  * and used once per save to send the player their score.
  *
  * Anti-cheat, without pretending to be cheat-proof:
  *   - Signed, single-use run token fetched when a game starts; the score must arrive within 2 hours.
- *   - The score must add up from its parts (10 per doodle, 25 per name piece, +150 for all nine).
+ *   - The score must add up from its parts (10 per doodle, 15 per name chip, +150 for the whole name).
  *   - Doodle hits are capped by how long the run token has existed (doodles spawn no faster than ~0.85s).
  *   - Rate limits per IP (saves) and per email address (emails sent), shared across servers via Redis.
  *   - Name rules and a small word filter.
@@ -92,10 +93,12 @@ export async function POST(req: NextRequest) {
   if (!EMAIL.test(email) || email.length > 120) return fail(400, "That email doesn't look right.");
 
   // the score has to add up
-  const score = Number(body.score), hits = Number(body.hits), pieces = Number(body.pieces);
-  if (![score, hits, pieces].every(Number.isInteger) || hits < 0 || pieces < 0 || pieces > 9)
+  const score = Number(body.score), hits = Number(body.hits), chips = Number(body.chips);
+  if (![score, hits, chips].every(Number.isInteger) || hits < 0 || chips < 0 || chips > NAME_CHIPS)
     return fail(400, "That score doesn't add up.");
-  if (score !== hits * 10 + pieces * 25 + (pieces === 9 ? 150 : 0)) return fail(400, "That score doesn't add up.");
+  if (score !== scoreFrom(hits, chips)) return fail(400, "That score doesn't add up.");
+  // one chip per hit, never faster than the game's cooldown
+  if (chips > 2 + Math.floor(age / (CHIP_COOLDOWN * 1000))) return fail(400, "That score doesn't add up.");
   if (score <= 0) return fail(400, "Score at least one point to get on the board.");
   // 8 doodles are on screen at the start; after that one spawns at most every 0.85s of play
   if (hits > 10 + Math.floor(age / 800)) return fail(400, "That score doesn't add up.");

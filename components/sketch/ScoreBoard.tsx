@@ -40,13 +40,13 @@ type Saved = { rank: number; best: number; emailed: boolean };
 export function SaveScore({
   score,
   hits,
-  pieces,
+  chips,
   token,
   onSaved,
 }: {
   score: number;
   hits: number;
-  pieces: number;
+  chips: number;
   token: string;
   onSaved: (top: Entry[], rank: number) => void;
 }) {
@@ -84,7 +84,7 @@ export function SaveScore({
       const res = await fetch("/api/scores", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, name, email, score, hits, pieces }),
+        body: JSON.stringify({ token, name, email, score, hits, chips }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "Couldn't save just now. Please try again.");

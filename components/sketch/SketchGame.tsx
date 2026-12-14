@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SHAPES } from "./Doodles";
-import { SketchGameEngine, clamp } from "./game-engine";
+import { SketchGameEngine, clamp, NAME_CHIPS, NAME_BONUS, DOODLE_POINTS, CHIP_POINTS } from "./game-engine";
 import { fetchBoard, Leaderboard, SaveScore, type Entry } from "./ScoreBoard";
 import s from "./game.module.css";
 
 type Phase = "ready" | "countdown" | "playing" | "paused" | "over";
 const BEST_KEY = "vrp-dont-pull-me-best-v1";
-const EMPTY = { score: 0, level: 1, hits: 0, pieces: 0, warmup: 6 };
+const EMPTY = { score: 0, level: 1, hits: 0, chips: 0, warmup: 6 };
 
 export function SketchGame() {
   const [open, setOpen] = useState(false);
@@ -41,7 +41,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
   const [boardOn, setBoardOn] = useState(false);
   const [runToken, setRunToken] = useState("");
   const [myRank, setMyRank] = useState<number | undefined>();
-  const [final, setFinal] = useState({ score: 0, hits: 0, pieces: 0 });
+  const [final, setFinal] = useState({ score: 0, hits: 0, chips: 0 });
   const loadBoard = () => fetchBoard().then((b) => { setTop(b.top); setBoardOn(b.enabled); setRunToken(b.token); });
   const changePhase = (next: Phase) => { phaseRef.current = next; setPhase(next); };
   const clearInput = () => { keys.current.clear(); pointer.current = null; engine.current?.release(); };
@@ -115,18 +115,31 @@ function GameSession({ onExit }: { onExit: () => void }) {
       ctx.strokeStyle = "#242420"; ctx.fillStyle = "#111"; ctx.lineWidth = 1.5;
       const hand = getComputedStyle(el).getPropertyValue("--hand").trim() || "cursive";
       const serif = getComputedStyle(el).getPropertyValue("--serif").trim() || "Georgia";
-      const l = g.logo;
-      ctx.font = `${width < 600 ? 20 : 28}px ${hand}`; ctx.textAlign = "left";
-      ctx.fillText("hi, I’m", l.x, l.y - 14);
-      if (logo.complete && logo.naturalWidth) {
-        for (let i = 0; i < 9; i++) {
-          if (g.logoGone[i]) continue;
-          const col = i % 3, row = Math.floor(i / 3);
-          ctx.drawImage(logo, col * logo.naturalWidth / 3, row * logo.naturalHeight / 3, logo.naturalWidth / 3, logo.naturalHeight / 3, l.x + col * l.w / 3, l.y + row * l.h / 3, l.w / 3, l.h / 3);
-        }
-      } else if (!g.logoGone.every(Boolean)) { ctx.font = `32px ${serif}`; ctx.fillText("Vishnu R Prem", l.x, l.y + 40); }
-      if (g.logoGone.every(Boolean)) {
-        ctx.font = `20px ${hand}`; ctx.fillText("there goes my name. +150", l.x, l.y + l.h / 2);
+      const l = g.logo, hiBox = g.hi;
+      /** Draws a whole region (the logo or "hi, I'm") with its top-left at (x, y); callers clip to a chip. */
+      const paintRegion = (region: "logo" | "hi", x: number, y: number) => {
+        ctx.fillStyle = "#111"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        if (region === "hi") { ctx.font = `${hiBox.h * .82}px ${hand}`; ctx.fillText("hi, I’m", x, y + hiBox.h * .8); return; }
+        if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, x, y, l.w, l.h);
+        else { ctx.font = `${l.h * .3}px ${serif}`; ctx.fillText("Vishnu R Prem", x, y + l.h * .55); }
+      };
+      for (let i = 0; i < NAME_CHIPS; i++) {
+        if (g.chipGone[i]) continue;
+        const k = g.cell(i);
+        ctx.save(); ctx.beginPath(); ctx.rect(k.x, k.y, k.w + .5, k.h + .5); ctx.clip();
+        paintRegion(k.region, k.x - k.ox, k.y - k.oy);
+        ctx.restore();
+      }
+      // broken chips tumble down like bits of rock
+      for (const d of g.debris) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, d.life);
+        ctx.translate(d.x, d.y); if (!reducedRef.current) ctx.rotate(d.rot);
+        ctx.beginPath(); ctx.rect(-d.w / 2, -d.h / 2, d.w, d.h); ctx.clip();
+        paintRegion(d.region, -d.w / 2 - d.ox, -d.h / 2 - d.oy);
+        ctx.restore();
+      }
+      if (g.chips === NAME_CHIPS) {
+        ctx.fillStyle = "#111"; ctx.textAlign = "left"; ctx.font = `20px ${hand}`; ctx.fillText(`there goes my name. +${NAME_BONUS}`, l.x, l.y + l.h / 2);
       }
       for (const d of g.doodles) {
         ctx.save();
@@ -189,9 +202,8 @@ function GameSession({ onExit }: { onExit: () => void }) {
         g.step(dt);
         if (g.over) {
           clearInput(); changePhase("over");
-          const pieces = g.logoGone.filter(Boolean).length;
-          setFinal({ score: g.score, hits: g.hits, pieces });
-          setHud({ score: g.score, level: g.level, hits: g.hits, pieces, warmup: 0 });
+          setFinal({ score: g.score, hits: g.hits, chips: g.chips });
+          setHud({ score: g.score, level: g.level, hits: g.hits, chips: g.chips, warmup: 0 });
           if (g.score > bestRef.current) {
             bestRef.current = g.score; setBest(g.score);
             try { localStorage.setItem(BEST_KEY, String(g.score)); } catch { setStorageAvailable(false); }
@@ -199,7 +211,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
         }
       }
       if (now - reportAt > 100) {
-        setHud({ score: g.score, level: g.level, hits: g.hits, pieces: g.logoGone.filter(Boolean).length, warmup: Math.ceil(g.warmup) }); reportAt = now;
+        setHud({ score: g.score, level: g.level, hits: g.hits, chips: g.chips, warmup: Math.ceil(g.warmup) }); reportAt = now;
       }
       draw(g); raf = requestAnimationFrame(tick);
     };
@@ -222,7 +234,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
       <span>Score <strong>{hud.score.toLocaleString()}</strong></span>
       <span>Best <strong>{best.toLocaleString()}</strong></span>
       <span>Level <strong>{hud.level}</strong></span>
-      <span>Name <strong>{hud.pieces}/9</strong></span>
+      <span>Name <strong>{Math.round(hud.chips / NAME_CHIPS * 100)}%</strong></span>
     </div>
     <div ref={stage} className={s.stage}>
       <canvas ref={canvas} className={s.canvas} tabIndex={0} role="application" aria-label="Swing the ID card game" aria-describedby="game-controls"
@@ -247,11 +259,26 @@ function GameSession({ onExit }: { onExit: () => void }) {
       {(phase === "ready" || phase === "paused" || phase === "over") && <div className={s.scrim}>
         <div className={s.panel}>
           <span className={s.hand}>{phase === "ready" ? "you’ve been warned" : phase === "paused" ? "take a breath" : "well, that escalated"}</span>
-          <h3>{phase === "ready" ? "Go on. Pull it." : phase === "paused" ? "Holding that thought." : "The string got caught."}</h3>
+          <h3 className={s.panelTitle}>{phase === "ready" ? "Go on. Pull it." : phase === "paused" ? "Holding that thought." : "The string got caught."}
+            {phase === "ready" && <svg className={s.sparkle} viewBox="0 0 30 24" aria-hidden="true"><path d="M6 18 L3 4 M13 16 L15 2 M18 20 L28 13" /></svg>}
+          </h3>
           {phase === "ready" ? <>
-            <p>Drag and release my ID card to smash the flying doodles. Break my name for a bonus. If a doodle touches the string, it’s game over.</p>
-            <div className={s.rules}><span>Doodle <b>+10</b></span><span>Name piece <b>+25</b></span><span>Whole name <b>+150</b></span></div>
-            <p className={s.small}>Your first 6 seconds are protected. Yellow circles warn you where the next doodles will enter.</p>
+            <p>Drag and release my ID card to smash the flying doodles. Chip away at my name, a piece per hit. If a doodle touches the string, it’s game over.</p>
+            <ul className={s.rules}>
+              <li>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path className={s.fill} d="M20 5 L24 15 L35 15.5 L26.5 22.5 L29.5 33.5 L20 27.3 L10.5 33.5 L13.5 22.5 L5 15.5 L16 15 Z" /><path d="M3 9 L7 11 M5 4 L8 8 M11 2 L11 6" /></svg>
+                <span>Doodle</span><b>+{DOODLE_POINTS}</b>
+              </li>
+              <li>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 13 H16 C15 9, 17 6, 20 6 C23 6, 25 9, 24 13 H31 V20 C35 19, 37 21, 37 24 C37 27, 35 29, 31 28 V35 H9 V28 C12 29, 14 27, 14 24 C14 21, 12 19, 9 20 Z" /></svg>
+                <span>Name chip</span><b>+{CHIP_POINTS}</b>
+              </li>
+              <li>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path className={s.fill} d="M6 30 L4 12 L13 20 L20 8 L27 20 L36 12 L34 30 Z" /><path d="M7 34 H33" /></svg>
+                <span>Whole name</span><b>+{NAME_BONUS}</b>
+              </li>
+            </ul>
+            <p className={s.small}>Your first 6 seconds are protected, and yellow circles show where new doodles will come in.</p>
             {reduced && <p className={s.small}>Extra motion effects are off. Moving targets are essential to this game.</p>}
             <button type="button" className={s.primary} onClick={begin}>Let’s play <span aria-hidden="true">↗</span></button>
             {boardOn && top.length > 0 && <div className={s.boardWrap}><p className={s.boardTitle}>Top pullers</p><Leaderboard top={top} /></div>}
@@ -260,10 +287,10 @@ function GameSession({ onExit }: { onExit: () => void }) {
             <button type="button" className={s.primary} onClick={resume}>Keep playing <span aria-hidden="true">→</span></button>
           </> : <>
             <p className={s.result} aria-live="polite"><strong>{hud.score.toLocaleString()}</strong> points</p>
-            <p>{hud.hits} doodles smashed · {hud.pieces}/9 name pieces</p>
+            <p>{hud.hits} doodles smashed · {hud.chips} of {NAME_CHIPS} name chips</p>
             <p className={s.small}>{storageAvailable ? `Best on this browser: ${best.toLocaleString()}` : "Browser storage is unavailable. This score lasts for this visit."}</p>
             {boardOn && final.score > 0 && runToken && (
-              <SaveScore key={runToken} score={final.score} hits={final.hits} pieces={final.pieces} token={runToken}
+              <SaveScore key={runToken} score={final.score} hits={final.hits} chips={final.chips} token={runToken}
                 onSaved={(t, rank) => { setTop(t); setMyRank(rank); }} />
             )}
             <button type="button" className={s.primary} onClick={begin}>One more round <span aria-hidden="true">↻</span></button>
