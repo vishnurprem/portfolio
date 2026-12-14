@@ -254,9 +254,11 @@
   stroke-linejoin: round;
 }
 @media (max-width: 760px) {
+  /* sits just left of the larger phone card, so the card never covers it */
   .badgeNote {
     top: 196px;
-    font-size: 1.05rem;
+    right: calc(100% + 1.1rem);
+    font-size: 1rem;
   }
 }
 .badge {
