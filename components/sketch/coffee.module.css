@@ -212,3 +212,6 @@
   100% { opacity: 0; transform: rotate(var(--a)) translateX(3.2rem) rotate(180deg) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) { .stars { display: none !important; } .launcher[data-perch] .botSvg { animation: none !important; } }
+/* black arcade button, the partner of the yellow Brewbot one */
+.arcadeDark { composes: perchButton; background: #0b0b0b; color: #fff; box-shadow: 4px 4px 0 #ffd43b; text-decoration: none; }
+.arcadeDark:hover { background: #2b2b2b; }
