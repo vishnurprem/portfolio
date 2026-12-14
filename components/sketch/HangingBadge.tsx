@@ -17,8 +17,8 @@ import s from "./pages.module.css";
  */
 
 const STRAP_MOBILE = 230; // strap length in px (svg units)
-const STRAP_DESKTOP = 380; // desktop hangs the card 150px lower
-const DESKTOP = "(min-width: 761px)";
+const STRAP_DESKTOP = 380; // large desktop hangs the card 150px lower
+const DESKTOP = "(min-width: 1200px)"; // tablets keep the shorter strap so the card stays on screen
 const W = 60; // svg width
 
 // pencil strands: [top x offset, bottom x offset, bow]
