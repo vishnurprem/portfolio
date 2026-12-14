@@ -272,8 +272,8 @@
   height: 256px;
   overflow: visible;
 }
-/* desktop: longer strings hang the card 150px lower (matches STRAP_DESKTOP + 26) */
-@media (min-width: 761px) {
+/* large desktop: longer strings hang the card 150px lower (matches STRAP_DESKTOP + 26) */
+@media (min-width: 1200px) {
   .strap {
     height: 406px;
   }
@@ -402,17 +402,17 @@
 .badgeTouchNote path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 760px) {
   .hero {
-    padding-top: calc(var(--bz) + 21rem);
+    padding-top: calc(var(--bz) + 24rem);
   }
   .badgeCard {
-    width: 7rem;
-    padding: 0.7rem 0.5rem 0.6rem;
+    width: 8.75rem;
+    padding: 0.8rem 0.6rem 0.7rem;
   }
   .badgeHello {
-    font-size: 0.85rem;
+    font-size: 0.95rem;
   }
   .badgeRoast {
-    font-size: 0.72rem;
+    font-size: 0.82rem;
   }
   .badgeTouchNote {
     font-size: 1rem;
@@ -422,6 +422,35 @@
   .badgeTouchNote svg { width: 26px; height: 24px; }
   .strap {
     height: 170px;
+  }
+}
+/* tablets (iPad portrait and landscape): a larger card, and the text column kept clear of it */
+@media (min-width: 761px) and (max-width: 1199px) {
+  .badgeCard {
+    width: 11rem;
+  }
+}
+@media (min-width: 901px) and (max-width: 1199px) {
+  .heroRole,
+  .heroLead {
+    max-width: 30rem;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .heroRole,
+  .heroLead {
+    max-width: 24rem;
+  }
+  .badgeDrop {
+    left: 63%;
+  }
+  .badgeTouchNote {
+    top: calc(100% + 0.6rem);
+    left: calc(100% - 7rem);
+  }
+  /* the plus would sit on the buttons here */
+  .d6 {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -601,11 +630,9 @@
     width: 38px !important;
     height: 38px !important;
   }
-  /* phones: the plus moves up into the open space beside the card, clear of the text */
+  /* phones: no free spot for the plus beside the larger card, so it rests */
   .d6 {
-    top: 262px;
-    bottom: auto;
-    left: 40%;
+    display: none;
   }
   .d1 {
     top: 64px;
