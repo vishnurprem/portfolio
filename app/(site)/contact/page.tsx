@@ -1,6 +1,7 @@
 import { profile } from "@/content/profile";
 import { Scribble } from "@/components/sketch/Doodles";
 import { ContactForm } from "@/components/sketch/ContactForm";
+import { BrewbotCard } from "@/components/sketch/BrewbotCard";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = {
@@ -26,12 +27,17 @@ export default function ContactPage() {
           <Scribble />
         </h1>
         <p className={s.pageLead}>
-          Hiring for a product design role, or building something that needs one? Write to me. It lands straight
-          in my inbox.
+          Hiring for a product design role, or building something that needs one? Book a coffee chat with Brewbot,
+          or write to me. Either way, it lands straight in my inbox.
         </p>
       </header>
 
-      <section className={s.container} aria-label="Contact form" style={{ marginTop: "clamp(2.5rem, 6vw, 4rem)" }} data-reveal>
+      <section className={s.container} aria-label="Book a coffee chat with Brewbot" style={{ marginTop: "clamp(2.5rem, 6vw, 4rem)" }} data-reveal>
+        <BrewbotCard />
+      </section>
+
+      <section className={s.container} aria-label="Contact form" style={{ marginTop: "clamp(3rem, 7vw, 5rem)" }} data-reveal>
+        <p className={s.hand} style={{ marginBottom: "1rem" }}>or write to me</p>
         <ContactForm />
       </section>
 
