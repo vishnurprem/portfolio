@@ -70,9 +70,7 @@ export function ProofCards() {
       {PROOF.map((p, i) => (
         <li key={p.label} className={s.card} style={{ ["--i" as string]: i }}>
           <div className={s.top}>
-            <svg className={s.icon} viewBox="0 0 48 48" aria-hidden="true">{ICONS[p.icon]}</svg>
-            <span className={s.index} aria-hidden="true">0{i + 1}</span>
-          </div>
+            <svg className={s.icon} viewBox="0 0 48 48" aria-hidden="true">{ICONS[p.icon]}</svg>          </div>
           <p className={s.value}>
             <span className={s.mark} aria-hidden="true" />
             <span className={s.text}>
