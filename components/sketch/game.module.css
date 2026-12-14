@@ -172,3 +172,14 @@
 .scrim > .panel { margin: auto; flex: none; }
 /* typed names and emails in plain text, not pixel type */
 .saveForm input { font-family: var(--sans), system-ui, sans-serif; text-transform: none; letter-spacing: 0; font-size: .95rem; }
+/* one slim top bar: title, scores, controls */
+.header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem 1.5rem; padding: .5rem clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--line); }
+.header > :last-child { justify-self: end; }
+.header h2 { font-size: clamp(1.3rem, 2.2vw, 1.75rem); margin: 0; }
+.header .controls button { padding-block: .45rem; }
+.hud { padding: 0; border-bottom: 0; gap: clamp(.9rem, 3vw, 2.5rem); }
+.hud strong { font-size: 1.25rem; }
+@media (max-width: 760px) {
+  .header { grid-template-columns: 1fr auto; }
+  .header .hud { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+}

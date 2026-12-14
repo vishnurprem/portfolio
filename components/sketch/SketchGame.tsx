@@ -299,6 +299,12 @@ function GameSession({ onExit }: { onExit: () => void }) {
     )}
     <header className={s.header}>
       <div><span className={s.eyebrow}>a little mischief by Vishnu</span><h2 id="game-title">Don’t Pull Me<span aria-hidden="true">.</span></h2></div>
+      <div className={s.hud} aria-label="Game score">
+        <span>Score <strong>{hud.score.toLocaleString()}</strong></span>
+        <span>Best <strong>{best.toLocaleString()}</strong></span>
+        <span>Level <strong>{hud.level}</strong></span>
+        <span>Name <strong>{Math.round(hud.chips / NAME_CHIPS * 100)}%</strong></span>
+      </div>
       <div className={s.controls}>
         <button type="button" onClick={toggleMute} aria-pressed={muted} aria-label={muted ? "Turn sound on" : "Turn sound off"} title="Sound (M)">
           <span aria-hidden="true">{muted ? "🔇" : "🔊"}</span>
@@ -307,12 +313,6 @@ function GameSession({ onExit }: { onExit: () => void }) {
         <button type="button" onClick={askQuit} aria-label="Exit game">Exit <span aria-hidden="true">↗</span></button>
       </div>
     </header>
-    <div className={s.hud} aria-label="Game score">
-      <span>Score <strong>{hud.score.toLocaleString()}</strong></span>
-      <span>Best <strong>{best.toLocaleString()}</strong></span>
-      <span>Level <strong>{hud.level}</strong></span>
-      <span>Name <strong>{Math.round(hud.chips / NAME_CHIPS * 100)}%</strong></span>
-    </div>
     <div ref={stage} className={s.stage}>
       <canvas ref={canvas} className={s.canvas} tabIndex={0} role="application" aria-label="Swing the ID card game" aria-describedby="game-controls"
         onPointerDown={e => {
