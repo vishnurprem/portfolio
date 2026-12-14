@@ -77,8 +77,9 @@
   pointer-events: none;
   transition: opacity 0.9s var(--ease);
 }
-/* the landing PC fills the whole browser; the rounded screen arrives with the hero */
-:global(html:has([data-intro-loader]:not([data-zoom="true"]):not([data-leaving="true"]))) .crt {
+/* the landing PC and the zoom through its screen fill the whole browser; the rounded screen and
+   scanlines arrive only once the logo has landed in the hero (the loader is removed at that moment) */
+:global(html:has([data-intro-loader])) .crt {
   opacity: 0;
 }
 .crt i {
