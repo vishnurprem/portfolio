@@ -272,6 +272,15 @@
   height: 256px;
   overflow: visible;
 }
+/* desktop: longer strings hang the card 150px lower (matches STRAP_DESKTOP + 26) */
+@media (min-width: 761px) {
+  .strap {
+    height: 406px;
+  }
+  .badgeNote {
+    top: 346px;
+  }
+}
 .strap path,
 .strap rect,
 .strap circle {
@@ -283,6 +292,17 @@
 }
 .strap rect {
   fill: var(--paper);
+}
+/* invisible, finger-wide grab line over the strands */
+.strap .strapGrab {
+  stroke: transparent;
+  stroke-width: 24px;
+  pointer-events: stroke;
+  cursor: grab;
+  touch-action: none;
+}
+.strap .strapGrab:active {
+  cursor: grabbing;
 }
 .badgeCard {
   position: relative;
@@ -440,25 +460,43 @@
   --dd: 0.15s;
   animation-delay: -2s !important;
 }
+/* the free arrow sits where the cursor doodle used to (a cursor confused visitors) */
 .d3 {
-  bottom: 14%;
-  right: 30%;
+  top: 42%;
+  right: 24%;
   --dd: 0.3s;
   animation-delay: -4s !important;
+}
+/* games */
+.g1 {
+  bottom: 8%;
+  left: 22%;
+  width: 46px !important;
+  height: 46px !important;
+  --dd: 0.6s;
+  animation-delay: -3s !important;
+}
+.g2 {
+  top: 36%;
+  right: 6%;
+  width: 44px !important;
+  height: 44px !important;
+  --dd: 1.8s;
+  animation-delay: -2s !important;
+}
+.g3 {
+  top: 78%;
+  right: 20%;
+  width: 30px !important;
+  height: 30px !important;
+  --dd: 1.95s;
+  animation-delay: -6s !important;
 }
 .d4 {
   top: 16%;
   left: 48%;
   --dd: 0.45s;
   animation-delay: -1s !important;
-}
-.d5 {
-  top: 42%;
-  right: 24%;
-  width: 30px !important;
-  height: 30px !important;
-  --dd: 0.6s;
-  animation-delay: -3s !important;
 }
 .d6 {
   bottom: 22%;
@@ -549,8 +587,16 @@
   }
 }
 @media (max-width: 760px) {
-  .d5 {
+  /* phones: the gamepad takes the arrow's old spot; the rest would crowd the card */
+  .d3,
+  .g2,
+  .g3 {
     display: none;
+  }
+  .g1 {
+    bottom: 14%;
+    left: auto;
+    right: 30%;
   }
   .d1 {
     top: 64px;
@@ -723,19 +769,45 @@
   font-size: 0.78rem;
   color: var(--ink-soft);
 }
+/* the card is the link; this pill is its call to action, styled like .btn */
 .readMore {
   display: inline-flex;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
   margin-top: 1.8rem;
+  padding: 0.75rem 1.45rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.95rem;
   font-weight: 500;
-  border-bottom: 1.5px solid var(--ink);
-  padding-bottom: 0.15rem;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s var(--ease);
 }
 .readMore span {
   transition: transform 0.3s var(--ease);
 }
-.workCard:hover .readMore span {
+.workCard:hover .readMore,
+.workCard:focus-visible .readMore {
+  transform: translateY(-2px);
+  background: var(--accent);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.workCard:hover .readMore span,
+.workCard:focus-visible .readMore span {
   transform: translateX(5px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .readMore,
+  .readMore span {
+    transition: none;
+  }
 }
 
 @media (max-width: 860px) {

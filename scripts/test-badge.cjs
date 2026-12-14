@@ -54,6 +54,16 @@ for(let round=0;round<32;round++){
 click(0);check(1);
 key('ArrowDown');check(4);
 click(0);check(2);
+// the strings: same 24px pull, short drags and cancels ignored, tap sequence resumes afterwards
+const strapGrab=()=>render().find(n=>n.props?.['data-strap-grab']);
+function stringDrag(distance,{cancel=false,pointerType='mouse'}={}){const g=strapGrab();g.props.onPointerDown(event(50,2,pointerType));g.props.onPointerMove(event(50+distance,2,pointerType));if(cancel)g.props.onPointerCancel();else g.props.onPointerUp(event(50+distance,2,pointerType));}
+assert.ok(strapGrab(),'strings have a grab target');
+{const before=caption();stringDrag(12);assert.equal(caption(),before);stringDrag(60,{cancel:true,pointerType:'touch'});assert.equal(caption(),before);}
+stringDrag(24);check(5);
+stringDrag(40,{pointerType:'touch'});check(6);
+drag(30);check(7);
+stringDrag(30);check(4);
+click(0);check(3);
 assert.equal(render().filter(n=>n.props?.role==='status').length,1);
 assert.equal(card().props['aria-describedby'],'badge-instructions');
-console.log('PASS: 64 unique captions; expression matching; no immediate repeat per expression; independent sequences; initial greeting; short/cancelled drags; click suppression; keyboard and synthetic touch; live announcement. Handler simulation, physics excluded.');
+console.log('PASS: 64 unique captions; expression matching; no immediate repeat per expression; independent sequences; initial greeting; short/cancelled drags; click suppression; keyboard and synthetic touch; pulls on the strings; live announcement. Handler simulation, physics excluded.');
