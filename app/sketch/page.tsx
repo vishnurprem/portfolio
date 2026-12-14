@@ -25,10 +25,10 @@ function readLogo() {
 const seenScript = `try{if(sessionStorage.getItem('${INTRO_KEY}')){var d=document.documentElement;d.dataset.introSeen='true';d.dataset.entered='true';}}catch(e){}`;
 
 const PROOF = [
-  { value: "10+", label: "years in UX, from mobile apps to enterprise platforms" },
-  { value: "97", label: "depots and 5 hubs on one redesigned logistics platform" },
-  { value: "6 → 1", label: "clicks for multi-window tasks in that redesign" },
-  { value: "1 system", label: "shared across ProTwin’s web and Unreal experiences" },
+  { value: "10+ Years", label: "In product design, strategy and leadership" },
+  { value: "$5M", label: "Raised by Polaris using my interactive prototype" },
+  { value: "AI-Enabled", label: "From design exploration to functional, code-based prototypes" },
+  { value: "0 → 1", label: "Building products and design teams from the ground up" },
 ];
 
 export default function SketchHome() {
