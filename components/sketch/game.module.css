@@ -158,3 +158,6 @@
 @media (prefers-reduced-motion: reduce) {
   .panel, .panel::after, .panel .hand, .rules .pixel, .countdown span { animation: none !important; }
 }
+/* the whole-name rule shows the actual script logo, in yellow on the dark panel */
+.rules .ruleLogo { width: auto; height: 2.6rem; margin: -.25rem 0 .2rem; filter: brightness(0) saturate(100%) invert(84%) sepia(52%) saturate(1000%) hue-rotate(358deg) brightness(103%); animation: bob 1.4s steps(2) infinite; animation-delay: .4s; }
+@media (prefers-reduced-motion: reduce) { .rules .ruleLogo { animation: none; } }
