@@ -12,7 +12,7 @@ import { SkillsRibbon } from "@/components/sketch/SkillsRibbon";
 import { HangingBadge } from "@/components/sketch/HangingBadge";
 import { SketchGame } from "@/components/sketch/SketchGame";
 import { HeroLogo } from "@/components/sketch/HeroLogo";
-import { ProofCards } from "@/components/sketch/ProofCards";
+import { ProofArcade } from "@/components/sketch/ProofArcade";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = { title: { absolute: "Vishnu R Prem — Product Design Lead" } };
@@ -84,7 +84,8 @@ export default function SketchHome() {
 
       {/* ---- Proof ---- */}
       <section className={s.container} aria-label="At a glance">
-        <ProofCards />
+        {/* to go back to the illustrated cards: <ProofCards /> */}
+        <ProofArcade />
       </section>
 
       {/* ---- Selected work ---- */}
