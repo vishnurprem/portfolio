@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { GameAudio } from "./game-audio";
 import { SHAPES } from "./Doodles";
 import { SketchGameEngine, clamp, NAME_CHIPS, NAME_BONUS, DOODLE_POINTS, CHIP_POINTS } from "./game-engine";
 import { fetchBoard, Leaderboard, SaveScore, type Entry } from "./ScoreBoard";
@@ -52,12 +53,21 @@ function GameSession({ onExit }: { onExit: () => void }) {
   const [myRank, setMyRank] = useState<number | undefined>();
   const [final, setFinal] = useState({ score: 0, hits: 0, chips: 0 });
   const loadBoard = () => fetchBoard().then((b) => { setTop(b.top); setBoardOn(b.enabled); setRunToken(b.token); });
-  const changePhase = (next: Phase) => { phaseRef.current = next; setPhase(next); };
+  // sound: synthesised effects + chiptune loop; starts on "Let's play", remembers mute
+  const audio = useRef<GameAudio | null>(null);
+  const [muted, setMuted] = useState(false);
+  const sfx = () => audio.current;
+  const toggleMute = () => { const a = sfx(); if (!a) return; a.unlock(); a.setMuted(!a.muted); setMuted(a.muted); };
+  const changePhase = (next: Phase) => {
+    phaseRef.current = next; setPhase(next);
+    const a = sfx();
+    if (next === "playing") { a?.beep(true); a?.startMusic(); } else a?.stopMusic();
+  };
   const clearInput = () => { keys.current.clear(); pointer.current = null; engine.current?.release(); };
   const pause = () => {
     if (phaseRef.current === "playing" || phaseRef.current === "countdown") { clearInput(); changePhase("paused"); }
   };
-  const resume = () => { countdown.current = 3; setCount(3); changePhase("countdown"); canvas.current?.focus(); };
+  const resume = () => { sfx()?.unlock(); countdown.current = 3; setCount(3); sfx()?.beep(); changePhase("countdown"); canvas.current?.focus(); };
   const begin = () => {
     const rect = stage.current?.getBoundingClientRect();
     if (!rect) return;
@@ -65,6 +75,11 @@ function GameSession({ onExit }: { onExit: () => void }) {
     setRunToken(""); setMyRank(undefined); loadBoard();
     clearInput(); setHud(EMPTY); resume();
   };
+
+  useEffect(() => {
+    const a = new GameAudio(); audio.current = a; setMuted(a.muted);
+    return () => { a.close(); audio.current = null; };
+  }, []);
 
   useEffect(() => {
     const el = dialog.current!;
@@ -200,17 +215,26 @@ function GameSession({ onExit }: { onExit: () => void }) {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       const g = engine.current!;
       if (phaseRef.current === "countdown") {
+        const before = Math.ceil(countdown.current);
         countdown.current -= dt; setCount(Math.max(1, Math.ceil(countdown.current)));
         if (countdown.current <= 0) changePhase("playing");
+        else if (Math.ceil(countdown.current) < before) audio.current?.beep();
       } else if (phaseRef.current === "playing") {
         if (keys.current.size) {
           const x = (keys.current.has("ArrowRight") ? 1 : 0) - (keys.current.has("ArrowLeft") ? 1 : 0);
           const y = (keys.current.has("ArrowDown") ? 1 : 0) - (keys.current.has("ArrowUp") ? 1 : 0);
           g.aim({ x: g.card.x + x * 30, y: g.card.y + y * 30 });
         }
+        const hits = g.hits, chips = g.chips, level = g.level;
         g.step(dt);
+        const a = audio.current;
+        if (a) {
+          if (g.hits > hits) a.pop();
+          if (g.chips > chips) { a.crack(); if (g.chips === NAME_CHIPS) a.fanfare(); }
+          if (g.level !== level) a.setTempo(g.level);
+        }
         if (g.over) {
-          clearInput(); changePhase("over");
+          clearInput(); changePhase("over"); a?.gameOver();
           setFinal({ score: g.score, hits: g.hits, chips: g.chips });
           setHud({ score: g.score, level: g.level, hits: g.hits, chips: g.chips, warmup: 0 });
           if (g.score > bestRef.current) {
@@ -235,6 +259,9 @@ function GameSession({ onExit }: { onExit: () => void }) {
     <header className={s.header}>
       <div><span className={s.eyebrow}>a little mischief by Vishnu</span><h2 id="game-title">Don’t Pull Me<span aria-hidden="true">.</span></h2></div>
       <div className={s.controls}>
+        <button type="button" onClick={toggleMute} aria-pressed={muted} aria-label={muted ? "Turn sound on" : "Turn sound off"} title="Sound (M)">
+          <span aria-hidden="true">{muted ? "🔇" : "🔊"}</span>
+        </button>
         {(phase === "playing" || phase === "countdown") && <button type="button" onClick={pause}>Pause <span aria-hidden="true">Ⅱ</span></button>}
         <button type="button" onClick={onExit} aria-label="Exit game">Exit <span aria-hidden="true">↗</span></button>
       </div>
@@ -256,6 +283,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
         onPointerCancel={clearInput} onLostPointerCapture={clearInput} onBlur={pause}
         onKeyDown={e => {
           if (e.key.startsWith("Arrow") || e.code === "Space") e.preventDefault();
+          if (e.key.toLowerCase() === "m" && !e.repeat) toggleMute();
           if (e.key.toLowerCase() === "p" && !e.repeat) { if (phaseRef.current === "paused") resume(); else pause(); }
           if (phaseRef.current !== "playing") return;
           if (e.key.startsWith("Arrow")) keys.current.add(e.key);
@@ -300,7 +328,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
             <p className={s.small}>{storageAvailable ? `Best on this browser: ${best.toLocaleString()}` : "Browser storage is unavailable. This score lasts for this visit."}</p>
             {boardOn && final.score > 0 && runToken && (
               <SaveScore key={runToken} score={final.score} hits={final.hits} chips={final.chips} token={runToken}
-                onSaved={(t, rank) => { setTop(t); setMyRank(rank); }} />
+                onSaved={(t, rank) => { setTop(t); setMyRank(rank); audio.current?.coin(); }} />
             )}
             <button type="button" className={s.primary} onClick={begin}>One more round <span aria-hidden="true">↻</span></button>
             {boardOn && <div className={s.boardWrap}><p className={s.boardTitle}>Top pullers</p><Leaderboard top={top} highlight={myRank} /></div>}
@@ -309,6 +337,18 @@ function GameSession({ onExit }: { onExit: () => void }) {
         </div>
       </div>}
     </div>
-    <footer className={s.footer} id="game-controls">Drag the card & release · Keyboard: arrows to move, Space to release · P / Esc to pause</footer>
+    <footer className={s.footer} id="game-controls">
+      <span className={s.ctl}>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 13 V5.5 a2 2 0 0 1 4 0 V12 M14 11 a2 2 0 0 1 4 0 V13 M18 12.5 a2 2 0 0 1 4 0 V18 c0 5-3 8-7 8 c-3 0-5-1.5-7-4.5 L4.5 16.5 a2 2 0 0 1 3.2-2.4 L10 17" /><path className={s.ctlMove} d="M2 4 L6 4 M3 8 L6 8" /></svg>
+        <span><b>Drag</b> &amp; release the card</span>
+      </span>
+      <span className={s.ctl}>
+        <span className={s.keys} aria-hidden="true"><kbd>↑</kbd><span><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></span>
+        <span><b>Move</b></span>
+      </span>
+      <span className={s.ctl}><kbd className={s.wide}>Space</kbd><span><b>Release</b></span></span>
+      <span className={s.ctl}><kbd>P</kbd><kbd>Esc</kbd><span><b>Pause</b></span></span>
+      <span className={s.ctl}><kbd>M</kbd><span><b>Sound</b></span></span>
+    </footer>
   </dialog>;
 }
