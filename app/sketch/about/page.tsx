@@ -6,7 +6,7 @@ import s from "@/components/sketch/pages.module.css";
 
 export const metadata = {
   title: "About",
-  description: "Vishnu R Prem: product designer from Kerala, India, with 10+ years in UX across mobile apps and enterprise platforms.",
+  description: "Vishnu R Prem: product designer from Kerala, India, with 12+ years in UX across mobile apps and enterprise platforms.",
 };
 
 /** Dates exactly as known: an unknown start is omitted, an unknown end shows the start only. */
@@ -37,7 +37,7 @@ export default function AboutPage() {
               and craft became leadership.
             </p>
             <p>
-              I lead product design from {profile.location} with 10+ years in UX. My work spans mobile apps to
+              I lead product design from {profile.location} with 12+ years in UX. My work spans mobile apps to
               enterprise platforms: a logistics system used across 97 depots, a digital-twin platform for construction
               that went on to raise seed funding, and now consumer audio at SpeedRadio.
             </p>
