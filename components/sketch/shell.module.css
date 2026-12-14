@@ -75,12 +75,15 @@
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  transition: opacity 0.9s var(--ease);
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.8s var(--ease);
 }
 /* the landing PC and the zoom through its screen fill the whole browser; the rounded screen and
-   scanlines arrive only once the logo has landed in the hero (the loader is removed at that moment) */
-:global(html:has([data-intro-loader])) .crt {
+   scanlines close in from just outside the edges half a second before the logo lands */
+:global(html:has([data-intro-loader]:not([data-frame="true"]))) .crt {
   opacity: 0;
+  transform: scale(1.08);
 }
 .crt i {
   position: absolute;
