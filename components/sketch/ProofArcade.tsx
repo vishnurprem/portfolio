@@ -40,12 +40,21 @@ export function ProofArcade() {
     if (!el) return;
     el.dataset.ready = "true";
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.dataset.in = "true"; return; }
-    return inView(el, () => {
+    const bars = Array.from(el.querySelectorAll<HTMLElement>("[data-xp]"));
+    bars.forEach((b) => (b.style.transform = "scaleX(0)"));
+    const stopTiles = inView(el, () => {
       el.dataset.in = "true";
       el.querySelectorAll<HTMLElement>("[data-count]").forEach((n, i) => {
         animate(0, Number(n.dataset.count), { duration: 1.3, delay: 0.5 + i * 0.25, ease: "easeOut", onUpdate: (v) => (n.textContent = String(Math.round(v))) });
       });
     }, { amount: 0.3 });
+    // each XP bar fills from 0 to its score once the bar itself is well on screen
+    const stopBars = bars.map((b, i) =>
+      inView(b, () => {
+        animate(b, { scaleX: [0, 1] }, { duration: 1.6, delay: 0.3 + (i % 4) * 0.2, ease: [0.22, 1, 0.36, 1] });
+      }, { amount: 1, margin: "0px 0px -12% 0px" }),
+    );
+    return () => { stopTiles(); stopBars.forEach((s) => s()); };
   }, []);
 
   return (
@@ -66,7 +75,7 @@ export function ProofArcade() {
               {st.suffix && <span className={s.suffix}>{st.suffix}</span>}
             </p>
             <p className={s.label}>{st.label}</p>
-            <div className={s.xp} aria-hidden="true"><span /></div>
+            <div className={s.xp} aria-hidden="true"><span data-xp /></div>
           </li>
         ))}
       </ul>

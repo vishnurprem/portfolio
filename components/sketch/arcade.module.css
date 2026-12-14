@@ -78,11 +78,9 @@
 
 /* entrance: tiles "unlock" one by one with a flash, XP bars fill in steps */
 .screen[data-ready="true"]:not([data-in="true"]) .stat { opacity: 0; transform: scale(.85) translateY(20px); }
-.screen[data-ready="true"]:not([data-in="true"]) .xp span { transform: scaleX(0); }
 .screen[data-ready="true"]:not([data-in="true"]) .ok { opacity: 0; }
 .screen[data-in="true"] .stat { animation: unlock .5s steps(4) both; animation-delay: calc(.15s + var(--i) * .25s); transition: border-color .25s, transform .3s cubic-bezier(.34, 1.5, .5, 1), box-shadow .3s; }
 @keyframes unlock { 0% { opacity: 0; transform: scale(.85) translateY(20px); } 60% { opacity: 1; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); } 100% { opacity: 1; transform: none; } }
-.screen[data-in="true"] .xp span { transition: transform 1.1s steps(12) calc(.5s + var(--i) * .25s); }
 
 @media (max-width: 960px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
