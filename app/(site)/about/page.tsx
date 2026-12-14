@@ -66,10 +66,10 @@ export default function AboutPage() {
           </div>
           <figure className={s.portrait} data-reveal>
             <Image
-              src="/images/about-portrait-studio.webp"
-              alt="Vishnu R Prem in a black shirt and jeans, standing against a brown studio backdrop."
-              width={1122}
-              height={1402}
+              src="/images/photos/kerala-backwaters-wide.jpg"
+              alt="Vishnu R Prem standing by palm-lined backwaters in Kerala, in black and white."
+              width={1215}
+              height={911}
               sizes="(max-width: 860px) 22rem, 30vw"
               priority
             />
@@ -134,23 +134,14 @@ export default function AboutPage() {
             Exploration, on the road too.
           </h2>
         </header>
-        <div className={s.photoRow} data-reveal>
+        <div className={s.photoRow} data-reveal style={{ gridTemplateColumns: "1fr", maxWidth: "26rem" }}>
           <figure>
             <Image
               src="/images/photos/lens-motorcycle-hills.jpg"
               alt="Vishnu on his motorcycle, hills behind him."
               width={683}
               height={911}
-              sizes="(max-width: 640px) 90vw, 35vw"
-            />
-          </figure>
-          <figure>
-            <Image
-              src="/images/photos/kerala-backwaters-wide.jpg"
-              alt="Vishnu standing by palm-lined water, in black and white."
-              width={1215}
-              height={911}
-              sizes="(max-width: 640px) 90vw, 55vw"
+              sizes="(max-width: 640px) 90vw, 26rem"
             />
           </figure>
         </div>
