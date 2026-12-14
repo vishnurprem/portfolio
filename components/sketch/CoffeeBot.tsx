@@ -4,47 +4,61 @@ import { useEffect, useRef, useState } from "react";
 import s from "./coffee.module.css";
 
 /**
- * "Coffee with Vishnu": Brewbot, a floating pixel robot that books a 1:1.
- * A short, friendly chat collects who / why / when, then /api/coffee emails Vishnu.
+ * "Coffee with Vishnu": Brewbot, a floating pixel robot that sets up a 1:1.
+ * A short, warm chat asks who / why / how to meet / when, then /api/coffee emails Vishnu.
+ * Time works for anyone anywhere: visitors pick a day and a part of THEIR day
+ * (or "I'm flexible"); Vishnu confirms the exact time by email.
  * Open it from anywhere with: window.dispatchEvent(new Event("open-coffee"))
  */
 
-const WHO = ["Founder", "Hiring for a role", "Fellow designer", "Student", "Just curious", "Something else"] as const;
+const WHO = ["Founder", "Hiring", "Fellow designer", "Student", "Just saying hi", "Something else"] as const;
 const WHO_REPLY: Record<string, string> = {
-  Founder: "Ooh, a founder! Vishnu loves early-stage chaos. ✨",
-  "Hiring for a role": "Exciting! He'll be all ears. 👀",
-  "Fellow designer": "Yay, design friends are the best friends. 🎨",
-  Student: "Love that. He's always happy to help someone starting out. 🌱",
-  "Just curious": "Curiosity is the best reason. 😄",
-  "Something else": "Mysterious. I like it. 🕵️",
+  Founder: "Oh, lovely. Vishnu has a real soft spot for people building something from scratch.",
+  Hiring: "Ah, exciting! He'd be glad to hear what you're putting together.",
+  "Fellow designer": "A fellow designer! Those are always his favourite chats.",
+  Student: "That's great. He remembers being new, so ask him anything.",
+  "Just saying hi": "Honestly, the best reason there is.",
+  "Something else": "Ooh, a mystery. I like it.",
 };
-const LENGTHS = [15, 30, 45];
-/** Vishnu's coffee hours, in India time (IST, UTC+5:30) */
-const IST_HOURS = [10, 11, 12, 14, 15, 16, 17, 18];
+const MODES = [
+  { id: "video", label: "Video call", reply: "Perfect. He'll send you a Google Meet link with the invite." },
+  { id: "phone", label: "Phone call", reply: "A good old phone call. Nice." },
+  { id: "in-person", label: "Meet in person", reply: "A real cup, even better." },
+] as const;
+const PARTS = [
+  { id: "morning", label: "Morning", hour: 10 },
+  { id: "afternoon", label: "Afternoon", hour: 14 },
+  { id: "evening", label: "Evening", hour: 18 },
+  { id: "any", label: "Any time that day", hour: 12 },
+] as const;
 
-type Step = "name" | "who" | "topic" | "length" | "day" | "time" | "email" | "review" | "sending" | "done";
+type Step = "name" | "who" | "topic" | "mode" | "phone" | "city" | "day" | "part" | "email" | "review" | "sending" | "done";
 type Msg = { from: "bot" | "me"; text: string };
-type Answers = { name: string; who: string; topic: string; minutes: number; day: string; start: string; email: string };
+type Answers = { name: string; who: string; topic: string; mode: string; phone: string; city: string; day: string; part: string; email: string };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const empty: Answers = { name: "", who: "", topic: "", minutes: 0, day: "", start: "", email: "" };
+const PHONE = /^\+?[\d\s().-]{7,20}$/;
+const empty: Answers = { name: "", who: "", topic: "", mode: "", phone: "", city: "", day: "", part: "", email: "" };
+const first = (n: string) => n.split(" ")[0];
 
-/** The next 10 weekdays in India, as YYYY-MM-DD, starting tomorrow. */
+/** The visitor's next 10 days (their own calendar), as YYYY-MM-DD, from tomorrow. */
 function nextDays() {
   const out: string[] = [];
-  const now = new Date(Date.now() + 5.5 * 3600_000); // "now" on an IST wall clock, read with UTC getters
-  for (let i = 1; out.length < 10 && i < 20; i++) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i));
-    if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) out.push(d.toISOString().slice(0, 10));
+  const t = new Date();
+  for (let i = 1; i <= 10; i++) {
+    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i);
+    out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
   }
   return out;
 }
-const dayLabel = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
-/** IST hour on an IST date, as a real instant */
-const slot = (iso: string, h: number) => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10), h, 0) - 5.5 * 3600_000);
-const localTime = (d: Date) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const localWhen = (d: Date) => d.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const asLocal = (iso: string, h = 12) => new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10), h);
+const dayLabel = (iso: string) => {
+  const d = asLocal(iso);
+  const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+  if (d.toDateString() === tmr.toDateString()) return "Tomorrow";
+  return d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+};
+const vishnuNow = () => new Date().toLocaleTimeString("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" });
 
 export function CoffeeBot() {
   const [open, setOpen] = useState(false);
@@ -55,15 +69,16 @@ export function CoffeeBot() {
   const [typing, setTyping] = useState(false);
   const [error, setError] = useState("");
   const [peek, setPeek] = useState(false);
-  const token = useRef<string>("");
+  const token = useRef("");
   const greeted = useRef(false);
   const hp = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
+  const timers = useRef<number[]>([]);
   const tz = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
+  const sameZone = tz === "Asia/Kolkata" || tz === "Asia/Calcutta";
 
-  // a little "Coffee?" bubble pops up now and then until the bot has been opened
+  // a small "Coffee?" bubble, once per visit, until the bot is opened
   useEffect(() => {
     if (open) return;
     let seen = false;
@@ -74,20 +89,68 @@ export function CoffeeBot() {
     return () => { clearTimeout(show); clearTimeout(hide); };
   }, [open]);
 
+  // Brewbot strolls along the bottom of the screen, clear of the rounded corners,
+  // and steps aside whenever it stops on top of something (links, text, images)
+  const launcher = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const el = launcher.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const HOME = 40;
+    let right = HOME;
+    let timer = 0;
+    const busy = (r: number) => {
+      const box = el.getBoundingClientRect();
+      const x = window.innerWidth - r - box.width / 2;
+      const ys = [box.top + 6, box.top + box.height / 2, box.bottom - 6];
+      return ys.some((y) =>
+        document.elementsFromPoint(x, y).some((n) => !el.contains(n) && !n.closest("#coffee-panel") && n.matches("a, button, input, textarea, select, img, video, canvas, h1, h2, h3, p, li, dd, label, [role=button]")),
+      );
+    };
+    const walkTo = (r: number) => {
+      const dist = Math.abs(r - right);
+      if (dist < 4) return;
+      el.dataset.walking = "";
+      el.dataset.facing = r > right ? "left" : "right";
+      el.style.transitionDuration = `${Math.max(0.6, dist / 70)}s`;
+      el.style.right = `${r}px`;
+      right = r;
+      window.setTimeout(() => { delete el.dataset.walking; }, Math.max(600, (dist / 70) * 1000));
+    };
+    const tick = () => {
+      if (el.dataset.open !== undefined) { walkTo(HOME); timer = window.setTimeout(tick, 4000); return; }
+      const max = Math.max(HOME, window.innerWidth * 0.45);
+      // try a few spots; prefer one with nothing underneath
+      let target = HOME;
+      for (let i = 0; i < 8; i++) {
+        const r = HOME + Math.random() * (max - HOME);
+        if (!busy(r)) { target = r; break; }
+      }
+      walkTo(target);
+      timer = window.setTimeout(tick, 7000 + Math.random() * 6000);
+    };
+    // if the page scrolls content under it, shuffle away
+    const onScroll = () => {
+      if (el.dataset.walking !== undefined || el.dataset.open !== undefined) return;
+      if (busy(right)) { window.clearTimeout(timer); tick(); }
+    };
+    timer = window.setTimeout(tick, 4000);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.clearTimeout(timer); window.removeEventListener("scroll", onScroll); };
+  }, []);
+
   useEffect(() => {
     const go = () => setOpen(true);
     window.addEventListener("open-coffee", go);
-    return () => window.removeEventListener("open-coffee", go);
+    return () => { window.removeEventListener("open-coffee", go); timers.current.forEach(clearTimeout); };
   }, []);
 
-  // first open: say hello and fetch a fresh anti-spam token
   useEffect(() => {
     if (!open) return;
     setPeek(false);
     try { sessionStorage.setItem("vrp-coffee-opened", "1"); } catch {}
     if (!greeted.current) {
       greeted.current = true;
-      say(["Hey there! 👋 I'm Brewbot.", "I book coffee chats with Vishnu: 1:1s for founders, hiring teams, designers, anyone. ☕", "First things first, what should I call you?"]);
+      say(["Hi! I'm Brewbot ☕", "I help people grab a coffee chat with Vishnu, online or in person. It takes about a minute.", "What's your name?"]);
     }
     if (!token.current) fetch("/api/coffee").then((r) => r.json()).then((j) => (token.current = j.token)).catch(() => {});
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
@@ -96,105 +159,140 @@ export function CoffeeBot() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  useEffect(() => {
-    log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" });
-  }, [msgs, typing, step]);
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" }); }, [msgs, typing, step]);
+  useEffect(() => { if (open && !typing) field.current?.focus({ preventScroll: true }); }, [open, typing, step]);
 
-  useEffect(() => {
-    if (open && !typing) field.current?.focus({ preventScroll: true });
-  }, [open, typing, step]);
-
-  /** bot speaks, one bubble at a time, with a short "typing" pause */
+  /** Brewbot speaks one bubble at a time, with a natural typing pause */
   function say(lines: string[], then?: Step) {
     setTyping(true);
+    let at = 450;
     lines.forEach((text, i) => {
-      setTimeout(() => {
+      at += Math.min(1100, 300 + text.length * 12);
+      timers.current.push(window.setTimeout(() => {
         setMsgs((m) => [...m, { from: "bot", text }]);
         if (i === lines.length - 1) { setTyping(false); if (then) setStep(then); }
-      }, 550 + i * 650);
+      }, at));
     });
   }
   const me = (text: string) => setMsgs((m) => [...m, { from: "me", text }]);
+  const set = (patch: Partial<Answers>) => setA((x) => ({ ...x, ...patch }));
+
+  const askWhen = (lead: string[]) =>
+    say([
+      ...lead,
+      sameZone
+        ? "When would suit you? Pick a day."
+        : `When suits you? Pick a day on your calendar. It's ${vishnuNow()} for Vishnu in India right now, and he's happy to work around your time zone.`,
+    ], "day");
 
   function answer(value: string) {
     setError("");
     const v = value.trim();
     switch (step) {
       case "name": {
-        if (v.length < 2) return setError("Just a first name is fine!");
+        if (v.length < 2) return setError("Just a first name is perfect.");
         const name = v.slice(0, 80);
-        me(name); setA((x) => ({ ...x, name })); setInput("");
-        return say([`Lovely to meet you, ${name.split(" ")[0]}! 😊`, "So, who's dropping by today?"], "who");
+        me(name); set({ name }); setInput("");
+        return say([`Lovely to meet you, ${first(name)}!`, "And what brings you here?"], "who");
       }
       case "who":
-        me(v); setA((x) => ({ ...x, who: v }));
-        return say([WHO_REPLY[v] ?? "Nice!", "What would you like to chat about? A line or two is perfect."], "topic");
+        me(v); set({ who: v });
+        return say([WHO_REPLY[v] ?? "Nice.", "What would you like to talk about? A line or two is plenty, it just helps him come prepared."], "topic");
       case "topic":
-        if (v.length < 8) return setError("A tiny bit more? Even one sentence helps Vishnu prepare.");
-        me(v); setA((x) => ({ ...x, topic: v.slice(0, 1500) })); setInput("");
-        return say(["Ooh, sounds like a good one. ☕", "How long should the coffee last?"], "length");
-      case "length": {
-        const minutes = parseInt(v, 10);
-        me(`${minutes} minutes`); setA((x) => ({ ...x, minutes }));
-        return say([minutes === 15 ? "Quick espresso, got it. ⚡" : minutes === 30 ? "A proper cup. Perfect." : "The big mug! 🫖", "Which day works for you?"], "day");
+        if (v.length < 8) return setError("Just a little more? Even one sentence helps.");
+        me(v); set({ topic: v.slice(0, 1500) }); setInput("");
+        return say(["That sounds like a good conversation.", "How would you like to meet?"], "mode");
+      case "mode": {
+        const m = MODES.find((x) => x.id === v)!;
+        me(m.label); set({ mode: m.id });
+        if (m.id === "phone") return say([m.reply, "What number should he call? Please add your country code."], "phone");
+        if (m.id === "in-person") return say([m.reply, "Vishnu lives in Kerala, India. Which city are you in? If you're close by, or he's ever in your part of the world, he'd love to meet."], "city");
+        return askWhen([m.reply]);
       }
+      case "phone":
+        if (!PHONE.test(v)) return setError("That number looks a little off. Try with the country code, like +44 20 7946 0000.");
+        me(v); set({ phone: v }); setInput("");
+        return askWhen(["Got it."]);
+      case "city":
+        if (v.length < 2) return setError("Just the city is fine.");
+        me(v); set({ city: v.slice(0, 80) }); setInput("");
+        return askWhen([`${v.split(",")[0]}, noted.`]);
       case "day":
-        me(dayLabel(v)); setA((x) => ({ ...x, day: v }));
-        return say([`And what time? I'm showing it in your time zone (${tz.replace(/_/g, " ")}).`], "time");
-      case "time": {
-        const d = new Date(v);
-        me(localWhen(d)); setA((x) => ({ ...x, start: v }));
-        return say(["Almost done! Where should Vishnu send the invite? 📬"], "email");
+        if (v === "flexible") {
+          me("I'm flexible"); set({ day: "flexible", part: "any" });
+          return say(["Easy-going. Vishnu will suggest a few times that work in your time zone.", "Last thing: where should he reach you?"], "email");
+        }
+        me(dayLabel(v)); set({ day: v });
+        return say([sameZone ? "Which part of the day?" : "Which part of your day works best?"], "part");
+      case "part": {
+        const p = PARTS.find((x) => x.id === v)!;
+        me(p.label); set({ part: p.id });
+        return say(["Great. Vishnu will confirm an exact time by email.", "Last thing: what's your email?"], "email");
       }
       case "email":
-        if (!EMAIL.test(v)) return setError("Hmm, that email looks a little off.");
-        me(v); setA((x) => ({ ...x, email: v })); setInput("");
-        return say(["Here's your coffee order. Look good? 👇"], "review");
+        if (!EMAIL.test(v)) return setError("Hmm, that email doesn't look quite right.");
+        me(v); set({ email: v }); setInput("");
+        return say(["All set. Here's a quick summary. Does it look right?"], "review");
     }
   }
 
   async function book() {
     setError(""); setStep("sending");
+    const part = PARTS.find((x) => x.id === a.part);
+    const start = a.day && a.day !== "flexible" && part ? asLocal(a.day, part.hour).toISOString() : "";
     try {
       const res = await fetch("/api/coffee", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...a, tz, token: token.current, website: hp.current?.value ?? "" }),
+        body: JSON.stringify({ ...a, start, tz, token: token.current, website: hp.current?.value ?? "" }),
       });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) { setError(j.error || "Something went wrong. Try again?"); setStep("review"); return; }
-      say([`Booked! 🎉 Your request is with Vishnu, ${a.name.split(" ")[0]}.`, `He'll confirm by email at ${a.email}, usually within a day, with a calendar invite and a meeting link.`, "See you over coffee! ☕"], "done");
+      if (!res.ok || !j.ok) { setError(j.error || "Something went wrong. Could you try again?"); setStep("review"); return; }
+      say([
+        `Done! Your request is with Vishnu, ${first(a.name)}.`,
+        `He'll write to ${a.email}, usually within a day, to settle the time${a.mode === "video" ? " and send a meeting link" : ""}.`,
+        "Thanks for stopping by. Talk soon! ☕",
+      ], "done");
     } catch {
       setError("I couldn't reach the server. Check your connection and try again?"); setStep("review");
     }
   }
 
   function restart() {
+    timers.current.forEach(clearTimeout);
     setMsgs([]); setA(empty); setInput(""); setError(""); setStep("name");
-    say(["Fresh cup! ☕ Let's start over.", "What should I call you?"]);
+    say(["No problem, let's start fresh.", "What's your name?"]);
   }
 
-  const days = step === "day" ? nextDays() : [];
-  const slots = step === "time" && a.day ? IST_HOURS.map((h) => slot(a.day, h)).filter((d) => d.getTime() - Date.now() > 2 * 3600_000) : [];
-  const textStep = step === "name" || step === "topic" || step === "email";
+  const modeLabel = MODES.find((m) => m.id === a.mode)?.label;
+  const whenLabel = a.day === "flexible" ? "Flexible, Vishnu will suggest times" : a.day ? `${dayLabel(a.day)}, ${PARTS.find((p) => p.id === a.part)?.label.toLowerCase() ?? ""}` : "";
+  const textStep = step === "name" || step === "topic" || step === "email" || step === "phone" || step === "city";
+  const placeholder: Partial<Record<Step, string>> = {
+    name: "Your name",
+    topic: "e.g. I'm building a fintech app and would love feedback on onboarding",
+    email: "you@company.com",
+    phone: "+44 20 7946 0000",
+    city: "e.g. Kochi, Bengaluru, Dubai",
+  };
 
   return (
     <>
       <button
+        ref={launcher}
         type="button"
         className={s.launcher}
         data-open={open || undefined}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="coffee-panel"
-        aria-label={open ? "Close Coffee with Vishnu" : "Coffee with Vishnu: book a 1:1"}
+        aria-label={open ? "Close Coffee with Vishnu" : "Coffee with Vishnu: set up a 1:1"}
       >
         {peek && !open && <span className={s.peek} aria-hidden="true">Coffee with Vishnu? ☕</span>}
         <Bot />
       </button>
 
       {open && (
-        <div ref={panel} id="coffee-panel" className={s.panel} role="dialog" aria-label="Coffee with Vishnu">
+        <div id="coffee-panel" className={s.panel} role="dialog" aria-label="Coffee with Vishnu">
           <header className={s.head}>
             <span className={s.headBot} aria-hidden="true"><Bot small /></span>
             <div>
@@ -205,37 +303,36 @@ export function CoffeeBot() {
           </header>
 
           <div ref={log} className={s.log} aria-live="polite">
-            {msgs.map((m, i) => (
-              <p key={i} className={m.from === "bot" ? s.bot : s.me}>{m.text}</p>
-            ))}
+            {msgs.map((m, i) => <p key={i} className={m.from === "bot" ? s.bot : s.me}>{m.text}</p>)}
             {typing && <p className={`${s.bot} ${s.typing}`} aria-label="Brewbot is typing"><i /><i /><i /></p>}
 
             {!typing && step === "who" && <Chips items={[...WHO]} onPick={answer} />}
-            {!typing && step === "length" && <Chips items={LENGTHS.map((m) => `${m} min`)} values={LENGTHS.map(String)} onPick={answer} />}
-            {!typing && step === "day" && <Chips items={days.map(dayLabel)} values={days} onPick={answer} />}
-            {!typing && step === "time" && (slots.length
-              ? <Chips items={slots.map(localTime)} values={slots.map((d) => d.toISOString())} onPick={answer} />
-              : <p className={s.bot}>No times left that day. <button type="button" className={s.link} onClick={() => setStep("day")}>Pick another day</button></p>)}
+            {!typing && step === "mode" && <Chips items={MODES.map((m) => m.label)} values={MODES.map((m) => m.id)} onPick={answer} />}
+            {!typing && step === "day" && (() => {
+              const days = nextDays();
+              return <Chips items={[...days.map(dayLabel), "I'm flexible"]} values={[...days, "flexible"]} onPick={answer} />;
+            })()}
+            {!typing && step === "part" && <Chips items={PARTS.map((p) => p.label)} values={PARTS.map((p) => p.id)} onPick={answer} />}
 
             {(step === "review" || step === "sending") && !typing && (
               <div className={s.ticket}>
-                <span className={s.ticketHead}>☕ Order #1:1</span>
+                <span className={s.ticketHead}>☕ Coffee chat</span>
                 <dl>
                   <dt>Name</dt><dd>{a.name}</dd>
-                  <dt>Who</dt><dd>{a.who}</dd>
                   <dt>About</dt><dd>{a.topic}</dd>
-                  <dt>When</dt><dd>{a.start && localWhen(new Date(a.start))} · {a.minutes} min</dd>
+                  <dt>How</dt><dd>{modeLabel}{a.mode === "phone" && ` · ${a.phone}`}{a.mode === "in-person" && ` · ${a.city}`}</dd>
+                  <dt>When</dt><dd>{whenLabel}{a.day !== "flexible" && !sameZone && <small> (your time)</small>}</dd>
                   <dt>Email</dt><dd>{a.email}</dd>
                 </dl>
                 <div className={s.ticketActions}>
                   <button type="button" className={s.primary} onClick={book} disabled={step === "sending"}>
-                    {step === "sending" ? "Brewing…" : "Book my coffee ▸"}
+                    {step === "sending" ? "Sending…" : "Send to Vishnu ▸"}
                   </button>
-                  <button type="button" className={s.link} onClick={restart} disabled={step === "sending"}>Start over</button>
+                  <button type="button" className={s.link} onClick={restart} disabled={step === "sending"}>Change something</button>
                 </div>
               </div>
             )}
-            {step === "done" && !typing && <button type="button" className={s.link} onClick={restart}>Book another chat</button>}
+            {step === "done" && !typing && <button type="button" className={s.link} onClick={restart}>Set up another chat</button>}
           </div>
 
           {error && <p className={s.error} role="alert">{error}</p>}
@@ -246,27 +343,27 @@ export function CoffeeBot() {
                 <textarea
                   ref={field as React.RefObject<HTMLTextAreaElement>}
                   value={input} rows={2} maxLength={1500} disabled={typing}
-                  placeholder="e.g. I'm building a fintech app and want feedback on onboarding"
+                  placeholder={placeholder.topic}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); answer(input); } }}
-                  aria-label="What would you like to chat about?"
+                  aria-label="What would you like to talk about?"
                 />
               ) : (
                 <input
                   ref={field as React.RefObject<HTMLInputElement>}
                   value={input} disabled={typing}
-                  type={step === "email" ? "email" : "text"}
-                  autoComplete={step === "email" ? "email" : "given-name"}
+                  type={step === "email" ? "email" : step === "phone" ? "tel" : "text"}
+                  inputMode={step === "phone" ? "tel" : undefined}
+                  autoComplete={step === "email" ? "email" : step === "phone" ? "tel" : step === "city" ? "address-level2" : "given-name"}
                   maxLength={step === "email" ? 120 : 80}
-                  placeholder={step === "email" ? "you@company.com" : "Your name"}
+                  placeholder={placeholder[step]}
                   onChange={(e) => setInput(e.target.value)}
-                  aria-label={step === "email" ? "Your email" : "Your name"}
+                  aria-label={placeholder[step]}
                 />
               )}
               <button type="submit" className={s.send} disabled={typing || !input.trim()} aria-label="Send">▸</button>
             </form>
           )}
-          {/* honeypot for bots */}
           <input ref={hp} className={s.hp} tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" />
         </div>
       )}
@@ -290,29 +387,22 @@ function Chips({ items, values, onPick }: { items: string[]; values?: string[]; 
 function Bot({ small }: { small?: boolean }) {
   return (
     <svg className={small ? s.botSmall : s.botSvg} viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
-      {/* antenna */}
       <rect x="11" y="0" width="2" height="2" fill="#ffd43b" className={s.antenna} />
       <rect x="11.5" y="2" width="1" height="2" fill="#0b0b0b" />
-      {/* head */}
       <rect x="5" y="4" width="14" height="10" fill="#0b0b0b" />
       <rect x="6" y="5" width="12" height="8" fill="#fdfdfb" />
-      {/* eyes */}
       <g className={s.eyes}>
         <rect x="8" y="7" width="2" height="3" fill="#0b0b0b" />
         <rect x="14" y="7" width="2" height="3" fill="#0b0b0b" />
       </g>
-      {/* cheeks + smile */}
       <rect x="7" y="10" width="1" height="1" fill="#ff9e9e" />
       <rect x="16" y="10" width="1" height="1" fill="#ff9e9e" />
       <rect x="10" y="11" width="4" height="1" fill="#0b0b0b" />
-      {/* ears */}
       <rect x="3" y="7" width="2" height="4" fill="#ffd43b" />
       <rect x="19" y="7" width="2" height="4" fill="#ffd43b" />
-      {/* body */}
       <rect x="7" y="14" width="10" height="7" fill="#ffd43b" />
       <rect x="7" y="14" width="10" height="1" fill="#0b0b0b" />
       <rect x="11" y="16" width="2" height="2" fill="#0b0b0b" />
-      {/* cup */}
       <g className={s.cup}>
         <rect x="16" y="17" width="5" height="4" fill="#fdfdfb" stroke="#0b0b0b" strokeWidth=".6" />
         <rect x="21" y="18" width="1" height="2" fill="#0b0b0b" />
@@ -320,7 +410,6 @@ function Bot({ small }: { small?: boolean }) {
         <rect className={s.steam} x="17.5" y="14" width="1" height="2" fill="#bbb" />
         <rect className={`${s.steam} ${s.steam2}`} x="19" y="13" width="1" height="2" fill="#bbb" />
       </g>
-      {/* feet */}
       <rect x="8" y="21" width="3" height="2" fill="#0b0b0b" />
       <rect x="13" y="21" width="3" height="2" fill="#0b0b0b" />
     </svg>

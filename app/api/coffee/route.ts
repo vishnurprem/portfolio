@@ -47,100 +47,101 @@ function rateLimited(ip: string) {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const WHO = ["Founder", "Hiring for a role", "Fellow designer", "Student", "Just curious", "Something else"] as const;
-const LENGTHS = [15, 30, 45];
+const PHONE = /^\+?[\d\s().-]{7,20}$/;
+const WHO = ["Founder", "Hiring", "Fellow designer", "Student", "Just saying hi", "Something else"];
+const MODES: Record<string, string> = { video: "Video call", phone: "Phone call", "in-person": "Meet in person" };
+const PARTS: Record<string, string> = { morning: "morning", afternoon: "afternoon", evening: "evening", any: "any time" };
 const fail = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
 
 const fmt = (d: Date, tz: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).format(d);
 const gcal = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
 export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin");
   const host = req.headers.get("host");
-  if (!origin || !host || new URL(origin).host !== host) return fail(403, "Please book from the site.");
+  if (!origin || !host || new URL(origin).host !== host) return fail(403, "Please send this from the site.");
 
   let body: Record<string, unknown>;
   try {
     body = await req.json();
   } catch {
-    return fail(400, "That didn't come through. Try once more?");
+    return fail(400, "That didn't come through. Could you try once more?");
   }
   if (typeof body.website === "string" && body.website.trim() !== "") return NextResponse.json({ ok: true });
 
   const problem = tokenOk(body.token);
-  if (problem === "too-fast") return fail(429, "Whoa, speedy! Give me a second and press it again.");
-  if (problem === "expired") return fail(400, "I dozed off. Refresh the page and let's go again.");
+  if (problem === "too-fast") return fail(429, "Oh, that was quick! Give it a second and press send again.");
+  if (problem === "expired") return fail(400, "I dozed off for a bit. Refresh the page and we'll start again.");
   if (problem) return fail(400, "Something got mixed up. Refresh the page and try again.");
 
-  const name = String(body.name ?? "").trim();
-  const email = String(body.email ?? "").trim();
-  const who = String(body.who ?? "").trim();
-  const topic = String(body.topic ?? "").trim();
-  const minutes = Number(body.minutes);
-  const start = new Date(String(body.start ?? ""));
-  const tz = String(body.tz ?? "UTC").slice(0, 60);
+  const str = (k: string, max = 200) => String(body[k] ?? "").trim().slice(0, max);
+  const name = str("name", 80), email = str("email", 120), who = str("who"), topic = str("topic", 1500);
+  const mode = str("mode"), phone = str("phone", 30), city = str("city", 80), dayIso = str("day", 10), part = str("part");
+  let tz = str("tz", 60) || "UTC";
+  try { new Intl.DateTimeFormat("en", { timeZone: tz }); } catch { tz = "UTC"; }
 
-  if (name.length < 2 || name.length > 80) return fail(400, "I didn't catch your name.");
-  if (!EMAIL.test(email) || email.length > 120) return fail(400, "That email looks a little off.");
-  if (!(WHO as readonly string[]).includes(who)) return fail(400, "Tell me who you are first.");
-  if (topic.length < 8 || topic.length > 1500) return fail(400, "Tell me a bit more about the chat (a sentence is plenty).");
+  if (name.length < 2) return fail(400, "I didn't quite catch your name.");
+  if (!EMAIL.test(email)) return fail(400, "That email doesn't look quite right.");
+  if (!WHO.includes(who)) return fail(400, "Tell me a little about who you are first.");
+  if (topic.length < 8) return fail(400, "Tell me a bit about what you'd like to talk about.");
   if ((topic.match(/https?:\/\/|www\./gi) || []).length > 2) return fail(400, "Two links at most, please.");
-  if (!LENGTHS.includes(minutes)) return fail(400, "Pick how long the chat should be.");
-  const ahead = start.getTime() - Date.now();
-  if (!Number.isFinite(ahead) || ahead < 60 * 60 * 1000 || ahead > 60 * 24 * 60 * 60 * 1000) return fail(400, "Pick a time in the next few weeks.");
-  let visitorTz = tz;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: tz });
-  } catch {
-    visitorTz = "UTC";
-  }
+  if (!MODES[mode]) return fail(400, "Choose how you'd like to meet.");
+  if (mode === "phone" && !PHONE.test(phone)) return fail(400, "That phone number doesn't look quite right.");
+  if (mode === "in-person" && city.length < 2) return fail(400, "Which city are you in?");
+  const flexible = dayIso === "flexible";
+  if (!flexible && (!/^\d{4}-\d{2}-\d{2}$/.test(dayIso) || !PARTS[part])) return fail(400, "Pick a day that suits you.");
 
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
-  if (rateLimited(ip)) return fail(429, "You've booked a few already. Vishnu will be in touch!");
-  if (!resendKey()) return fail(503, "My coffee machine is off right now. Please use the contact page.");
+  if (rateLimited(ip)) return fail(429, "You've sent a few already. Vishnu will be in touch soon!");
+  if (!resendKey()) return fail(503, "I can't send messages right now. Please use the contact page instead.");
 
-  const end = new Date(start.getTime() + minutes * 60_000);
-  const ist = fmt(start, "Asia/Kolkata");
-  const theirs = fmt(start, visitorTz);
-  const calLink =
-    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-    `&text=${encodeURIComponent(`Coffee with ${name}`)}` +
-    `&dates=${gcal(start)}/${gcal(end)}` +
-    `&details=${encodeURIComponent(`${who}. ${topic}\n\n${email}`)}` +
-    `&add=${encodeURIComponent(email)}`;
+  const how = mode === "phone" ? `Phone call, ${phone}` : mode === "in-person" ? `In person, ${city}` : "Video call (send a Meet link)";
+  const theirWhen = flexible ? "Flexible, suggest a few times" : `${day(dayIso)}, ${PARTS[part]} (their time, ${tz})`;
+  const start = new Date(str("start", 40));
+  const hasStart = !flexible && Number.isFinite(start.getTime());
+  const istHint = hasStart ? `${fmt(start, "Asia/Kolkata")} IST is roughly the middle of that` : "";
+  const calLink = hasStart
+    ? "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      `&text=${encodeURIComponent(`Coffee with ${name}`)}` +
+      `&dates=${gcal(start)}/${gcal(new Date(start.getTime() + 30 * 60_000))}` +
+      `&details=${encodeURIComponent(`${who}. ${topic}\n\n${how}\n${email}`)}` +
+      `&add=${encodeURIComponent(email)}`
+    : "";
 
   const toVishnu = await sendMail({
     from: FROM,
     to: TO,
     replyTo: email,
-    subject: `☕ Coffee request: ${name} (${who}), ${ist} IST`,
-    text: `${name} would like a ${minutes}-minute 1:1.\n\nWho: ${who}\nEmail: ${email}\nWhen: ${ist} IST (their time: ${theirs}, ${visitorTz})\n\nWhat about:\n${topic}\n\nAdd to Google Calendar (invites them): ${calLink}\n\nReply to this email to confirm or suggest another time.`,
+    subject: `☕ Coffee chat: ${name} (${who}), ${MODES[mode].toLowerCase()}`,
+    text: `${name} would like a coffee chat.\n\nWho: ${who}\nEmail: ${email}\nHow: ${how}\nWhen: ${theirWhen}${istHint ? `\n${istHint}` : ""}\n\nWhat about:\n${topic}\n\n${calLink ? `Add to Google Calendar (adjust the time first): ${calLink}\n\n` : ""}Reply to this email to settle the time.`,
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#111">
-<p style="font-size:18px;margin:0 0 12px"><strong>☕ ${esc(name)}</strong> would like a ${minutes}-minute coffee chat.</p>
-<p style="margin:0 0 12px">Who: ${esc(who)}<br>Email: ${esc(email)}<br>When: <strong>${esc(ist)} IST</strong><br><span style="color:#666">Their time: ${esc(theirs)} (${esc(visitorTz)})</span></p>
+<p style="font-size:18px;margin:0 0 12px"><strong>☕ ${esc(name)}</strong> would like a coffee chat.</p>
+<p style="margin:0 0 12px">Who: ${esc(who)}<br>Email: ${esc(email)}<br>How: <strong>${esc(how)}</strong><br>When: <strong>${esc(theirWhen)}</strong>${istHint ? `<br><span style="color:#666">${esc(istHint)}</span>` : ""}</p>
 <p style="margin:0 0 6px"><strong>What about</strong></p>
 <p style="white-space:pre-wrap;margin:0 0 20px;padding:12px;background:#f6f6f2;border-left:3px solid #ffd43b">${esc(topic)}</p>
-<p style="margin:0 0 20px"><a href="${esc(calLink)}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px">Add to Google Calendar &amp; invite</a></p>
-<p style="color:#666;margin:0">Reply to this email to confirm or suggest another time.</p></div>`,
+${calLink ? `<p style="margin:0 0 20px"><a href="${esc(calLink)}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px">Add to Google Calendar</a> <span style="color:#666;font-size:13px">(adjust the time before saving)</span></p>` : ""}
+<p style="color:#666;margin:0">Reply to this email to settle the time.</p></div>`,
   });
   if (!toVishnu.ok) {
     console.error("coffee: resend failed", toVishnu.status, toVishnu.detail);
-    return fail(502, "Oops, I spilled the coffee. Please try again, or use the contact page.");
+    return fail(502, "Oops, that didn't go through. Please try again, or use the contact page.");
   }
 
-  // the visitor's copy: best effort, the booking already reached Vishnu
+  const first = name.split(" ")[0];
   await sendMail({
     from: "Vishnu R Prem <hello@vishnurprem.com>",
     to: email,
     replyTo: TO,
-    subject: "☕ Your coffee chat request is in",
-    text: `Hi ${name},\n\nThanks for asking for a coffee chat! You asked for ${minutes} minutes on ${theirs} (${visitorTz}).\n\nI'll confirm by email, usually within a day, and send a calendar invite with a meeting link. If that time doesn't work, I'll suggest another.\n\nTalk soon,\nVishnu\nhttps://www.vishnurprem.com`,
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#111;max-width:520px">
-<p>Hi ${esc(name)},</p>
-<p>Thanks for asking for a coffee chat! ☕ You asked for <strong>${minutes} minutes</strong> on <strong>${esc(theirs)}</strong> <span style="color:#666">(${esc(visitorTz)})</span>.</p>
-<p>I'll confirm by email, usually within a day, and send a calendar invite with a meeting link. If that time doesn't work, I'll suggest another.</p>
-<p>Talk soon,<br>Vishnu</p>
+    subject: "☕ Thanks, your coffee chat request is in",
+    text: `Hi ${first},\n\nThank you for reaching out! I've got your note and I'm looking forward to it.\n\nHow: ${MODES[mode]}${mode === "in-person" ? ` (${city})` : ""}\nWhen: ${flexible ? "you're flexible, so I'll suggest a few times in your time zone" : `${day(dayIso)}, ${PARTS[part]} your time`}\n\nI'll write back within a day or so to settle the exact time${mode === "video" ? " and send a meeting link" : ""}. If anything changes, just reply to this email.\n\nWarmly,\nVishnu\nhttps://www.vishnurprem.com`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#111;max-width:520px">
+<p>Hi ${esc(first)},</p>
+<p>Thank you for reaching out! I've got your note and I'm looking forward to it. ☕</p>
+<p style="padding:12px;background:#f6f6f2;border-left:3px solid #ffd43b">How: ${esc(MODES[mode])}${mode === "in-person" ? ` (${esc(city)})` : ""}<br>When: ${flexible ? "you're flexible, so I'll suggest a few times in your time zone" : `${esc(day(dayIso))}, ${PARTS[part]} your time`}</p>
+<p>I'll write back within a day or so to settle the exact time${mode === "video" ? " and send a meeting link" : ""}. If anything changes, just reply to this email.</p>
+<p>Warmly,<br>Vishnu</p>
 <p style="color:#666;font-size:13px"><a href="https://www.vishnurprem.com" style="color:#666">vishnurprem.com</a></p></div>`,
   }).catch(() => {});
 
