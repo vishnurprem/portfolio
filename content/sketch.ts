@@ -1312,7 +1312,7 @@ export type Project = {
   cover?: Figure;
   blocks: Block[];
   /** where the original lives, for anyone who wants the full deck */
-  original: { label: string; href: string };
+  original?: { label: string; href: string };
 };
 
 const M = "/images/work/more";
@@ -1325,6 +1325,7 @@ const img = (name: string, alt: string, caption: string, w: number, h: number): 
 });
 /** Lottie exports for the motion pieces. */
 const L = "/prototypes/motion";
+const SRM = `${L}/speedradio`;
 
 export const projects: Project[] = [
   {
@@ -1508,6 +1509,36 @@ export const projects: Project[] = [
       },
     ],
     original: { label: "Original on LottieFiles", href: "https://app.lottiefiles.com/animation/66723858-1860-4bdb-95a4-385409aea1c1" },
+  },
+  {
+    slug: "speedradio-animations",
+    group: "Interaction & motion",
+    title: "SpeedRadio animations",
+    note: "Lottie motion for the SpeedRadio app",
+    summary: "The Lottie animations used across SpeedRadio: the logo spinner, likes and follows, music and voice states, swipe hints and loaders.",
+    meta: [{ label: "Type", value: "Motion · Lottie" }],
+    blocks: [
+      {
+        type: "lottie",
+        items: [
+          { src: `${SRM}/logo-spinner-1.json`, label: "Logo spinner" },
+          { src: `${SRM}/logo-spinner-2.json`, label: "Logo spinner, short loop" },
+          { src: `${SRM}/like.json`, label: "Like" },
+          { src: `${SRM}/like-interactive.json`, label: "Like, interactive" },
+          { src: `${SRM}/like-interactive-2.json`, label: "Like, interactive (variant)" },
+          { src: `${SRM}/follow-check.json`, label: "Follow check" },
+          { src: `${SRM}/voice-chat.json`, label: "Voice chat" },
+          { src: `${SRM}/record-player.json`, label: "Record player button" },
+          { src: `${SRM}/music-fly.json`, label: "Flying music notes" },
+          { src: `${SRM}/music-volume-white.json`, label: "Music playing", dark: true },
+          { src: `${SRM}/swipe-up.json`, label: "Swipe up hint" },
+          { src: `${SRM}/swipe-up-white.json`, label: "Swipe up hint, light", dark: true },
+          { src: `${SRM}/loading-spinner.json`, label: "Loading spinner" },
+          { src: `${SRM}/loop-dots.json`, label: "Circular dots loop" },
+          { src: `${SRM}/lazy-load.json`, label: "Lazy load" },
+        ],
+      },
+    ],
   },
   {
     slug: "elixr-labs",

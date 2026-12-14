@@ -63,10 +63,12 @@ export default async function ProjectPage({ params }: Props) {
         {p.blocks.map((b, k) => (
           <RenderBlock key={k} b={b} />
         ))}
-        <a href={p.original.href} target="_blank" rel="noreferrer" className={s.original}>
-          {p.original.label} <span aria-hidden="true">↗</span>
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        {p.original && (
+          <a href={p.original.href} target="_blank" rel="noreferrer" className={s.original}>
+            {p.original.label} <span aria-hidden="true">↗</span>
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
       </div>
 
       <section className={s.container} aria-label="Next project">
