@@ -325,7 +325,8 @@ function GameSession({ onExit }: { onExit: () => void }) {
                 <span>Name chip</span><b>+{CHIP_POINTS}</b>
               </li>
               <li style={{ ["--i" as string]: 2 }}>
-                <Pixel rows={PX.crown} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={s.ruleLogo} src="/images/brand/logo-script.svg" alt="" width={1070} height={787} />
                 <span>Whole name</span><b>+{NAME_BONUS}</b>
               </li>
             </ul>
