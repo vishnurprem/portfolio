@@ -62,6 +62,13 @@ export default function SketchLayout({ children }: { children: React.ReactNode }
                 </a>
               </li>
             )}
+            {profile.instagram && (
+              <li>
+                <a href={profile.instagram} target="_blank" rel="noreferrer">
+                  Instagram
+                </a>
+              </li>
+            )}
           </ul>
           <p className={styles.colophon}>
             © {new Date().getFullYear()} Vishnu R Prem. Designed and developed at home.
