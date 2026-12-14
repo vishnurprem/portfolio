@@ -31,16 +31,99 @@ const STRANDS: [number, number, number][] = [
 const INITIAL_CAPTION = "Powered by coffee and curiosity.";
 /** Each step pairs an atlas frame with the caption that answers the visitor's action. */
 const TAP_SEQUENCE = [
-  { frame: 1, caption: "Couldn’t resist, could you?" },
-  { frame: 2, caption: "Okay, you have my attention." },
-  { frame: 3, caption: "Now you’re just making me laugh." },
-  { frame: 0, caption: "Good to meet you, too." },
+  { frame: 1 },
+  { frame: 2 },
+  { frame: 3 },
+  { frame: 0 },
 ];
 const PULL_SEQUENCE = [
-  { frame: 4, caption: "Hey, I said don’t pull me!" },
-  { frame: 5, caption: "You did it again." },
-  { frame: 6, caption: "Curiosity won, huh?" },
-  { frame: 7, caption: "And I thought we were friends." },
+  { frame: 4 },
+  { frame: 5 },
+  { frame: 6 },
+  { frame: 7 },
+];
+// Eight short, gesture-specific choices per expression.
+const CAPTION_OPTIONS = [
+  [
+    "Good to meet you, too.",
+    "That’s one way to say hello.",
+    "Hello to you, too.",
+    "You brought the curiosity.",
+    "Glad you stopped by.",
+    "You’ve made me smile.",
+    "Consider that a handshake.",
+    "I like your curiosity."
+  ],
+  [
+    "Couldn’t resist, could you?",
+    "I saw that coming.",
+    "So much for “don’t touch.”",
+    "You knew I’d react.",
+    "That was deliberate.",
+    "Found something interesting?",
+    "The sign was a suggestion?",
+    "Just checking if I’m real?"
+  ],
+  [
+    "Okay, you have my attention.",
+    "Our little secret.",
+    "I’ll let that one slide.",
+    "Yes, I noticed you.",
+    "You can say hello, too.",
+    "One tap. Message received.",
+    "Consider that a wink back.",
+    "Caught you looking."
+  ],
+  [
+    "Now you’re just making me laugh.",
+    "Okay, that tickles.",
+    "You’re enjoying this, aren’t you?",
+    "I walked right into that.",
+    "Alright, you got me.",
+    "You’ve found my silly side.",
+    "I can’t keep a straight face.",
+    "This is fun for both of us."
+  ],
+  [
+    "Hey, I said don’t pull me!",
+    "Whoa! Easy there.",
+    "Oh! We’re doing this?",
+    "Wasn’t ready for that.",
+    "You gave me a little fright.",
+    "Hang on! Literally.",
+    "A hello would’ve worked!",
+    "That’s quite an introduction."
+  ],
+  [
+    "You did it again.",
+    "A little gentler, please.",
+    "I felt that, you know.",
+    "Easy on the lanyard.",
+    "That’s enough stretching.",
+    "I was comfortable up there.",
+    "You’re testing my patience.",
+    "The sign is still there."
+  ],
+  [
+    "Curiosity won, huh?",
+    "You read the sign, right?",
+    "We both know that was you.",
+    "Testing the limits, are we?",
+    "I’m watching that cursor.",
+    "Innocent look. Bold move.",
+    "Should I move the sign closer?",
+    "You look pleased with yourself."
+  ],
+  [
+    "And I thought we were friends.",
+    "My trust. My poor trust.",
+    "I was only hanging out.",
+    "After that lovely hello, too.",
+    "Was my smile not enough?",
+    "I had such hopes for us.",
+    "A little kindness for the card?",
+    "I’ll need a moment."
+  ]
 ];
 const EXPRESSIONS = ["grin", "smirk", "wink", "laugh", "startled", "playful frown", "side-eye", "mock betrayal"];
 
@@ -53,10 +136,18 @@ export function HangingBadge() {
   const tapIndex = useRef(-1);
   const pullIndex = useRef(-1);
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
-  const react = (step: { frame: number; caption: string }) => {
+  const lastCaption = useRef<number[]>(Array(8).fill(-1));
+  const react = (step: { frame: number }) => {
+    const options = CAPTION_OPTIONS[step.frame];
+    const previous = lastCaption.current[step.frame];
+    // Uniform choice among all captions except this expression's last one.
+    let choice = Math.floor(Math.random() * (options.length - (previous >= 0 ? 1 : 0)));
+    if (previous >= 0 && choice >= previous) choice += 1;
+    lastCaption.current[step.frame] = choice;
+    const nextCaption = options[choice];
     setFrame(step.frame);
-    setCaption(step.caption);
-    setAnnouncement(step.caption);
+    setCaption(nextCaption);
+    setAnnouncement(nextCaption);
   };
   const tap = () => {
     tapIndex.current = (tapIndex.current + 1) % TAP_SEQUENCE.length;

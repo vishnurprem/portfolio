@@ -15,7 +15,7 @@ const react={
 };
 const jsx=(type,props)=>({type,props});
 const context={exports:{},require(id){if(id==='react')return react;if(id==='react/jsx-runtime')return {jsx,jsxs:jsx};if(id==='next/image')return {default:'img',__esModule:true};if(id.endsWith('.css'))return {default:new Proxy({},{get:(_,k)=>k}),__esModule:true};throw Error(id);}};
-vm.runInNewContext(ts.transpile(source,{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}),context);
+vm.runInNewContext(ts.transpile(source+'\nexport { CAPTION_OPTIONS };',{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}),context);
 const nodes=n=>!n?[]:Array.isArray(n)?n.flatMap(nodes):typeof n==='object'?[n,...nodes(n.props?.children)]:[];
 function render(){cursor=0;return nodes(context.exports.HangingBadge());}
 const card=()=>render().find(n=>n.type==='button');
@@ -30,22 +30,30 @@ const face=()=>render().find(n=>n.type==='img').props.alt.replace('Vishnu: ','')
 const status=()=>render().find(n=>n.props?.role==='status').props.children;
 // checks expression, caption and the single announcement together
 const expect=(expr,text,announced=text)=>{assert.equal(face(),expr);assert.equal(caption(),text);assert.equal(status(),announced);};
-const TAPS=[['smirk','Couldn’t resist, could you?'],['wink','Okay, you have my attention.'],['laugh','Now you’re just making me laugh.'],['grin','Good to meet you, too.']];
-const PULLS=[['startled','Hey, I said don’t pull me!'],['playful frown','You did it again.'],['side-eye','Curiosity won, huh?'],['mock betrayal','And I thought we were friends.']];
-// initial grin is separate from the recurring tap grin, and nothing is announced yet
+const pools=context.exports.CAPTION_OPTIONS;
+assert.equal(pools.length,8);
+assert.equal(new Set(pools.flat()).size,64);
+assert.ok(pools.every(p=>p.length===8));
 expect('grin','Powered by coffee and curiosity.','');
-// full tap loop, twice: returning to the grin shows the recurring caption, never the initial one
-for(let round=0;round<2;round++)for(const [e,t] of TAPS){click(1);expect(e,t);}
-// short drag and cancelled gesture change nothing
-drag(12);expect(...TAPS[3]);
-drag(60,{cancel:true,pointerType:'touch'});expect(...TAPS[3]);
-// full pull loop, twice, mixing mouse, touch and keyboard
-const pulls=[()=>drag(24),()=>drag(40,{pointerType:'touch'}),()=>key('ArrowDown'),()=>drag(40)];
-for(let round=0;round<2;round++)PULLS.forEach(([e,t],i)=>{pulls[i]();expect(e,t);});
-// a tap after a pull resumes the tap sequence where it left off (after the grin comes the smirk)
-click(0);expect(...TAPS[0]);
-drag(30);expect(...PULLS[0]);
-click(0);expect(...TAPS[1]);
+const expressions=['grin','smirk','wink','laugh','startled','playful frown','side-eye','mock betrayal'];
+const last=Array(8).fill(null);
+function check(frame){
+  assert.equal(face(),expressions[frame]);
+  assert.ok(pools[frame].includes(caption()));
+  assert.notEqual(caption(),last[frame]);
+  assert.equal(status(),caption());
+  last[frame]=caption();
+}
+for(let round=0;round<32;round++){
+  for(const frame of [1,2,3,0]){click(1);check(frame);}
+  const before=caption();
+  drag(12);assert.equal(caption(),before);
+  drag(60,{cancel:true,pointerType:'touch'});assert.equal(caption(),before);
+  for(const frame of [4,5,6,7]){drag(24,{pointerType:frame%2?'touch':'mouse'});check(frame);}
+}
+click(0);check(1);
+key('ArrowDown');check(4);
+click(0);check(2);
 assert.equal(render().filter(n=>n.props?.role==='status').length,1);
 assert.equal(card().props['aria-describedby'],'badge-instructions');
-console.log('PASS: initial vs recurring grin, both full loops twice, captions match expressions, short drag and cancel ignored, 24px threshold, touch and keyboard pulls, tap resumes after pull, click suppression, single live region. Physics effects excluded (reduced-motion handler simulation).');
+console.log('PASS: 64 unique captions; expression matching; no immediate repeat per expression; independent sequences; initial greeting; short/cancelled drags; click suppression; keyboard and synthetic touch; live announcement. Handler simulation, physics excluded.');
