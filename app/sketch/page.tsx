@@ -5,7 +5,6 @@ import Link from "next/link";
 import { profile } from "@/content/profile";
 import { caseStudies, principles } from "@/content/sketch";
 import { IntroGate } from "@/components/sketch/IntroGate";
-import { INTRO_KEY } from "@/components/sketch/introKey";
 import { Doodle } from "@/components/sketch/Doodles";
 import { MoreWorkList } from "@/components/sketch/MoreWork";
 import { SkillsRibbon } from "@/components/sketch/SkillsRibbon";
@@ -22,14 +21,13 @@ function readLogo() {
   return raw.replace(/\s(width|height)="[^"]*"/, "").replace(/\s(width|height)="[^"]*"/, "");
 }
 
-/* Returning visitors (this session) skip the preloader: decided before paint. */
-const seenScript = `try{if(sessionStorage.getItem('${INTRO_KEY}')){var d=document.documentElement;d.dataset.introSeen='true';d.dataset.entered='true';}}catch(e){}`;
+/* Returning visitors (this session) skip the preloader: decided before paint by the
+   boot script in app/layout.tsx, so no script has to live inside this component. */
 
 
 export default function SketchHome() {
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: seenScript }} />
       <IntroGate logoSvg={readLogo()} />
 
       {/* ---- Hero ---- */}
