@@ -75,6 +75,11 @@
   inset: 0;
   z-index: 100;
   pointer-events: none;
+  transition: opacity 0.9s var(--ease);
+}
+/* the landing PC fills the whole browser; the rounded screen arrives with the hero */
+:global(html:has([data-intro-loader]:not([data-zoom="true"]):not([data-leaving="true"]))) .crt {
+  opacity: 0;
 }
 .crt i {
   position: absolute;

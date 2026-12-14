@@ -305,6 +305,7 @@ export function IntroGate({ logoSvg }: { logoSvg: string }) {
     <div
       ref={loader}
       className={styles.loader}
+      data-intro-loader
       data-leaving={leaving ? "true" : "false"}
       data-ready={ready ? "true" : "false"}
       role="dialog"
