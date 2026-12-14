@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Block, Figure } from "@/content/sketch";
 import s from "./pages.module.css";
+import { LottieGrid } from "./LottieGrid";
 
 export function Fig({ f, wide = false }: { f: Figure; wide?: boolean }) {
   return (
@@ -104,6 +105,8 @@ export function RenderBlock({ b }: { b: Block }) {
       );
     case "prototype":
       return <ProtoFrame {...b} />;
+    case "lottie":
+      return <LottieGrid items={b.items} />;
     case "placeholder":
       return (
         <p className={s.placeholder} data-reveal>
