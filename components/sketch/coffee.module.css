@@ -132,3 +132,10 @@
 .launcher[data-open]::after { opacity: 0; }
 /* hover: stand still, no bobbing or waddling */
 .launcher:hover, .launcher:focus-visible, .launcher:hover .botSvg { animation: none !important; }
+/* hover: the frame pops in, Brewbot hops into it, the name tag sits flush on top */
+.launcher { transition-property: right, background-color, border-color, box-shadow; transition-duration: var(--walk, 0s), .12s, .12s, .12s; }
+.launcher::after { bottom: 100%; translate: -50% 0; margin-bottom: 2px; clip-path: inset(100% 0 0 0); opacity: 1; transition: clip-path .18s steps(3) .12s; }
+.launcher:hover::after, .launcher:focus-visible::after { clip-path: inset(0 0 0 0); translate: -50% 0; }
+.launcher:hover .botSvg, .launcher:focus-visible .botSvg { animation: hop .38s cubic-bezier(.3, 1.6, .5, 1) both !important; }
+@keyframes hop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(2px) scale(1.08, .9); } 55% { transform: translateY(-9px) scale(.96, 1.05); } 80% { transform: translateY(1px) scale(1.04, .96); } 100% { transform: translateY(0) scale(1); } }
+.launcher[data-open]::after { clip-path: inset(100% 0 0 0); }
