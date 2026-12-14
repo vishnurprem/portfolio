@@ -703,6 +703,11 @@
 .workList {
   display: grid;
   gap: clamp(4rem, 9vw, 7rem);
+  /* cards slide in from the side; don't let them widen the page while off to one side */
+  overflow-x: clip;
+  overflow-clip-margin: 2rem;
+  padding-block: 1rem;
+  margin-block: -1rem;
 }
 .workCard {
   display: grid;
