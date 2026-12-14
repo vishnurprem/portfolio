@@ -81,6 +81,15 @@ function GameSession({ onExit }: { onExit: () => void }) {
   const pause = () => {
     if (phaseRef.current === "playing" || phaseRef.current === "countdown") { clearInput(); changePhase("paused"); }
   };
+  // offline? the game still plays; a banner says so
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => { window.removeEventListener("online", sync); window.removeEventListener("offline", sync); };
+  }, []);
   // quitting mid-round asks first; on the start and game-over screens there's nothing to lose
   const [confirmQuit, setConfirmQuit] = useState(false);
   const askQuit = () => {
@@ -283,6 +292,11 @@ function GameSession({ onExit }: { onExit: () => void }) {
     else if (phaseRef.current === "paused") askQuit();
     else onExit();
   }}>
+    {offline && (
+      <p className={s.offline} role="status">
+        <span aria-hidden="true">★</span> Be happy, you’re playing offline <span aria-hidden="true">★</span>
+      </p>
+    )}
     <header className={s.header}>
       <div><span className={s.eyebrow}>a little mischief by Vishnu</span><h2 id="game-title">Don’t Pull Me<span aria-hidden="true">.</span></h2></div>
       <div className={s.controls}>
