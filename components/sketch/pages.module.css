@@ -593,10 +593,19 @@
   .g3 {
     display: none;
   }
+  /* phones: the gamepad sits up in the open space, clear of the buttons */
   .g1 {
-    bottom: 14%;
-    left: auto;
-    right: 30%;
+    top: 104px;
+    bottom: auto;
+    left: 31%;
+    width: 38px !important;
+    height: 38px !important;
+  }
+  /* phones: the plus moves up into the open space beside the card, clear of the text */
+  .d6 {
+    top: 262px;
+    bottom: auto;
+    left: 40%;
   }
   .d1 {
     top: 64px;
