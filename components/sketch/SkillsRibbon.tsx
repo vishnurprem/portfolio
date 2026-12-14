@@ -1,6 +1,6 @@
 import s from "./skills-ribbon.module.css";
 
-const SKILLS = ["Product strategy", "AI product design", "Prototyping in code", "Design systems", "Design leadership"];
+const SKILLS = ["Product strategy", "AI product design", "Prototyping in code", "Gamification", "Design systems", "Design leadership"];
 
 export function SkillsRibbon() {
   return (
