@@ -12,6 +12,20 @@ type Phase = "ready" | "countdown" | "playing" | "paused" | "over";
 const BEST_KEY = "vrp-dont-pull-me-best-v1";
 const EMPTY = { score: 0, level: 1, hits: 0, chips: 0, warmup: 6 };
 
+/** 8x8 pixel icons for the rules: "#" white, "y" yellow. */
+const PX = {
+  star: ["...yy...", "...yy...", "yyyyyyyy", ".yyyyyy.", "..yyyy..", ".yyyyyy.", ".yy..yy.", "y......y"],
+  chip: ["###.....", "#yy#....", "#yyy##..", ".#yyyy#.", "..#yyy#.", "..#yy#..", "...##...", "........"],
+  crown: ["y..y..y.", "yy.yy.yy", "yyyyyyyy", "yyyyyyyy", "y#yy#yyy", "yyyyyyyy", "........", "########"],
+};
+function Pixel({ rows }: { rows: string[] }) {
+  return (
+    <svg className={s.pixel} viewBox="0 0 8 8" aria-hidden="true" shapeRendering="crispEdges">
+      {rows.flatMap((r, y) => [...r].map((c, x) => (c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === "y" ? "var(--accent)" : "#fff"} />)))}
+    </svg>
+  );
+}
+
 export function SketchGame() {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -295,23 +309,23 @@ function GameSession({ onExit }: { onExit: () => void }) {
       {phase === "countdown" && <div className={s.countdown} role="status"><span>{count}</span><p>Get ready to make a mess.</p></div>}
       {(phase === "ready" || phase === "paused" || phase === "over") && <div className={s.scrim}>
         <div className={s.panel}>
-          <span className={s.hand}>{phase === "ready" ? "you’ve been warned" : phase === "paused" ? "take a breath" : "well, that escalated"}</span>
+          <span className={s.hand}>{phase === "ready" ? "Player 1 · ready" : phase === "paused" ? "Paused" : "Game over"}</span>
           <h3 className={s.panelTitle}>{phase === "ready" ? "Go on. Pull it." : phase === "paused" ? "Holding that thought." : "The string got caught."}
             {phase === "ready" && <svg className={s.sparkle} viewBox="0 0 30 24" aria-hidden="true"><path d="M6 18 L3 4 M13 16 L15 2 M18 20 L28 13" /></svg>}
           </h3>
           {phase === "ready" ? <>
             <p>Drag and release my ID card to smash the flying doodles. Chip away at my name, a piece per hit. If a doodle touches the string, it’s game over.</p>
             <ul className={s.rules}>
-              <li>
-                <svg viewBox="0 0 40 40" aria-hidden="true"><path className={s.fill} d="M20 5 L24 15 L35 15.5 L26.5 22.5 L29.5 33.5 L20 27.3 L10.5 33.5 L13.5 22.5 L5 15.5 L16 15 Z" /><path d="M3 9 L7 11 M5 4 L8 8 M11 2 L11 6" /></svg>
+              <li style={{ ["--i" as string]: 0 }}>
+                <Pixel rows={PX.star} />
                 <span>Doodle</span><b>+{DOODLE_POINTS}</b>
               </li>
-              <li>
-                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 13 H16 C15 9, 17 6, 20 6 C23 6, 25 9, 24 13 H31 V20 C35 19, 37 21, 37 24 C37 27, 35 29, 31 28 V35 H9 V28 C12 29, 14 27, 14 24 C14 21, 12 19, 9 20 Z" /></svg>
+              <li style={{ ["--i" as string]: 1 }}>
+                <Pixel rows={PX.chip} />
                 <span>Name chip</span><b>+{CHIP_POINTS}</b>
               </li>
-              <li>
-                <svg viewBox="0 0 40 40" aria-hidden="true"><path className={s.fill} d="M6 30 L4 12 L13 20 L20 8 L27 20 L36 12 L34 30 Z" /><path d="M7 34 H33" /></svg>
+              <li style={{ ["--i" as string]: 2 }}>
+                <Pixel rows={PX.crown} />
                 <span>Whole name</span><b>+{NAME_BONUS}</b>
               </li>
             </ul>
