@@ -224,6 +224,8 @@ export function IntroGate({ logoSvg }: { logoSvg: string }) {
       );
       // the rest of the hero starts arriving while the logo is still in flight
       timers.push(window.setTimeout(() => (html.dataset.entered = "true"), ZOOM_MS * 0.5));
+      // the monitor's rounded screen closes in half a second before the logo lands
+      timers.push(window.setTimeout(() => (ld.dataset.frame = "true"), Math.max(0, ZOOM_MS - 500)));
       timers.push(
         window.setTimeout(() => {
           html.dataset.handoff = "done";
