@@ -23,6 +23,7 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/vishnurp/" as string | null,
   behance: "https://www.behance.net/vishnurprem" as string | null,
   dribbble: "https://dribbble.com/vishnurprem" as string | null,
+  instagram: "https://www.instagram.com/vishnurprem" as string | null,
   /** Set to "/resume/vishnu-r-prem-resume.pdf" once the PDF is in public/resume */
   resumePdf: null as string | null,
   /** The résumé the live site links to (Google Drive). */

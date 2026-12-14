@@ -13,6 +13,7 @@ export default function ContactPage() {
     profile.linkedin && { label: "LinkedIn", note: "linkedin.com/in/vishnurp", href: profile.linkedin },
     profile.behance && { label: "Behance", note: "behance.net/vishnurprem", href: profile.behance },
     profile.dribbble && { label: "Dribbble", note: "dribbble.com/vishnurprem", href: profile.dribbble },
+    profile.instagram && { label: "Instagram", note: "instagram.com/vishnurprem", href: profile.instagram },
     profile.resumeUrl && { label: "Résumé", note: "Opens in Google Drive", href: profile.resumeUrl },
   ].filter(Boolean) as { label: string; note: string; href: string }[];
 
