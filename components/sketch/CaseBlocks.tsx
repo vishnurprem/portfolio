@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Block, Figure } from "@/content/sketch";
 import s from "./pages.module.css";
 import { LottieGrid } from "./LottieGrid";
+import l from "./lottie.module.css";
 
 export function Fig({ f, wide = false }: { f: Figure; wide?: boolean }) {
   return (
@@ -105,6 +106,13 @@ export function RenderBlock({ b }: { b: Block }) {
       );
     case "prototype":
       return <ProtoFrame {...b} />;
+    case "video":
+      return (
+        <figure className={l.video} data-reveal>
+          <video src={b.src} poster={b.poster} width={b.w} height={b.h} autoPlay muted loop playsInline controls preload="metadata" aria-label={b.label} />
+          <figcaption>{b.label}</figcaption>
+        </figure>
+      );
     case "lottie":
       return <LottieGrid items={b.items} />;
     case "placeholder":
