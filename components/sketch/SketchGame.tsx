@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { SHAPES } from "./Doodles";
 import { SketchGameEngine, clamp, NAME_CHIPS, NAME_BONUS, DOODLE_POINTS, CHIP_POINTS } from "./game-engine";
 import { fetchBoard, Leaderboard, SaveScore, type Entry } from "./ScoreBoard";
@@ -13,8 +14,16 @@ const EMPTY = { score: 0, level: 1, hits: 0, chips: 0, warmup: 6 };
 export function SketchGame() {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  // the button lives in the top bar, after Résumé (the nav leaves a slot for it on the home page)
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById("game-slot")), []);
+  const button = (
+    <button ref={trigger} type="button" className={s.start} onClick={() => setOpen(true)}>
+      <span aria-hidden="true" className={s.startIcon}>▶</span> Start game
+    </button>
+  );
   return <>
-    <button ref={trigger} type="button" className={s.start} onClick={() => setOpen(true)}><span aria-hidden="true">✳</span> Start the game <span aria-hidden="true">↗</span></button>
+    {slot ? createPortal(button, slot) : null}
     {open && <GameSession onExit={() => { setOpen(false); requestAnimationFrame(() => trigger.current?.focus()); }} />}
   </>;
 }
