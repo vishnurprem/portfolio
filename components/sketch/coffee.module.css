@@ -117,3 +117,16 @@
   .launcher { bottom: 1.6rem; }
   .panel { right: .6rem; left: .6rem; bottom: 6rem; height: min(34rem, calc(100dvh - 7.5rem)); }
 }
+/* no box: just the little robot. The frame and its name appear on hover */
+.launcher { background: transparent; border-color: transparent; box-shadow: none; padding: .2rem; overflow: visible; }
+.launcher .botSvg { filter: drop-shadow(2px 2px 0 rgba(11, 11, 11, .18)); }
+.launcher::after {
+  content: "Brewbot"; position: absolute; left: 50%; bottom: calc(100% + .45rem); translate: -50% 4px;
+  padding: .4rem .55rem .35rem; background: #0b0b0b; color: #ffd43b; white-space: nowrap;
+  font-family: var(--ff-pixel), monospace; font-size: .5rem; letter-spacing: .06em; text-transform: uppercase;
+  opacity: 0; pointer-events: none; transition: opacity .15s steps(2), translate .15s steps(2);
+}
+.launcher:hover, .launcher:focus-visible { background: #fdfdfb; border-color: #0b0b0b; box-shadow: 4px 4px 0 #0b0b0b; }
+.launcher:hover::after, .launcher:focus-visible::after { opacity: 1; translate: -50% 0; }
+.launcher[data-open] { background: #ffd43b; border-color: #0b0b0b; box-shadow: 4px 4px 0 #0b0b0b; }
+.launcher[data-open]::after { opacity: 0; }
