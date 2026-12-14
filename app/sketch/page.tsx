@@ -53,7 +53,7 @@ export default function SketchHome() {
             Product Design Lead <span aria-hidden="true">·</span> {profile.location}
           </p>
           <p className={`${s.heroLead} ${s.enter}`} style={{ ["--e" as string]: 3 }}>
-            I lead product design and stay hands-on, from deciding what to build to prototyping how it should work. Over 10+ years in UX, I’ve designed consumer audio, enterprise platforms, and AI-powered tools. Today I lead design at SpeedRadio.
+            I lead product design and stay hands-on, from deciding what to build to prototyping how it should work. Over 10+ years in UX, I’ve designed consumer audio, enterprise platforms, and AI-powered tools.
           </p>
           <p className={`${s.ctaRow} ${s.enter}`} style={{ ["--e" as string]: 4 }}>
             <Link href="#work" className={s.btn}>
