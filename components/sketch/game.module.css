@@ -131,7 +131,7 @@
 .dialog .panel .primary:hover { background: #ffe066; }
 .dialog .panel .primary:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #fff; }
 .dialog .panel .back { color: rgba(255, 255, 255, .7); }
-.dialog .panel .back:hover { color: var(--accent); }
+.dialog .panel .back:hover, .dialog .panel .back:focus-visible { background: transparent; color: var(--accent); border-color: transparent; }
 
 .result { color: #fff !important; font-family: var(--ff-pixel), monospace; font-size: .6rem !important; text-transform: uppercase; letter-spacing: .08em; }
 .result strong { display: block; margin-bottom: .3rem; font-family: var(--serif); font-size: 4.8rem; color: var(--accent); text-shadow: 3px 3px 0 rgba(255, 255, 255, .15); letter-spacing: 0; }
