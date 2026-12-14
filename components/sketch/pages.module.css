@@ -663,7 +663,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1.5px solid var(--ink);
 }
 .proof li {
   display: grid;
