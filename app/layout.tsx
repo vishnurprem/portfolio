@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Anton, IBM_Plex_Mono, Instrument_Serif, Inter, Pixelify_Sans } from "next/font/google";
 import { profile } from "@/content/profile";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 
 /* Anton stands in for HUMANE / Saint Regus (commercial, not licensed here).
    Pixelify Sans is the retro-technical face, used only on the CRT and in
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
       </head>
       <body>{children}
+        <Analytics />
       </body>
     </html>
   );
