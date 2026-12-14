@@ -130,3 +130,5 @@
 .launcher:hover::after, .launcher:focus-visible::after { opacity: 1; translate: -50% 0; }
 .launcher[data-open] { background: #ffd43b; border-color: #0b0b0b; box-shadow: 4px 4px 0 #0b0b0b; }
 .launcher[data-open]::after { opacity: 0; }
+/* hover: stand still, no bobbing or waddling */
+.launcher:hover, .launcher:focus-visible, .launcher:hover .botSvg { animation: none !important; }
