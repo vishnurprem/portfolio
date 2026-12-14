@@ -27,33 +27,44 @@ const STRANDS: [number, number, number][] = [
   [12, 2.5, 6],
 ];
 
-const CAPTIONS = [
-  "Powered by coffee and curiosity.",
-  "I might have a prototype for that.",
-  "One more coffee?",
-  "Yes, I tested the hover state.",
-  "Hey, I said don’t pull me!",
-  "You did it again.",
-  "Curiosity won, huh?",
-  "I’m telling the QA team.",
+/** Shown only before the first interaction. */
+const INITIAL_CAPTION = "Powered by coffee and curiosity.";
+/** Each step pairs an atlas frame with the caption that answers the visitor's action. */
+const TAP_SEQUENCE = [
+  { frame: 1, caption: "Couldn’t resist, could you?" },
+  { frame: 2, caption: "Okay, you have my attention." },
+  { frame: 3, caption: "Now you’re just making me laugh." },
+  { frame: 0, caption: "Good to meet you, too." },
+];
+const PULL_SEQUENCE = [
+  { frame: 4, caption: "Hey, I said don’t pull me!" },
+  { frame: 5, caption: "You did it again." },
+  { frame: 6, caption: "Curiosity won, huh?" },
+  { frame: 7, caption: "And I thought we were friends." },
 ];
 const EXPRESSIONS = ["grin", "smirk", "wink", "laugh", "startled", "playful frown", "side-eye", "mock betrayal"];
 
 export function HangingBadge() {
   const swing = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(0);
+  const [caption, setCaption] = useState(INITIAL_CAPTION);
   const [artFailed, setArtFailed] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const tapIndex = useRef(0);
+  const tapIndex = useRef(-1);
   const pullIndex = useRef(-1);
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
-  const react = (next: number) => {
-    setFrame(next);
-    setAnnouncement(CAPTIONS[next]);
+  const react = (step: { frame: number; caption: string }) => {
+    setFrame(step.frame);
+    setCaption(step.caption);
+    setAnnouncement(step.caption);
+  };
+  const tap = () => {
+    tapIndex.current = (tapIndex.current + 1) % TAP_SEQUENCE.length;
+    react(TAP_SEQUENCE[tapIndex.current]);
   };
   const pull = () => {
-    pullIndex.current = (pullIndex.current + 1) % 4;
-    react(4 + pullIndex.current);
+    pullIndex.current = (pullIndex.current + 1) % PULL_SEQUENCE.length;
+    react(PULL_SEQUENCE[pullIndex.current]);
   };
   const dragged = useRef(false);
   const kickRef = useRef<(v: number) => void>(() => {});
@@ -409,8 +420,7 @@ export function HangingBadge() {
           }}
           onClick={(e) => {
             if (e.detail !== 0 && dragged.current) { dragged.current = false; return; }
-            tapIndex.current = (tapIndex.current + 1) % 4;
-            react(tapIndex.current);
+            tap();
             kickRef.current(Math.random() > 0.5 ? 1.4 : -1.4);
           }}
         >
@@ -435,7 +445,7 @@ export function HangingBadge() {
               </span>
             )}
           </span>
-          <span className={s.badgeRoast}>{CAPTIONS[frame]}</span>
+          <span className={s.badgeRoast}>{caption}</span>
         </button>
       </div>
       <span className={s.badgeTouchNote} aria-hidden="true">
