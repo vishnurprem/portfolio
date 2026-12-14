@@ -102,3 +102,18 @@
   .panel, .bot, .me, .chip, .ticket, .peek { animation-duration: .01s; }
 }
 @media print { .launcher, .panel { display: none; } }
+/* stays clear of the rounded screen corners, and walks */
+.launcher { right: 40px; bottom: clamp(2rem, 4vh, 2.8rem); z-index: 70; transition-property: right, transform, box-shadow; transition-timing-function: linear, steps(2), steps(2); }
+.launcher[data-walking] { animation: waddle .28s steps(2) infinite; }
+.launcher[data-walking] .botSvg { animation: step .28s steps(2) infinite; }
+.launcher[data-facing="left"] .botSvg { transform: scaleX(-1); }
+@keyframes waddle { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes step { 50% { rotate: 4deg; } }
+.launcher[data-facing="left"][data-walking] .botSvg { animation-name: stepL; }
+@keyframes stepL { 50% { rotate: -4deg; } }
+.panel { right: 40px; bottom: calc(clamp(2rem, 4vh, 2.8rem) + 5.4rem); z-index: 71; }
+.peek { pointer-events: none; }
+@media (max-width: 600px) {
+  .launcher { bottom: 1.6rem; }
+  .panel { right: .6rem; left: .6rem; bottom: 6rem; height: min(34rem, calc(100dvh - 7.5rem)); }
+}
