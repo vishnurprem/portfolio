@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, IBM_Plex_Mono, Instrument_Serif, Inter, Pixelify_Sans } from "next/font/google";
 import { profile } from "@/content/profile";
+import { INTRO_KEY } from "@/components/sketch/introKey";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -49,7 +50,10 @@ export const metadata: Metadata = {
  *   so the intro never replays unasked.)
  */
 const introBootScript = `(function(){var d=document.documentElement;d.classList.add('js');
-if(location.pathname.indexOf('/sketch')===0)return;
+if(location.pathname.indexOf('/sketch')===0){
+/* sketch home: visitors who already passed the preloader this session skip it */
+if(/^\\/sketch\\/?$/.test(location.pathname)){try{if(sessionStorage.getItem('${INTRO_KEY}')){d.dataset.introSeen='true';d.dataset.entered='true';}}catch(e){}}
+return;}
 var m='portal-cinematic';try{var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,
 c=navigator.connection,sd=c&&c.saveData,lo=(navigator.hardwareConcurrency||4)<=2;
 if(rm||sd||lo)m='portal-static';}catch(e){}d.classList.add(m);
