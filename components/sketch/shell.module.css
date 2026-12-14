@@ -295,17 +295,25 @@
 }
 
 /* ---- Reveal on scroll ------------------------------------------------------ */
-:global(html.js) .root [data-reveal] {
+/* hidden until Motion (RevealObserver) springs it in */
+:global(html.js) .root [data-reveal]:not([data-motion]) {
   opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity 0.9s var(--ease),
-    transform 0.9s var(--ease);
-  transition-delay: calc(var(--i, 0) * 90ms);
 }
 :global(html.js) .root [data-reveal][data-in="true"] {
   opacity: 1;
-  transform: none;
+}
+/* reading progress on case studies */
+.progress {
+  position: fixed;
+  top: var(--bz, 0px);
+  left: var(--bz, 0px);
+  right: var(--bz, 0px);
+  height: 3px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 90;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

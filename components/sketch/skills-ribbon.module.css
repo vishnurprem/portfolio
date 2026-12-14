@@ -1,7 +1,10 @@
 .ribbon {
   margin: 0 var(--bz) clamp(2.5rem, 5vw, 5rem);
   padding: 1.2rem 0 1.6rem;
-  border-block: 1px solid var(--line);
+  /* inverted band: near-black with white type (outline lane and stars follow --ink) */
+  --ink: #fff;
+  --ink-soft: rgba(255, 255, 255, .65);
+  background: #0b0b0b;
   color: var(--ink);
   overflow: hidden;
 }
@@ -13,6 +16,9 @@
 .item { display: inline-flex; align-items: center; flex-shrink: 0; gap: .38em; padding-right: .38em; font-family: var(--serif); font-size: clamp(2.8rem, 6.6vw, 6.75rem); font-weight: 400; line-height: 1.13; letter-spacing: -.055em; text-transform: uppercase; white-space: nowrap; }
 .star { width: .5em; height: .5em; flex: none; vertical-align: middle; overflow: visible; }
 .star path { stroke: var(--ink); }
+.star { animation: spin 6s linear infinite; }
+.lane[data-outline="true"] .star { animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .lane[data-outline="true"] { margin-top: .12rem; }
 .lane[data-outline="true"] .track { animation-direction: reverse; }
 .lane[data-outline="true"] .item { color: transparent; -webkit-text-stroke: 1px var(--ink); }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { animate, inView, scroll } from "motion";
 import { profile } from "@/content/profile";
 import styles from "./shell.module.css";
 
@@ -91,27 +92,74 @@ export function SketchNav() {
   );
 }
 
-/** Fades sections in as they enter the tube. Re-scans on every route. */
+/**
+ * Scroll animation, driven by Motion. Re-scans on every route.
+ * - [data-reveal] elements spring in as they enter: work cards slide in from their side,
+ *   figures and images unmask and settle, everything else rises. `--i` staggers siblings.
+ * - Images in figures and work cards drift slightly against the scroll (parallax).
+ * - A thin progress bar tracks reading on case studies.
+ */
 export function RevealObserver() {
   const pathname = usePathname();
   useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in='true'])"));
-    if (!("IntersectionObserver" in window)) {
-      els.forEach((el) => (el.dataset.in = "true"));
-      return;
+    if (reduced) { els.forEach((el) => (el.dataset.in = "true")); return; }
+    const stops: (() => void)[] = [];
+    const spring = { type: "spring" as const, stiffness: 90, damping: 20, mass: 0.9 };
+
+    for (const el of els) {
+      const i = Number(el.style.getPropertyValue("--i")) || 0;
+      const isCard = el.hasAttribute("data-flip");
+      const isFigure = el.tagName === "FIGURE" || el.matches("[class*='caseHero'], [class*='portrait'], [class*='photoRow']");
+      const from: Record<string, string | number> = isCard
+        ? { opacity: 0, x: el.dataset.flip === "true" ? 70 : -70, y: 30, rotate: el.dataset.flip === "true" ? 1.5 : -1.5 }
+        : isFigure
+          ? { opacity: 0, y: 40, scale: 0.96, clipPath: "inset(12% 6% 12% 6% round 14px)" }
+          : { opacity: 0, y: 28 };
+      const to: Record<string, string | number> = isCard
+        ? { opacity: 1, x: 0, y: 0, rotate: 0 }
+        : isFigure
+          ? { opacity: 1, y: 0, scale: 1, clipPath: "inset(0% 0% 0% 0% round 0px)" }
+          : { opacity: 1, y: 0 };
+      // Motion owns the motion; the CSS only provides the hidden starting state
+      el.dataset.motion = "true";
+      animate(el, from, { duration: 0 });
+      stops.push(
+        inView(
+          el,
+          () => {
+            animate(el, to, { ...spring, delay: i * 0.09 }).then(() => {
+              el.dataset.in = "true";
+              el.style.transform = ""; el.style.clipPath = ""; // leave no stacking context behind
+            });
+          },
+          { margin: "0px 0px -8% 0px", amount: 0.08 },
+        ),
+      );
     }
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            (e.target as HTMLElement).dataset.in = "true";
-            io.unobserve(e.target);
-          }
+
+    // parallax: images drift against the scroll while they pass through the viewport
+    document.querySelectorAll<HTMLElement>("main figure img, main [data-flip] img").forEach((img) => {
+      img.style.willChange = "transform";
+      stops.push(
+        scroll(animate(img, { y: ["-4%", "4%"], scale: [1.08, 1.08] }, { ease: "linear" }), {
+          target: img.parentElement ?? img,
+          offset: ["start end", "end start"],
         }),
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+      );
+    });
+
+    // reading progress on case studies
+    if (/^\/sketch\/work\/.+/.test(pathname)) {
+      const bar = document.createElement("div");
+      bar.setAttribute("aria-hidden", "true");
+      bar.className = styles.progress;
+      (document.querySelector(`.${styles.root}`) ?? document.body).appendChild(bar);
+      stops.push(scroll(animate(bar, { scaleX: [0, 1] }, { ease: "linear" })));
+      stops.push(() => bar.remove());
+    }
+    return () => stops.forEach((s) => s());
   }, [pathname]);
   return null;
 }
