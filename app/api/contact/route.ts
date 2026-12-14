@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { esc, resendKey, sendMail } from "@/lib/mail";
 
 /**
  * Contact form endpoint. Mail goes out through Resend's HTTP API.
@@ -7,8 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * Environment (set on Vercel, never sent to the browser):
  *   RESEND_API_KEY  required to send (also read as "resendkey", the name used on Vercel)
  *   CONTACT_TO      where messages land (defaults to Vishnu's inbox)
- *   CONTACT_FROM    sender; defaults to Resend's shared address, which works
- *                   before a domain is verified
+ *   CONTACT_FROM    sender; defaults to hello@vishnurprem.com (domain verified in Resend)
  *   CONTACT_SECRET  signs the form's time token (falls back to the API key)
  *
  * Spam protection without a captcha. Each check is invisible to people:
@@ -26,13 +26,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const TO = process.env.CONTACT_TO || "vishnurprem@gmail.com";
-const FROM = process.env.CONTACT_FROM || "Portfolio contact <onboarding@resend.dev>";
+const FROM = process.env.CONTACT_FROM || "Portfolio contact <hello@vishnurprem.com>";
 const MIN_AGE_MS = 4_000;
 const MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
-/** The Resend key, under either name it may be saved as on Vercel. */
-const resendKey = () =>
-  process.env.RESEND_API_KEY || process.env.resendkey || process.env.RESENDKEY || process.env.RESEND_KEY;
 const secret = () => process.env.CONTACT_SECRET || resendKey() || "dev-only-secret";
 const sign = (ts: string) => createHmac("sha256", secret()).update(`contact:${ts}`).digest("hex");
 
@@ -64,8 +61,6 @@ function rateLimited(ip: string) {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^\+?[\d\s().-]{7,20}$/;
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const fail = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
 
@@ -115,20 +110,9 @@ export async function POST(req: NextRequest) {
 <p>Name: ${esc(name)}<br>Email: ${esc(email)}<br>Phone: ${esc(phone)}</p>
 <p style="white-space:pre-wrap">${esc(message)}</p>`;
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: FROM,
-      to: [TO],
-      reply_to: email,
-      subject: `Portfolio: ${name}`.slice(0, 120),
-      text,
-      html,
-    }),
-  });
+  const res = await sendMail({ from: FROM, to: TO, replyTo: email, subject: `Portfolio: ${name}`, text, html });
   if (!res.ok) {
-    console.error("contact: resend failed", res.status, await res.text().catch(() => ""));
+    console.error("contact: resend failed", res.status, res.detail);
     return fail(502, "Something went wrong on my side. Please try again, or reach me on LinkedIn.");
   }
   return NextResponse.json({ ok: true });
