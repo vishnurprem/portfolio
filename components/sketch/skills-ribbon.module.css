@@ -11,7 +11,8 @@
 .track { display: flex; width: max-content; animation: travel 90s linear infinite; }
 .group { display: flex; flex-shrink: 0; }
 .item { display: inline-flex; align-items: center; flex-shrink: 0; gap: .38em; padding-right: .38em; font-family: var(--serif); font-size: clamp(2.8rem, 6.6vw, 6.75rem); font-weight: 400; line-height: 1.13; letter-spacing: -.055em; text-transform: uppercase; white-space: nowrap; }
-.star { font-size: .66em; letter-spacing: 0; }
+.star { width: .5em; height: .5em; flex: none; vertical-align: middle; overflow: visible; }
+.star path { stroke: var(--ink); }
 .lane[data-outline="true"] { margin-top: .12rem; }
 .lane[data-outline="true"] .track { animation-direction: reverse; }
 .lane[data-outline="true"] .item { color: transparent; -webkit-text-stroke: 1px var(--ink); }
