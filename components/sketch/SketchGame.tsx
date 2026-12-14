@@ -1,0 +1,259 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { SHAPES } from "./Doodles";
+import { SketchGameEngine, clamp } from "./game-engine";
+import s from "./game.module.css";
+
+type Phase = "ready" | "countdown" | "playing" | "paused" | "over";
+const BEST_KEY = "vrp-dont-pull-me-best-v1";
+const EMPTY = { score: 0, level: 1, hits: 0, pieces: 0, warmup: 6 };
+
+export function SketchGame() {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  return <>
+    <button ref={trigger} type="button" className={s.start} onClick={() => setOpen(true)}><span aria-hidden="true">✳</span> Start the game <span aria-hidden="true">↗</span></button>
+    {open && <GameSession onExit={() => { setOpen(false); requestAnimationFrame(() => trigger.current?.focus()); }} />}
+  </>;
+}
+
+function GameSession({ onExit }: { onExit: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const engine = useRef<SketchGameEngine | null>(null);
+  const phaseRef = useRef<Phase>("ready");
+  const [phase, setPhase] = useState<Phase>("ready");
+  const [hud, setHud] = useState(EMPTY);
+  const [best, setBest] = useState(0);
+  const bestRef = useRef(0);
+  const [count, setCount] = useState(3);
+  const countdown = useRef(3);
+  const [reduced, setReduced] = useState(false);
+  const reducedRef = useRef(false);
+  const [storageAvailable, setStorageAvailable] = useState(true);
+  const pointer = useRef<number | null>(null);
+  const keys = useRef(new Set<string>());
+  const changePhase = (next: Phase) => { phaseRef.current = next; setPhase(next); };
+  const clearInput = () => { keys.current.clear(); pointer.current = null; engine.current?.release(); };
+  const pause = () => {
+    if (phaseRef.current === "playing" || phaseRef.current === "countdown") { clearInput(); changePhase("paused"); }
+  };
+  const resume = () => { countdown.current = 3; setCount(3); changePhase("countdown"); canvas.current?.focus(); };
+  const begin = () => {
+    const rect = stage.current?.getBoundingClientRect();
+    if (!rect) return;
+    engine.current = new SketchGameEngine(rect.width, rect.height);
+    clearInput(); setHud(EMPTY); resume();
+  };
+
+  useEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    try {
+      const stored = Number(localStorage.getItem(BEST_KEY));
+      bestRef.current = Number.isFinite(stored) && stored >= 0 ? stored : 0;
+      setBest(bestRef.current);
+    } catch { setStorageAvailable(false); }
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = () => { reducedRef.current = mq.matches; setReduced(mq.matches); };
+    motion(); mq.addEventListener("change", motion);
+    const visibility = () => { if (document.hidden) pause(); };
+    const blur = () => pause();
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("blur", blur);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      mq.removeEventListener("change", motion);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("blur", blur);
+      el.close();
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = canvas.current!, area = stage.current!;
+    const ctx = el.getContext("2d");
+    if (!ctx) return;
+    const logo = new window.Image(); logo.src = "/images/brand/logo-script.svg";
+    const atlas = new window.Image(); atlas.src = "/images/vishnu-expressions.png";
+    const paths = Object.fromEntries(Object.entries(SHAPES).map(([name, path]) => [name, new Path2D(path)]));
+    let width = 0, height = 0, raf = 0, last = performance.now(), reportAt = 0;
+    const measure = () => {
+      const rect = area.getBoundingClientRect();
+      const changed = width && (Math.abs(width - rect.width) > 2 || Math.abs(height - rect.height) > 2);
+      width = rect.width; height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      el.width = Math.round(width * dpr); el.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!engine.current) engine.current = new SketchGameEngine(width, height);
+      else if (changed) { engine.current.resize(width, height); pause(); }
+    };
+    const observer = new ResizeObserver(measure); observer.observe(area); measure();
+    const wrap = (text: string, x: number, y: number, maxWidth: number, lineHeight: number) => {
+      const words = text.split(" "); let line = "", lines: string[] = [];
+      for (const word of words) { const next = line ? `${line} ${word}` : word; if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = word; } else line = next; }
+      if (line) lines.push(line);
+      lines.forEach((line, i) => ctx.fillText(line, x, y + i * lineHeight));
+    };
+    const rounded = (x: number, y: number, w: number, h: number, r: number) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+    const draw = (g: SketchGameEngine) => {
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = "#242420"; ctx.fillStyle = "#111"; ctx.lineWidth = 1.5;
+      const hand = getComputedStyle(el).getPropertyValue("--hand").trim() || "cursive";
+      const serif = getComputedStyle(el).getPropertyValue("--serif").trim() || "Georgia";
+      const l = g.logo;
+      ctx.font = `${width < 600 ? 20 : 28}px ${hand}`; ctx.textAlign = "left";
+      ctx.fillText("hi, I’m", l.x, l.y - 14);
+      if (logo.complete && logo.naturalWidth) {
+        for (let i = 0; i < 9; i++) {
+          if (g.logoGone[i]) continue;
+          const col = i % 3, row = Math.floor(i / 3);
+          ctx.drawImage(logo, col * logo.naturalWidth / 3, row * logo.naturalHeight / 3, logo.naturalWidth / 3, logo.naturalHeight / 3, l.x + col * l.w / 3, l.y + row * l.h / 3, l.w / 3, l.h / 3);
+        }
+      } else if (!g.logoGone.every(Boolean)) { ctx.font = `32px ${serif}`; ctx.fillText("Vishnu R Prem", l.x, l.y + 40); }
+      if (g.logoGone.every(Boolean)) {
+        ctx.font = `20px ${hand}`; ctx.fillText("there goes my name. +150", l.x, l.y + l.h / 2);
+      }
+      for (const d of g.doodles) {
+        ctx.save();
+        const x = clamp(d.x, d.r + 5, width - d.r - 5);
+        if (d.warning > 0) {
+          ctx.globalAlpha = .55; ctx.fillStyle = "#ffd43b";
+          ctx.beginPath(); ctx.arc(x, d.y, d.r + 7, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.translate(d.warning > 0 ? x : d.x, d.y);
+        if (!reducedRef.current) ctx.rotate(Math.sin(g.elapsed + d.id) * .22);
+        ctx.scale(d.r * 2 / 40, d.r * 2 / 40); ctx.translate(-20, -20);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = "#262621";
+        if (paths[d.shape]) ctx.stroke(paths[d.shape]);
+        ctx.restore();
+      }
+      const a = g.anchor;
+      ctx.strokeStyle = g.over ? "#6e3021" : "#242420";
+      for (const offset of [-5, -2, 2, 5]) {
+        ctx.beginPath(); ctx.moveTo(g.pivot.x + offset, g.pivot.y);
+        ctx.quadraticCurveTo((g.pivot.x + a.x) / 2 + offset, (g.pivot.y + a.y) / 2, a.x + offset * .25, a.y); ctx.stroke();
+      }
+      // Yellow pencil mark identifies the pivot and the protected practice string.
+      ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.arc(g.pivot.x, g.pivot.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(g.card.x, g.card.y); ctx.rotate(g.angle);
+      const cw = g.cardWidth, ch = g.cardHeight;
+      ctx.fillStyle = "rgba(17,17,17,.08)"; rounded(-cw / 2 + 4, -ch / 2 + 5, cw, ch, 9); ctx.fill();
+      ctx.fillStyle = "#fdfdfb"; ctx.strokeStyle = "#171713"; rounded(-cw / 2, -ch / 2, cw, ch, 9); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = .6; rounded(-cw / 2 + 4, -ch / 2 + 4, cw - 8, ch - 8, 6); ctx.stroke();
+      ctx.lineWidth = 1; rounded(-12, -ch / 2 + 10, 24, 3, 2); ctx.stroke();
+      ctx.fillStyle = "#ffd43b"; ctx.fillRect(-cw * .34, -ch / 2 + 26, cw * .68, 5);
+      ctx.fillStyle = "#111"; ctx.textAlign = "center"; ctx.font = `${cw * .105}px ${hand}`; ctx.fillText("the unofficial me", 0, -ch / 2 + 29);
+      if (atlas.complete && atlas.naturalWidth) {
+        const frame = g.over ? 4 : g.elapsed < g.faceUntil ? 3 : 0;
+        const fw = atlas.naturalWidth / 4, fh = atlas.naturalHeight / 2;
+        ctx.drawImage(atlas, frame % 4 * fw, Math.floor(frame / 4) * fh, fw, fh, -cw * .44, -ch / 2 + 35, cw * .88, cw * .88);
+      } else { ctx.font = `32px ${serif}`; ctx.fillText(":)", 0, 0); }
+      ctx.font = `${cw * .105}px ${serif}`;
+      wrap(g.over ? "That was my string." : g.elapsed < g.faceUntil ? "Nice swing!" : "Now you can pull me.", 0, ch / 2 - 28, cw * .8, cw * .13);
+      ctx.restore();
+      if (!reducedRef.current) for (const p of g.particles) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = "#111"; ctx.strokeStyle = "#111";
+        if (p.text) { ctx.font = `21px ${hand}`; ctx.fillText(p.text, p.x, p.y); }
+        else { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * .05, p.y + p.vy * .05); ctx.stroke(); }
+        ctx.restore();
+      }
+      if (g.hitPoint) { ctx.strokeStyle = "#a14a31"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.hitPoint.x, g.hitPoint.y, 24, 0, Math.PI * 2); ctx.stroke(); }
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const g = engine.current!;
+      if (phaseRef.current === "countdown") {
+        countdown.current -= dt; setCount(Math.max(1, Math.ceil(countdown.current)));
+        if (countdown.current <= 0) changePhase("playing");
+      } else if (phaseRef.current === "playing") {
+        if (keys.current.size) {
+          const x = (keys.current.has("ArrowRight") ? 1 : 0) - (keys.current.has("ArrowLeft") ? 1 : 0);
+          const y = (keys.current.has("ArrowDown") ? 1 : 0) - (keys.current.has("ArrowUp") ? 1 : 0);
+          g.aim({ x: g.card.x + x * 30, y: g.card.y + y * 30 });
+        }
+        g.step(dt);
+        if (g.over) {
+          clearInput(); changePhase("over");
+          if (g.score > bestRef.current) {
+            bestRef.current = g.score; setBest(g.score);
+            try { localStorage.setItem(BEST_KEY, String(g.score)); } catch { setStorageAvailable(false); }
+          }
+        }
+      }
+      if (now - reportAt > 100) {
+        setHud({ score: g.score, level: g.level, hits: g.hits, pieces: g.logoGone.filter(Boolean).length, warmup: Math.ceil(g.warmup) }); reportAt = now;
+      }
+      draw(g); raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); observer.disconnect(); };
+  }, []);
+
+  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+  return <dialog ref={dialog} className={s.dialog} aria-labelledby="game-title" onCancel={e => { e.preventDefault(); if (phaseRef.current === "playing" || phaseRef.current === "countdown") pause(); else onExit(); }}>
+    <header className={s.header}>
+      <div><span className={s.eyebrow}>a little mischief by Vishnu</span><h2 id="game-title">Don’t Pull Me<span aria-hidden="true">.</span></h2></div>
+      <div className={s.controls}>
+        {(phase === "playing" || phase === "countdown") && <button type="button" onClick={pause}>Pause <span aria-hidden="true">Ⅱ</span></button>}
+        <button type="button" onClick={onExit} aria-label="Exit game">Exit <span aria-hidden="true">↗</span></button>
+      </div>
+    </header>
+    <div className={s.hud} aria-label="Game score">
+      <span>Score <strong>{hud.score.toLocaleString()}</strong></span>
+      <span>Best <strong>{best.toLocaleString()}</strong></span>
+      <span>Level <strong>{hud.level}</strong></span>
+      <span>Name <strong>{hud.pieces}/9</strong></span>
+    </div>
+    <div ref={stage} className={s.stage}>
+      <canvas ref={canvas} className={s.canvas} tabIndex={0} role="application" aria-label="Swing the ID card game" aria-describedby="game-controls"
+        onPointerDown={e => {
+          if (phaseRef.current !== "playing" || pointer.current !== null || !e.isPrimary || e.button !== 0) return;
+          if (engine.current?.grab(point(e))) { pointer.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); }
+        }}
+        onPointerMove={e => { if (phaseRef.current === "playing" && pointer.current === e.pointerId) engine.current?.aim(point(e)); }}
+        onPointerUp={e => { if (pointer.current !== e.pointerId) return; clearInput(); if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); }}
+        onPointerCancel={clearInput} onLostPointerCapture={clearInput} onBlur={pause}
+        onKeyDown={e => {
+          if (e.key.startsWith("Arrow") || e.code === "Space") e.preventDefault();
+          if (e.key.toLowerCase() === "p" && !e.repeat) { if (phaseRef.current === "paused") resume(); else pause(); }
+          if (phaseRef.current !== "playing") return;
+          if (e.key.startsWith("Arrow")) keys.current.add(e.key);
+          if (e.code === "Space") clearInput();
+        }}
+        onKeyUp={e => { keys.current.delete(e.key); if (!keys.current.size && pointer.current === null) engine.current?.release(); }}
+      >Drag the card to smash doodles and the logo. Protect its string. Use arrow keys to move and Space to release.</canvas>
+      {phase === "playing" && <p className={s.tip}>{hud.warmup > 0 ? `Warm-up · string protected for ${hud.warmup}s` : "Smash the doodles. Protect the string."}</p>}
+      {phase === "countdown" && <div className={s.countdown} role="status"><span>{count}</span><p>Get ready to make a mess.</p></div>}
+      {(phase === "ready" || phase === "paused" || phase === "over") && <div className={s.scrim}>
+        <div className={s.panel}>
+          <span className={s.hand}>{phase === "ready" ? "you’ve been warned" : phase === "paused" ? "take a breath" : "well, that escalated"}</span>
+          <h3>{phase === "ready" ? "Go on. Pull it." : phase === "paused" ? "Holding that thought." : "The string got caught."}</h3>
+          {phase === "ready" ? <>
+            <p>Drag and release my ID card to smash the flying doodles. Break my name for a bonus. If a doodle touches the string, it’s game over.</p>
+            <div className={s.rules}><span>Doodle <b>+10</b></span><span>Name piece <b>+25</b></span><span>Whole name <b>+150</b></span></div>
+            <p className={s.small}>Your first 6 seconds are protected. Yellow circles warn you where the next doodles will enter.</p>
+            {reduced && <p className={s.small}>Extra motion effects are off. Moving targets are essential to this game.</p>}
+            <button type="button" className={s.primary} onClick={begin}>Let’s play <span aria-hidden="true">↗</span></button>
+          </> : phase === "paused" ? <>
+            <p>The clock and doodles are paused. Your score is safe.</p>
+            <button type="button" className={s.primary} onClick={resume}>Keep playing <span aria-hidden="true">→</span></button>
+          </> : <>
+            <p className={s.result} aria-live="polite"><strong>{hud.score.toLocaleString()}</strong> points</p>
+            <p>{hud.hits} doodles smashed · {hud.pieces}/9 name pieces</p>
+            <p className={s.small}>{storageAvailable ? `Best on this browser: ${best.toLocaleString()}` : "Browser storage is unavailable. This score lasts for this visit."}</p>
+            <button type="button" className={s.primary} onClick={begin}>One more round <span aria-hidden="true">↻</span></button>
+          </>}
+          <button type="button" className={s.back} onClick={onExit}>Back to portfolio</button>
+        </div>
+      </div>}
+    </div>
+    <footer className={s.footer} id="game-controls">Drag the card & release · Keyboard: arrows to move, Space to release · P / Esc to pause</footer>
+  </dialog>;
+}

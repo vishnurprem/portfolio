@@ -10,7 +10,7 @@ export function Scribble({ className = "" }: { className?: string }) {
 }
 
 /* Small pencil doodles that float around the hero. Decorative only. */
-const SHAPES: Record<string, string> = {
+export const SHAPES: Record<string, string> = {
   star: "M20 3 L24 15 L37 15 L27 23 L31 36 L20 28 L9 36 L13 23 L3 15 L16 15 Z",
   spiral: "M20 20 m0 0 c3 0 4 3 2 5 c-3 3 -9 1 -9 -4 c0 -6 7 -9 12 -6 c6 3 6 13 -1 16 c-8 4 -17 -2 -17 -11",
   arrow: "M4 30 C 12 18, 22 12, 34 8 M24 5 L35 8 L29 18",
