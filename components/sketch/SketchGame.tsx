@@ -20,7 +20,7 @@ export function SketchGame() {
   useEffect(() => setSlot(document.getElementById("game-slot")), []);
   const button = (
     <button ref={trigger} type="button" className={s.start} onClick={() => setOpen(true)}>
-      <span aria-hidden="true" className={s.startIcon}>▶</span> Start game
+      <svg aria-hidden="true" className={s.startIcon} viewBox="0 0 10 10" width="8" height="8"><path d="M1 0h2v2h2v2h2v2H5v2H3v2H1z" fill="currentColor" /></svg> Start game
     </button>
   );
   return <>
