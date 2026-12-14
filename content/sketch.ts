@@ -60,296 +60,484 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "speedradio",
     index: "01",
-    title: "Speed Radio",
-    headline: "A social audio app of short spoken clips, designed for phones and the web, and simplified in weekly reviews with the CEO.",
+    title: "SpeedRadio",
+    headline: "I led design for how people discover, listen to, and respond to spoken clips of a minute or less across mobile and web.",
     summary:
-      "I design Speed Radio, a social audio app where people listen to short spoken clips, under a minute, from real people and Stations, across iOS, Android, the web and the car.",
+      "I led design across the first-listen journey for SpeedRadio, a social audio product built around spoken clips of a minute or less. The work connected three moments: getting a guest to their first clip, helping new listeners find voices worth following, and keeping playback predictable as they moved through the product.",
     tags: ["Consumer mobile", "Onboarding", "Stakeholder reviews", "Prototyping"],
     meta: [
-      { label: "Role", value: "Product Designer" },
-      { label: "Year", value: "2026, ongoing" },
-      { label: "Platforms", value: "iOS · Android · Web · CarPlay / Android Auto" },
-      { label: "Scope", value: "Product UI · Onboarding · Prototypes · Developer handoff" },
-      { label: "Working with", value: "The CEO, developers and the content team, directly" },
-      { label: "Tools", value: "Figma · Lottie · HTML prototypes" },
+      {
+        "label": "Role",
+        "value": "Product Design Lead"
+      },
+      {
+        "label": "Year",
+        "value": "October 2025–present"
+      },
+      {
+        "label": "Platforms",
+        "value": "iOS · Android · Web · CarPlay / Android Auto"
+      },
+      {
+        "label": "Scope",
+        "value": "Product UI · Onboarding · Prototypes · Developer handoff"
+      },
+      {
+        "label": "Working with",
+        "value": "The CEO, developers and the content team, directly"
+      },
+      {
+        "label": "Tools",
+        "value": "Figma · Lottie · HTML prototypes"
+      }
     ],
     tldr: [
-      "Speed Radio is a feed of short spoken clips, under a minute each, from real people and Stations, communities built around a topic.",
-      "I design it end to end and present the work directly to the CEO, usually with the developers on the call, then turn each review into a list of changes in the Figma file.",
-      "Those reviews made the app simpler: features were cut, the home was rebuilt so it never looks empty, and onboarding now lets people leave and pick up exactly where they stopped.",
+      "The challenge: help a guest reach a first clip, find voices worth following, and move through the product without competing audio.",
+      "I owned the first-listen flows, cross-platform screens and interaction prototypes, working directly with the CEO and developers.",
+      "The design and handoff work simplified the feed, populated the first-session story tray, and specified resumable onboarding. The prototypes below show the decisions and interaction behaviour."
     ],
     metrics: [
-      { value: "137", label: "screens across 9 modules in the design-handoff export" },
-      { value: "4", label: "versions of every onboarding screen: Android, iOS, mobile web and desktop" },
-      { value: "6", label: "directions explored for the welcome on a first visit to speedradio.com" },
-      { value: "1", label: "audio source playing at a time, the rule every screen is designed around" },
+      {
+        "value": "1",
+        "label": "audio source at a time, across the listening journey"
+      }
     ],
     hero: {
       src: `${SR}/hero-v2.webp`,
-      alt: "Two Speed Radio phone screens: the red home with a row of story bubbles above a playing clip, and the Find people screen mixing people and Stations.",
+      alt: "Two SpeedRadio phone screens: the red home with a row of story bubbles above a playing clip, and the Find people screen mixing people and Stations.",
       caption: "The new home with its story tray, and Find people.",
       w: 862,
       h: 1000,
     },
     sections: [
       {
-        id: "context",
-        kicker: "The product",
-        title: "Spoken clips. Under a minute.",
-        blocks: [
+        "id": "context",
+        "kicker": "The product",
+        "title": "Spoken clips. Under a minute.",
+        "blocks": [
           {
-            type: "p",
-            text: "Speed Radio plays short audio clips from real people and Stations, with captions that follow the voice. You swipe up for the next clip. A row of story bubbles across the top holds the people and Stations you follow, and the same app runs in the browser at speedradio.com.",
+            "type": "p",
+            "text": "I led design across the first-listen journey for SpeedRadio, a social audio product built around spoken clips of a minute or less. The work connected three moments: getting a guest to their first clip, helping new listeners find voices worth following, and keeping playback predictable as they moved through the product."
           },
           {
-            type: "phones",
-            figures: [
-              phone("v4-landing", "Speed Radio landing screen: the logo, the line Spoken clips. Under a minute., a fan of app screens with clip cards floating above them, and a Sign in with Google button.", "Landing.", 900, 2000),
-              phone("v2-home", "Home: story bubbles across the top and a playing clip with its caption, likes, comments and share.", "Home."),
-              phone("v2-find-people", "Find people: a search field, optional contacts, and suggestions mixing Stations and people with Follow buttons.", "Find people."),
-              phone("v2-web-home", "The same home in a mobile browser at speedradio.app.", "Mobile web.", 390, 900),
-            ],
+            "type": "p",
+            "text": "SpeedRadio plays short audio clips from real people and Stations, with captions that follow the voice. You swipe up for the next clip. A row of story bubbles across the top holds the people and Stations you follow, and the same app runs in the browser at speedradio.com."
           },
-        ],
+          {
+            "type": "phones",
+            "figures": [
+              {
+                "src": "/images/work/speedradio/v4-landing.webp",
+                "alt": "SpeedRadio landing screen: the logo, the line Spoken clips. Under a minute., a fan of app screens with clip cards floating above them, and a Sign in with Google button.",
+                "caption": "Landing.",
+                "w": 900,
+                "h": 2000
+              },
+              {
+                "src": "/images/work/speedradio/v2-home.webp",
+                "alt": "Home: story bubbles across the top and a playing clip with its caption, likes, comments and share.",
+                "caption": "Home.",
+                "w": 390,
+                "h": 844
+              },
+              {
+                "src": "/images/work/speedradio/v2-find-people.webp",
+                "alt": "Find people: a search field, optional contacts, and suggestions mixing Stations and people with Follow buttons.",
+                "caption": "Find people.",
+                "w": 390,
+                "h": 844
+              },
+              {
+                "src": "/images/work/speedradio/v2-web-home.webp",
+                "alt": "The same home in a mobile browser at speedradio.app.",
+                "caption": "Mobile web.",
+                "w": 390,
+                "h": 900
+              }
+            ]
+          }
+        ]
       },
       {
-        id: "role",
-        kicker: "My role",
-        title: "Designer, prototyper and the person in the room",
-        blocks: [
+        "id": "role",
+        "kicker": "My role",
+        "title": "Designer, prototyper and the person in the room",
+        "blocks": [
           {
-            type: "list",
-            items: [
+            "type": "list",
+            "items": [
               "Design the app's screens and states across iOS, Android and the web, from onboarding to discovery, profiles and notifications.",
               "Present the work directly to the CEO, with the developers in the call, and own the follow-ups.",
               "Build interactive prototypes in HTML and Lottie, so flows can be felt, not just reviewed.",
-              "Write handoff specs engineers build from, and design the in-car surfaces for CarPlay and Android Auto.",
-            ],
-          },
-        ],
+              "Write handoff specs engineers build from, and design the in-car surfaces for CarPlay and Android Auto."
+            ]
+          }
+        ]
       },
       {
-        id: "stakeholders",
-        kicker: "Working with stakeholders",
-        title: "Reviews with the CEO, decisions in the file",
-        blocks: [
+        "id": "funnel",
+        "kicker": "First visit",
+        "title": "Get people listening before asking them to sign up",
+        "blocks": [
           {
-            type: "p",
-            text: "There is no layer between me and the people who decide. I walk the CEO through the work on a call, often with the developers listening in, and the feedback is direct. After each call I go through the recording and write a numbered list of changes, each one pointing to the screen it touches, so nothing said in a review gets lost and the developers see the same list I do.",
+            "type": "p",
+            "text": "I designed two entry paths. A direct visit introduces the product promise and offers a first clip. A shared link preserves the sender and the clip they chose. Both prototypes let a guest listen before asking them to sign up."
           },
           {
-            type: "p",
-            text: "The pattern across those reviews was simplification. Some of what changed:",
-          },
-          {
-            type: "list",
-            items: [
-              "Talk back, the swipe-to-reply control I had prototyped in detail, took too much of the feed card. It came out, and the upvote became a heart.",
-              "The home must never look empty. New users now see popular accounts in the story tray from day one, instead of a lonely Find people prompt.",
-              "People and Stations are mixed in every suggestion list. The team thinks of them as different things; listeners just see accounts worth following.",
-              "Search lost its discovery module. Tapping Search opens straight to the keyboard, with suggestions only once you type.",
-              "Tapping a story bubble opens that profile and plays it there, rather than a sheet with a second player. Only one audio source plays at a time.",
-              "Invites kept the share link and dropped the QR code. Contacts lead to a searchable contact book instead of a dead-end screen, and an \u201cInvited 2 days ago\u201d status stops anyone being invited twice.",
-            ],
-          },
-          {
-            type: "phones",
-            figures: [
-              phone("v2-home", "Home with story bubbles: Find people, then Stations and people mixed together, each with a ring when there is something new.", "Story tray, mixed accounts."),
-              phone("v2-find-people", "Find people with suggestions mixing Stations and people, plus a share link instead of a QR code.", "Find people."),
-              phone("v2-more-like", "More like Travel Diaries: suggestions shown after following, with a mini player still playing at the bottom.", "More like this, while the clip keeps playing."),
-            ],
-          },
-          {
-            type: "p",
-            text: "The lesson I keep from those calls: before designing anything that plays, know what is already playing. Every extra layer can break the one beneath it, and every extra state costs a sprint of building and testing. Part of my job is to spot that early, not just lay out the screen.",
-          },
-        ],
-      },
-      {
-        id: "onboarding",
-        kicker: "Onboarding v2",
-        title: "Leave any time, lose nothing",
-        blocks: [
-          {
-            type: "p",
-            text: "Onboarding got shorter and safer. Politics and Find friends came out, Gender came in, and the progress bar is now six steps: Age, Gender, Topics, Stations, Profile and Setting up. Your answers are saved to your account after every step. Going back from Age asks whether you want to leave; leaving signs you out, and signing in again resumes at the exact step you left, answers kept.",
-          },
-          {
-            type: "phones",
-            figures: [
-              phone("v2-age", "Onboarding step 1: How old are you? with age ranges and a note on why the real age is needed.", "1 · Age.", 360, 800),
-              phone("v2-gender", "Onboarding step 2: What's your gender? with four options.", "2 · Gender.", 360, 800),
-              phone("v2-topics", "Onboarding step 3: pick at least five topics from a searchable grid.", "3 · Topics.", 360, 800),
-              phone("v2-stations", "Onboarding step 4: follow suggested Stations.", "4 · Stations.", 360, 800),
-            ],
-          },
-          {
-            type: "phones",
-            figures: [
-              phone("v2-leave", "Leave onboarding? dialog: You're a few steps away, with Continue onboarding and Leave and sign out.", "Back on Age asks first.", 360, 800),
-              phone("v2-resume", "Signed in again: back on Age with the earlier answer still selected and a Welcome back toast.", "Welcome back, answer kept.", 360, 800),
-              phone("v2-moment", "Made for the moment: explains physical activity and location before the system asks for permission.", "Explain before the system asks.", 360, 800),
-            ],
-          },
-          {
-            type: "figure",
-            figure: {
-              src: `${SR}/v2-onboarding-board.webp`,
-              alt: "The onboarding v2 board: the full flow on Android and iOS, the back, leave and resume paths on both, and the mobile web version.",
-              caption: "The whole flow, drawn for Android, iOS and mobile web, with the leave and resume paths.",
-              w: 2000,
-              h: 1451,
-            },
-          },
-        ],
-      },
-      {
-        id: "funnel",
-        kicker: "First visit",
-        title: "The first minute: a welcome, a shared clip, an email",
-        blocks: [
-          {
-            type: "p",
-            text: "Most people meet Speed Radio on the web before they ever install it, so the first popup does a lot of work. Which one you see depends on how you arrived. Typing speedradio.com gets the welcome: what this is, who near you enjoyed it, and one button to play. Opening a link a friend shared gets their face, the clip they sent, and Listen. Neither asks you to sign up first.",
-          },
-          {
-            type: "protoRow",
-            items: [
+            "type": "protoRow",
+            "items": [
               {
-                src: "/prototypes/speedradio/welcome-popup/index.html",
-                title: "Speed Radio welcome popup prototype",
-                caption: "Welcome, for a first visit to speedradio.com.",
-                height: 860,
+                "src": "/prototypes/speedradio/welcome-popup/index.html",
+                "title": "SpeedRadio welcome popup prototype",
+                "caption": "Welcome, for a first visit to speedradio.com.",
+                "height": 860
               },
               {
-                src: "/prototypes/speedradio/share-popup/index.html",
-                title: "Speed Radio shared-clip popup prototype",
-                caption: "Shared clip, when a friend sends you a link.",
-                height: 860,
+                "src": "/prototypes/speedradio/share-popup/index.html",
+                "title": "SpeedRadio shared-clip popup prototype",
+                "caption": "Shared clip, when a friend sends you a link.",
+                "height": 860
+              }
+            ]
+          },
+          {
+            "type": "p",
+            "text": "These are interactive design prototypes. Social-proof names and counts in the demonstrations are illustrative; a production version should display a claim only when the underlying activity and attribution support it."
+          },
+          {
+            "type": "p",
+            "text": "Once you sign up, the welcome email carries on from there. It has one job: get you to the first clip. So it says hello, shows the clip already lined up from the topics you picked, and gives you one button. The name in it is a stand-in."
+          },
+          {
+            "type": "prototype",
+            "src": "/prototypes/speedradio/welcome-email/index.html",
+            "title": "SpeedRadio welcome email",
+            "caption": "Welcome-email prototype: a single action to reach the first clip.",
+            "height": 940
+          },
+          {
+            "type": "p",
+            "text": "Before settling on the welcome, I explored six directions for it, from live voices typing in to a giant 60 orbited by real clips. In every one the play button is visible and tappable from the first frame."
+          },
+          {
+            "type": "figure",
+            "figure": {
+              "src": "/images/work/speedradio/v2-welcome-board.webp",
+              "alt": "Board of welcome modal directions: the original card and six new directions, D1 to D6, plus the motion beats of D5 and D6.",
+              "caption": "Welcome directions D1 to D6, with the first two seconds of D5 and D6.",
+              "w": 2000,
+              "h": 1406
+            }
+          }
+        ]
+      },
+      {
+        "id": "first-session",
+        "kicker": "First session",
+        "title": "Make the first session worth returning to",
+        "blocks": [
+          {
+            "type": "decision",
+            "situation": "A new listener had no followed accounts, so the story tray could begin with only a Find people prompt. In CEO reviews, the constraint was clear: home must not look empty.",
+            "options": [
+              "Leave the tray empty until someone follows accounts.",
+              "Seed it with suggested people and Stations from the existing discovery API."
+            ],
+            "decision": "The review direction was to populate the tray from day one. I designed mixed suggestions and documented the API dependency for developers.",
+            "why": "This gives listeners somewhere to start without requiring a new discovery service. I documented the mixed suggestions and API dependency in the handoff."
+          },
+          {
+            "type": "phones",
+            "figures": [
+              {
+                "src": "/images/work/speedradio/v2-home.webp",
+                "alt": "Home with story bubbles: Find people, then Stations and people mixed together, each with a ring when there is something new.",
+                "caption": "Story tray, mixed accounts.",
+                "w": 390,
+                "h": 844
               },
+              {
+                "src": "/images/work/speedradio/v2-find-people.webp",
+                "alt": "Find people with suggestions mixing Stations and people, plus a share link instead of a QR code.",
+                "caption": "Find people.",
+                "w": 390,
+                "h": 844
+              },
+              {
+                "src": "/images/work/speedradio/v2-more-like.webp",
+                "alt": "More like Travel Diaries: suggestions shown after following, with a mini player still playing at the bottom.",
+                "caption": "More like this, while the clip keeps playing.",
+                "w": 390,
+                "h": 844
+              }
+            ]
+          },
+          {
+            "type": "p",
+            "text": "Before: an empty-following state led to Find people. After the stakeholder review: the tray mixes suggested people and Stations, and following an account opens more relevant suggestions. The screens below show that proposed first-session direction."
+          },
+          {
+            "type": "p",
+            "text": "Onboarding got shorter and safer. Politics and Find friends came out, Gender came in, and the progress bar is now six steps: Age, Gender, Topics, Stations, Profile and Setting up. Your answers are saved to your account after every step. Going back from Age asks whether you want to leave; leaving signs you out, and signing in again resumes at the exact step you left, answers kept."
+          },
+          {
+            "type": "phones",
+            "figures": [
+              {
+                "src": "/images/work/speedradio/v2-age.webp",
+                "alt": "Onboarding step 1: How old are you? with age ranges and a note on why the real age is needed.",
+                "caption": "1 · Age.",
+                "w": 360,
+                "h": 800
+              },
+              {
+                "src": "/images/work/speedradio/v2-gender.webp",
+                "alt": "Onboarding step 2: What's your gender? with four options.",
+                "caption": "2 · Gender.",
+                "w": 360,
+                "h": 800
+              },
+              {
+                "src": "/images/work/speedradio/v2-topics.webp",
+                "alt": "Onboarding step 3: pick at least five topics from a searchable grid.",
+                "caption": "3 · Topics.",
+                "w": 360,
+                "h": 800
+              },
+              {
+                "src": "/images/work/speedradio/v2-stations.webp",
+                "alt": "Onboarding step 4: follow suggested Stations.",
+                "caption": "4 · Stations.",
+                "w": 360,
+                "h": 800
+              }
+            ]
+          },
+          {
+            "type": "phones",
+            "figures": [
+              {
+                "src": "/images/work/speedradio/v2-leave.webp",
+                "alt": "Leave onboarding? dialog: You're a few steps away, with Continue onboarding and Leave and sign out.",
+                "caption": "Back on Age asks first.",
+                "w": 360,
+                "h": 800
+              },
+              {
+                "src": "/images/work/speedradio/v2-resume.webp",
+                "alt": "Signed in again: back on Age with the earlier answer still selected and a Welcome back toast.",
+                "caption": "Welcome back, answer kept.",
+                "w": 360,
+                "h": 800
+              },
+              {
+                "src": "/images/work/speedradio/v2-moment.webp",
+                "alt": "Made for the moment: explains physical activity and location before the system asks for permission.",
+                "caption": "Explain before the system asks.",
+                "w": 360,
+                "h": 800
+              }
+            ]
+          },
+          {
+            "type": "figure",
+            "figure": {
+              "src": "/images/work/speedradio/v2-onboarding-board.webp",
+              "alt": "The onboarding v2 board: the full flow on Android and iOS, the back, leave and resume paths on both, and the mobile web version.",
+              "caption": "The whole flow, drawn for Android, iOS and mobile web, with the leave and resume paths.",
+              "w": 2000,
+              "h": 1451
+            }
+          }
+        ]
+      },
+      {
+        "id": "playback",
+        "kicker": "Playback",
+        "title": "Keep playback predictable",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "One audio source at a time is the product rule. I brought the player state into navigation decisions: opening a story should not introduce a second player over a clip that is already playing."
+          },
+          {
+            "type": "steps",
+            "items": [
+              {
+                "title": "Feed",
+                "text": "A clip is the active audio source. Its play and pause state belongs to the shared player."
+              },
+              {
+                "title": "Profile or story",
+                "text": "A story opens its profile and plays there, rather than opening a sheet with a competing player."
+              },
+              {
+                "title": "Mini-player",
+                "text": "Discovery can remain visible while the active clip continues in the mini-player."
+              },
+              {
+                "title": "Back and switching",
+                "text": "Returning should reflect the same active source. Starting another source must replace the previous one; resume should refer to the active clip."
+              }
+            ]
+          },
+          {
+            "type": "phones",
+            "figures": [
+              {
+                "src": "/images/work/speedradio/v2-more-like.webp",
+                "alt": "More like Travel Diaries: suggestions shown after following, with a mini player still playing at the bottom.",
+                "caption": "More like this, while the clip keeps playing.",
+                "w": 390,
+                "h": 844
+              }
+            ]
+          },
+          {
+            "type": "p",
+            "text": "The following lock-screen design and in-car template exploration show how I adapted the experience to platform constraints."
+          },
+          {
+            "type": "p",
+            "text": "Audio keeps playing when the phone is locked, and clips travel through links. I designed the lock-screen player and the share preview."
+          },
+          {
+            "type": "phones",
+            "figures": [
+              {
+                "src": "/images/work/speedradio/lockscreen.webp",
+                "alt": "iOS lock-screen player for a SpeedRadio clip.",
+                "caption": "Lock screen.",
+                "w": 941,
+                "h": 1672
+              },
+              {
+                "src": "/images/work/speedradio/whatsapp.webp",
+                "alt": "A shared clip previewed in WhatsApp.",
+                "caption": "Share preview.",
+                "w": 390,
+                "h": 844
+              }
+            ]
+          },
+          {
+            "type": "p",
+            "text": "In the car, the head unit draws the UI from data, not the app. So I designed within CarPlay and Android Auto templates: a Now Playing screen with six custom actions, where Reply later sits between Upvote and Downvote so the two opposites are never next to each other. Brand red is left out entirely, because the vehicle picks light or dark from ambient light. The audit also showed the largest artwork in the file was 48pt, so I flagged the larger artwork the car needs as a backend change."
+          },
+          {
+            "type": "figure",
+            "figure": {
+              "src": "/images/work/speedradio/car-nowplaying.webp",
+              "alt": "Template diagram of the in-car Now Playing screen: artwork slot, title, progress, system transport controls and six custom actions.",
+              "caption": "Now Playing in the car, as a template diagram.",
+              "w": 800,
+              "h": 480
+            }
+          }
+        ]
+      },
+      {
+        "id": "participation",
+        "kicker": "Participation",
+        "title": "Design for participation and trust",
+        "blocks": [
+          {
+            "type": "decision",
+            "situation": "I prototyped a swipe-to-reply Talkback control, but its footprint competed with the clip on the feed card.",
+            "options": [
+              "Keep the swipe-to-reply control on every feed card.",
+              "Remove it from the feed and simplify the primary controls."
             ],
+            "decision": "After review with the CEO, I removed the swipe control from the feed design and replaced the upvote with a heart.",
+            "why": "The review prioritised a simpler feed. The working prototype makes the rejected interaction tangible: drag progress scrubs the Lottie frame, and releasing past 60% commits."
           },
           {
-            type: "p",
-            text: "Once you sign up, the welcome email carries on from there. It has one job: get you to the first clip. So it says hello, shows the clip already lined up from the topics you picked, and gives you one button. The name in it is a stand-in.",
-          },
-          {
-            type: "prototype",
-            src: "/prototypes/speedradio/welcome-email/index.html",
-            title: "Speed Radio welcome email",
-            caption: "The welcome email, sent right after sign-up.",
-            height: 940,
-          },
-          {
-            type: "p",
-            text: "Before settling on the welcome, I explored six directions for it, from live voices typing in to a giant 60 orbited by real clips. In every one the play button is visible and tappable from the first frame.",
-          },
-          {
-            type: "figure",
-            figure: {
-              src: `${SR}/v2-welcome-board.webp`,
-              alt: "Board of welcome modal directions: the original card and six new directions, D1 to D6, plus the motion beats of D5 and D6.",
-              caption: "Welcome directions D1 to D6, with the first two seconds of D5 and D6.",
-              w: 2000,
-              h: 1406,
-            },
-          },
-        ],
+            "type": "prototype",
+            "src": "/prototypes/speedradio/talkback/index.html",
+            "title": "Talk back swipe prototype",
+            "caption": "Drag the pill. Travel maps to the Lottie frame, and 60% commits.",
+            "height": 560
+          }
+        ]
       },
       {
-        id: "talk-back",
-        kicker: "A feature we cut",
-        title: "Talk back: a swipe you could feel",
-        blocks: [
+        "id": "handoff",
+        "kicker": "Delivery",
+        "title": "Show what changed",
+        "blocks": [
           {
-            type: "p",
-            text: "Before the simplification, replying was a swipe. The animation was a Lottie that is scrubbed, never played: the drag position maps straight to the animation frame. Release past 60% of the travel and it commits; below that it springs home. It came out of the feed in review, as above, but the prototype still shows how I work out an interaction before anyone builds it.",
+            "type": "p",
+            "text": "The design record shows a simpler feed, mixed people-and-Station suggestions, and explicit leave-and-resume paths for onboarding. I used interactive HTML and Lottie prototypes to review behaviour with the team and carried the decisions into developer handoff."
           },
           {
-            type: "prototype",
-            src: "/prototypes/speedradio/talkback/index.html",
-            title: "Talk back swipe prototype",
-            caption: "Drag the pill. Travel maps to the Lottie frame, and 60% commits.",
-            height: 560,
-          },
-        ],
-      },
-      {
-        id: "beyond",
-        kicker: "Beyond the app",
-        title: "The lock screen, the share sheet and the car",
-        blocks: [
-          {
-            type: "p",
-            text: "Audio keeps playing when the phone is locked, and clips travel through links. I designed the lock-screen player and the share preview.",
+            "type": "p",
+            "text": "The handoff export covers 137 screens across nine modules. Onboarding was drawn for Android, iOS, mobile web and desktop. These counts describe delivery scope."
           },
           {
-            type: "phones",
-            figures: [
-              phone("lockscreen", "iOS lock-screen player for a Speed Radio clip.", "Lock screen.", 941, 1672),
-              phone("whatsapp", "A shared clip previewed in WhatsApp.", "Share preview."),
-            ],
-          },
-          {
-            type: "p",
-            text: "In the car, the head unit draws the UI from data, not the app. So I designed within CarPlay and Android Auto templates: a Now Playing screen with six custom actions, where Reply later sits between Upvote and Downvote so the two opposites are never next to each other. Brand red is left out entirely, because the vehicle picks light or dark from ambient light. The audit also showed the largest artwork in the file was 48pt, so I flagged the larger artwork the car needs as a backend change.",
-          },
-          {
-            type: "figure",
-            figure: {
-              src: `${SR}/car-nowplaying.webp`,
-              alt: "Template diagram of the in-car Now Playing screen: artwork slot, title, progress, system transport controls and six custom actions.",
-              caption: "Now Playing in the car, as a template diagram.",
-              w: 800,
-              h: 480,
-            },
-          },
-        ],
-      },
-      {
-        id: "handoff",
-        kicker: "Handoff",
-        title: "Specs engineers can build from",
-        blocks: [
-          {
-            type: "list",
-            items: [
+            "type": "list",
+            "items": [
               "Every flow drawn for each platform it runs on, with the edge cases next to it: back, leave, resume, errors and permissions.",
               "Developer notes in the file where a decision depends on the backend, like the 5 Stations and 5 people in the story tray coming from the existing discovery API.",
               "Interactive HTML prototypes next to the Figma file, so motion and audio are reviewed moving, not as stills.",
-              "Review decisions written into the file itself, with the rule and the reason.",
-            ],
+              "Review decisions written into the file itself, with the rule and the reason."
+            ]
           },
-        ],
-      },
+          {
+            "type": "p",
+            "text": "What I would measure next: first-play rate by direct versus shared-link entry, time to first play, onboarding completion and resumption, and repeat listening in a defined cohort. These are proposed measures, not reported results."
+          }
+        ]
+      }
     ],
   },
   {
     slug: "polaris",
     index: "02",
     title: "Polaris",
-    headline: "An AI platform that schedules hospital staff, made simple enough for an administrator's Monday.",
+    headline: "I designed the workflow that turns AI demand forecasts and staffing rules into a schedule hospital administrators can review.",
     summary:
-      "At LogicPlum I designed Polaris, an AI platform that predicts patient demand and builds staff schedules for hospitals. It went on to raise $5M in venture capital.",
+      "I designed an AI-assisted scheduling workflow at LogicPlum: demand forecasting informs schedule optimisation, while administrators set constraints, review suggestions and inspect the result.",
     tags: ["Healthcare", "AI product", "Enterprise UX", "Web app"],
     meta: [
-      { label: "Role", value: "Lead Product Designer, LogicPlum" },
-      { label: "Year", value: "2021" },
-      { label: "Users", value: "Hospital administrators, schedulers and managers" },
-      { label: "Scope", value: "Sketches · Flows · UI · Scheduling scenarios" },
-      { label: "Tools", value: "Figma · FigJam" },
-      { label: "Outcome", value: "$5M in venture capital raised" },
+      {
+        "label": "Role",
+        "value": "Lead Product Designer, LogicPlum"
+      },
+      {
+        "label": "Year",
+        "value": "2021"
+      },
+      {
+        "label": "Users",
+        "value": "Hospital administrators, schedulers and managers"
+      },
+      {
+        "label": "Scope",
+        "value": "Sketches · Flows · UI · Scheduling scenarios"
+      },
+      {
+        "label": "Tools",
+        "value": "Figma · FigJam"
+      },
+      {
+        "label": "Company milestone",
+        "value": "$5M in venture capital raised"
+      }
     ],
     tldr: [
       "Polaris uses machine learning to predict patient demand up to eight weeks ahead, then optimises staff schedules to match.",
       "I turned that pipeline into three plain steps an administrator can follow: set the date range and group, distribute shifts, create the schedule.",
-      "Polaris went on to raise $5M in venture capital.",
+      "The flow exposes the eight-week forecast limit, a processing state and a suggestion when staffing rules conflict. Baseline and What-if remained next-version design work."
     ],
     metrics: [
-      { value: "$5M", label: "in venture capital raised by Polaris" },
-      { value: "8 weeks", label: "of patient demand predicted, the longest schedule you can create" },
-      { value: "3 steps", label: "from scheduling variables to a finished schedule" },
+      {
+        "value": "3 steps",
+        "label": "from scheduling variables to a finished schedule"
+      },
+      {
+        "value": "8 weeks",
+        "label": "of patient demand predicted, the longest schedule you can create"
+      }
     ],
     hero: {
       src: `${PO}/hero.webp`,
@@ -360,224 +548,237 @@ export const caseStudies: CaseStudy[] = [
     },
     sections: [
       {
-        id: "problem",
-        kicker: "The problem",
-        title: "Staffing a hospital is a forecasting problem",
-        blocks: [
+        "id": "problem",
+        "kicker": "The problem",
+        "title": "Staffing a hospital is a forecasting problem",
+        "blocks": [
           {
-            type: "p",
-            text: "Hospitals have to staff for patients who haven't arrived yet. Its user guide describes it as the first AI-based platform for staffing and scheduling healthcare professionals: machine learning predicts patient demand up to eight weeks ahead, and operations research turns that prediction into an optimised schedule.",
+            "type": "p",
+            "text": "Hospitals have to staff for patients who haven't arrived yet. Its user guide describes it as the first AI-based platform for staffing and scheduling healthcare professionals: machine learning predicts patient demand up to eight weeks ahead, and operations research turns that prediction into an optimised schedule."
           },
           {
-            type: "steps",
-            items: [
-              { title: "Predict demand", text: "Forecast how many patients each department will see, up to eight weeks out." },
-              { title: "Distribute resources", text: "Allocate staff across shifts to meet that demand." },
-              { title: "Optimise schedules", text: "Produce a schedule that respects shift rules and staffing ratios." },
-            ],
+            "type": "steps",
+            "items": [
+              {
+                "title": "Predict demand",
+                "text": "Forecast how many patients each department will see, up to eight weeks out."
+              },
+              {
+                "title": "Distribute resources",
+                "text": "Allocate staff across shifts to meet that demand."
+              },
+              {
+                "title": "Optimise schedules",
+                "text": "Produce a schedule that respects shift rules and staffing ratios."
+              }
+            ]
           },
           {
-            type: "p",
-            text: "The people using it are hospital administrators, not data scientists.",
-          },
-        ],
+            "type": "p",
+            "text": "The people using it are hospital administrators, not data scientists."
+          }
+        ]
       },
       {
-        id: "sketches",
-        kicker: "Sketches",
-        title: "Starting on paper",
-        blocks: [
+        "id": "create",
+        "kicker": "Core flow",
+        "title": "Three steps to a schedule",
+        "blocks": [
           {
-            type: "p",
-            text: "I worked out the navigation and the create-schedule screens on paper first: what lives in settings, and how many steps a schedule should take.",
+            "type": "p",
+            "text": "The forecast estimates demand; optimisation tries to satisfy staffing rules; the administrator chooses the variables and reviews the schedule. When the rules conflict, the design presents a suggestion with Continue and Cancel. The visible screens support that recovery path; they do not show unrestricted editing of the forecast."
           },
           {
-            type: "figures",
-            figures: [
-              {
-                src: `${PO}/draw-1.webp`,
-                alt: "Paper sketch planning the settings menu: profile, organisations, sites, resources, scheduling groups, users, holidays, training data and logout.",
-                caption: "What belongs in settings.",
-                w: 1200,
-                h: 1052,
-              },
-              {
-                src: `${PO}/draw-2.webp`,
-                alt: "Paper wireframe of the Create New Schedule screen with its step tabs.",
-                caption: "Create New Schedule, first pass.",
-                w: 1390,
-                h: 951,
-              },
-            ],
+            "type": "p",
+            "text": "Creating a schedule became a guided, three-step flow down the left of the screen. First, pick the scheduling group and set the variables. Second, distribute the shifts. Third, create the schedule."
           },
           {
-            type: "figures",
-            figures: [
-              {
-                src: `${PO}/draw-3.webp`,
-                alt: "Paper wireframe of the scheduling variables form.",
-                caption: "The variables form.",
-                w: 1390,
-                h: 951,
-              },
-              {
-                src: `${PO}/draw-4.webp`,
-                alt: "Sketch drawn over a printed screen, marking up the daily demand and shift columns.",
-                caption: "Marking up the schedule grid.",
-                w: 1600,
-                h: 970,
-              },
-            ],
-          },
-        ],
-      },
-      {
-        id: "create",
-        kicker: "Core flow",
-        title: "Three steps to a schedule",
-        blocks: [
-          {
-            type: "p",
-            text: "Creating a schedule became a guided, three-step flow down the left of the screen. First, pick the scheduling group and set the variables. Second, distribute the shifts. Third, create the schedule.",
-          },
-          {
-            type: "list",
-            items: [
+            "type": "list",
+            "items": [
               "Number of weeks is capped at 8, matching how far ahead the model can predict.",
               "Pick a start date and the end date fills itself in.",
               "Shift rules, like minimum and maximum shift duration, latest start time and the ratio scale, are sliders with their values shown.",
-              "Department and resource groups load from the modules where they're managed.",
-            ],
+              "Department and resource groups load from the modules where they're managed."
+            ]
           },
           {
-            type: "figure",
-            figure: {
-              src: `${PO}/create-1.webp`,
-              alt: "Add Variables step: scheduling group checklist and scheduling variables with sliders for weeks, transition scale, shift duration and ratio scale.",
-              caption: "Step 1: scheduling group and variables.",
-              w: 1440,
-              h: 1024,
-            },
+            "type": "figure",
+            "figure": {
+              "src": "/images/work/polaris/create-1.webp",
+              "alt": "Add Variables step: scheduling group checklist and scheduling variables with sliders for weeks, transition scale, shift duration and ratio scale.",
+              "caption": "Step 1: scheduling group and variables.",
+              "w": 1440,
+              "h": 1024
+            }
           },
           {
-            type: "figures",
-            figures: [
+            "type": "figures",
+            "figures": [
               {
-                src: `${PO}/create-5.webp`,
-                alt: "Create New Schedule step: summary of the chosen variables and a message that the schedule is being created.",
-                caption: "Step 3: the schedule is being built.",
-                w: 1440,
-                h: 1024,
+                "src": "/images/work/polaris/create-5.webp",
+                "alt": "Create New Schedule step: summary of the chosen variables and a message that the schedule is being created.",
+                "caption": "Step 3: the schedule is being built.",
+                "w": 1440,
+                "h": 1024
               },
               {
-                src: `${PO}/infeasible.webp`,
-                alt: "Popup with an illustration: 'We will help you schedule better!', a suggestion dropdown, and Cancel and Continue buttons.",
-                caption: "When the rules can't all be met, Polaris suggests a fix instead of failing.",
-                w: 702,
-                h: 299,
-              },
-            ],
-          },
-        ],
+                "src": "/images/work/polaris/infeasible.webp",
+                "alt": "Popup with an illustration: 'We will help you schedule better!', a suggestion dropdown, and Cancel and Continue buttons.",
+                "caption": "When the rules can't all be met, Polaris suggests a fix instead of failing.",
+                "w": 702,
+                "h": 299
+              }
+            ]
+          }
+        ]
       },
       {
-        id: "schedules",
-        kicker: "Results",
-        title: "Schedules you can read at a glance",
-        blocks: [
+        "id": "schedules",
+        "kicker": "Results",
+        "title": "Schedules you can read at a glance",
+        "blocks": [
           {
-            type: "p",
-            text: "A saved schedule opens on its key numbers, then a day-by-day grid of demand against shifts. The schedules list shows each run's status, so administrators know which are still processing.",
+            "type": "p",
+            "text": "A saved schedule opens on its key numbers, then a day-by-day grid of demand against shifts. The schedules list shows each run's status, so administrators know which are still processing."
           },
           {
-            type: "figure",
-            figure: {
-              src: `${PO}/saved.webp`,
-              alt: "Saved Schedule: transition scale, shift duration and ratio summary above a grid of days, daily demand and shift slots.",
-              caption: "A saved schedule.",
-              w: 1440,
-              h: 1024,
-            },
+            "type": "figure",
+            "figure": {
+              "src": "/images/work/polaris/saved.webp",
+              "alt": "Saved Schedule: transition scale, shift duration and ratio summary above a grid of days, daily demand and shift slots.",
+              "caption": "A saved schedule.",
+              "w": 1440,
+              "h": 1024
+            }
           },
           {
-            type: "figures",
-            figures: [
+            "type": "figures",
+            "figures": [
               {
-                src: `${PO}/dashboard.webp`,
-                alt: "Saved Schedules list with hospital name, created date, status tags and description.",
-                caption: "Every schedule and its status.",
-                w: 1440,
-                h: 1025,
+                "src": "/images/work/polaris/dashboard.webp",
+                "alt": "Saved Schedules list with hospital name, created date, status tags and description.",
+                "caption": "Every schedule and its status.",
+                "w": 1440,
+                "h": 1025
               },
               {
-                src: `${PO}/resources.webp`,
-                alt: "Resources screen with uploaded scheduling files and a download-template action.",
-                caption: "Resources, uploaded from a template.",
-                w: 1440,
-                h: 1300,
-              },
-            ],
-          },
-        ],
+                "src": "/images/work/polaris/resources.webp",
+                "alt": "Resources screen with uploaded scheduling files and a download-template action.",
+                "caption": "Resources, uploaded from a template.",
+                "w": 1440,
+                "h": 1300
+              }
+            ]
+          }
+        ]
       },
       {
-        id: "what-if",
-        kicker: "Next version",
-        title: "Baselines and what-ifs",
-        blocks: [
+        "id": "sketches",
+        "kicker": "Sketches",
+        "title": "Starting on paper",
+        "blocks": [
           {
-            type: "p",
-            text: "For the next version I mapped scenario planning in FigJam. A Baseline is the agreed schedule. A What-if lets an administrator test a change against it, choosing Traditional, Hybrid or Optimal shift distribution.",
+            "type": "p",
+            "text": "I worked out the navigation and the create-schedule screens on paper first: what lives in settings, and how many steps a schedule should take."
           },
           {
-            type: "list",
-            items: [
+            "type": "figures",
+            "figures": [
+              {
+                "src": "/images/work/polaris/draw-1.webp",
+                "alt": "Paper sketch planning the settings menu: profile, organisations, sites, resources, scheduling groups, users, holidays, training data and logout.",
+                "caption": "What belongs in settings.",
+                "w": 1200,
+                "h": 1052
+              },
+              {
+                "src": "/images/work/polaris/draw-2.webp",
+                "alt": "Paper wireframe of the Create New Schedule screen with its step tabs.",
+                "caption": "Create New Schedule, first pass.",
+                "w": 1390,
+                "h": 951
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "figures": [
+              {
+                "src": "/images/work/polaris/draw-3.webp",
+                "alt": "Paper wireframe of the scheduling variables form.",
+                "caption": "The variables form.",
+                "w": 1390,
+                "h": 951
+              },
+              {
+                "src": "/images/work/polaris/draw-4.webp",
+                "alt": "Sketch drawn over a printed screen, marking up the daily demand and shift columns.",
+                "caption": "Marking up the schedule grid.",
+                "w": 1600,
+                "h": 970
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "what-if",
+        "kicker": "Next version",
+        "title": "Baselines and what-ifs",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "For the next version I mapped scenario planning in FigJam. A Baseline is the agreed schedule. A What-if lets an administrator test a change against it, choosing Traditional, Hybrid or Optimal shift distribution."
+          },
+          {
+            "type": "list",
+            "items": [
               "A Baseline can be private to its author or public to the whole organisation.",
               "A What-if that isn't linked to a Baseline doesn't show on the dashboard.",
               "Rules follow the department: the transition scale shows for the operating room but not for the emergency room.",
-              "Hybrid schedules can add non-traditional resources and pick people by name.",
-            ],
+              "Hybrid schedules can add non-traditional resources and pick people by name."
+            ]
           },
           {
-            type: "figure",
-            figure: {
-              src: `${PO}/board-31.webp`,
-              alt: "FigJam board mapping Baseline and What-if fields, schedule types and the variables each shift distribution type needs.",
-              caption: "Mapping Baseline and What-if in FigJam.",
-              w: 1600,
-              h: 676,
-            },
+            "type": "figure",
+            "figure": {
+              "src": "/images/work/polaris/board-31.webp",
+              "alt": "FigJam board mapping Baseline and What-if fields, schedule types and the variables each shift distribution type needs.",
+              "caption": "Mapping Baseline and What-if in FigJam.",
+              "w": 1600,
+              "h": 676
+            }
           },
           {
-            type: "figure",
-            figure: {
-              src: `${PO}/lfp-1.webp`,
-              alt: "Saved Schedules in a layout with a dark sidebar for schedules and settings.",
-              caption: "A sidebar layout explored for the saved schedules.",
-              w: 1600,
-              h: 781,
-            },
-          },
-        ],
+            "type": "figure",
+            "figure": {
+              "src": "/images/work/polaris/lfp-1.webp",
+              "alt": "Saved Schedules in a layout with a dark sidebar for schedules and settings.",
+              "caption": "A sidebar layout explored for the saved schedules.",
+              "w": 1600,
+              "h": 781
+            }
+          }
+        ]
       },
       {
-        id: "outcome",
-        kicker: "Outcome",
-        title: "Funded",
-        blocks: [
+        "id": "outcome",
+        "kicker": "Outcome",
+        "title": "A product contribution, and a company milestone",
+        "blocks": [
           {
-            type: "p",
-            text: "Polaris went on to raise $5M in venture capital.",
-          },
-        ],
-      },
+            "type": "p",
+            "text": "Polaris went on to raise $5M in venture capital, a company milestone. My contribution was the guided scheduling experience and the visible states for constraints, processing and schedule review."
+          }
+        ]
+      }
     ],
   },
   {
     slug: "palletline",
     index: "03",
     title: "Palletline",
-    headline: "A 15-year-old logistics desktop app, rebuilt as a web command centre.",
+    headline: "I helped turn a legacy logistics dashboard into a place operators could act on urgent consignments.",
     summary:
       "I led the redesign of the system that runs a UK logistics network of 5 hubs and 97 depots, from research to developer handoff.",
     tags: ["Enterprise UX", "Research", "Web platform", "Design leadership"],
@@ -592,13 +793,13 @@ export const caseStudies: CaseStudy[] = [
     tldr: [
       "I joined mid-project to turn a 15-year-old Windows desktop app into a modern web platform without stopping daily operations.",
       "Research showed multi-window workflows were wasting 20+ minutes a day. I reframed the dashboard as a role-specific command centre.",
-      "A persistent action bar cut multi-window tasks from 6 clicks to 1, and early metrics showed a 40% drop in time to create and manage consignments.",
+      "A persistent action bar reduced multi-window tasks from six clicks to one in user scenario tests. I validated consignment and depot/hub setup flows with Depot Operators and Hub Managers."
     ],
     metrics: [
-      { value: "6 → 1", label: "clicks for multi-window tasks, validated in user scenario tests" },
-      { value: "40%", label: "less time to create and manage consignments (early metrics)" },
-      { value: "~30%", label: "less rework from daily syncs with developers and QA" },
-      { value: "100+", label: "developer hours saved by a consistent design style" },
+      {
+        "value": "6 → 1",
+        "label": "clicks for multi-window tasks, validated in user scenario tests"
+      }
     ],
     hero: {
       src: `${P}/hero.webp`,
@@ -837,17 +1038,35 @@ export const caseStudies: CaseStudy[] = [
     slug: "protwin",
     index: "04",
     title: "ProTwin",
-    headline: "A digital-twin platform for construction, designed from a raw MVP to seed funding.",
+    headline: "I led design for a construction digital-twin MVP across web and Unreal Engine.",
     summary:
       "I led design for a browser platform that visualises digital twins, 4D construction sequencing and sandbox planning inside Unreal Engine.",
     tags: ["Spatial UX", "Design systems", "Unreal Engine", "MVP"],
     meta: [
-      { label: "Role", value: "Lead Product Designer" },
-      { label: "Stage", value: "MVP for first-round investor funding" },
-      { label: "Team", value: "Me + a junior designer, directors, PMs, engineers, Unreal developers" },
-      { label: "Platforms", value: "Browser · Unreal Engine" },
-      { label: "Scope", value: "Workshops · Wireframes · A/B prototypes · Design system" },
-      { label: "Outcome", value: "Seed funding secured" },
+      {
+        "label": "Role",
+        "value": "Lead Product Designer"
+      },
+      {
+        "label": "Stage",
+        "value": "MVP for first-round investor funding"
+      },
+      {
+        "label": "Team",
+        "value": "Me + a junior designer, directors, PMs, engineers, Unreal developers"
+      },
+      {
+        "label": "Platforms",
+        "value": "Browser · Unreal Engine"
+      },
+      {
+        "label": "Scope",
+        "value": "Workshops · Wireframes · Compared design directions · Design system"
+      },
+      {
+        "label": "Company milestone",
+        "value": "Seed funding secured"
+      }
     ],
     tldr: [
       "I led ProTwin's design from the very beginning, when it was still a raw MVP concept aimed at first-round investor funding.",
@@ -855,9 +1074,14 @@ export const caseStudies: CaseStudy[] = [
       "The MVP shipped on time for the investor pitch, and ProTwin secured seed funding.",
     ],
     metrics: [
-      { value: "Seed", label: "funding secured after the investor pitch" },
-      { value: "On time", label: "MVP delivered for a pitch that was weeks away" },
-      { value: "1 system", label: "of tokens and components across Unreal and the browser" },
+      {
+        "value": "1 system",
+        "label": "of tokens and components across Unreal and the browser"
+      },
+      {
+        "value": "On time",
+        "label": "MVP delivered for a pitch that was weeks away"
+      }
     ],
     hero: {
       src: `${T}/hero.webp`,
@@ -868,183 +1092,198 @@ export const caseStudies: CaseStudy[] = [
     },
     sections: [
       {
-        id: "challenge",
-        kicker: "The challenge",
-        title: "Make a game engine feel like a professional tool",
-        blocks: [
+        "id": "challenge",
+        "kicker": "The challenge",
+        "title": "Make a game engine feel like a professional tool",
+        "blocks": [
           {
-            type: "p",
-            text: "ProTwin was an ambitious vision: a browser-based platform that could visualise digital twins, 4D construction sequencing and sandbox planning environments inside Unreal Engine.",
+            "type": "p",
+            "text": "ProTwin was an ambitious vision: a browser-based platform that could visualise digital twins, 4D construction sequencing and sandbox planning environments inside Unreal Engine."
           },
           {
-            type: "steps",
-            items: [
-              { title: "Unreal vs web UI", text: "Gaming-style UI patterns didn't translate to enterprise project controls." },
-              { title: "Tight MVP deadline", text: "The investor pitch was weeks away, with no room for wasted cycles." },
-              { title: "Seamless experience", text: "The product had to feel professional, not like a game." },
-            ],
-          },
-        ],
+            "type": "steps",
+            "items": [
+              {
+                "title": "Unreal vs web UI",
+                "text": "Gaming-style UI patterns didn't translate to enterprise project controls."
+              },
+              {
+                "title": "Tight MVP deadline",
+                "text": "The investor pitch was weeks away, with no room for wasted cycles."
+              },
+              {
+                "title": "Seamless experience",
+                "text": "The product had to feel professional, not like a game."
+              }
+            ]
+          }
+        ]
       },
       {
-        id: "role",
-        kicker: "My role",
-        title: "Lead, from concept to MVP",
-        blocks: [
+        "id": "role",
+        "kicker": "My role",
+        "title": "Lead, from concept to MVP",
+        "blocks": [
           {
-            type: "list",
-            items: [
+            "type": "list",
+            "items": [
               "Built a design system that worked across Unreal and browser contexts.",
               "Ran remote workshops with directors, PMs, engineers and Unreal developers.",
-              "Designed wireframes, high-fidelity prototypes and A/B-tested landing flows.",
+              "Designed wireframes and high-fidelity prototypes, and compared two landing directions.",
               "Onboarded and mentored a junior designer, balancing co-design with strategic direction.",
-              "Kept MVP delivery on track under tight investor deadlines.",
+              "Kept MVP delivery on track under tight investor deadlines."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "process",
+        "kicker": "Process",
+        "title": "Sketching live, in the room",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We ran intense design workshops with stakeholders, engineers and developers. I sketched and prototyped live to test feasibility in real time, which avoided late surprises and kept the process transparent for everyone."
+          },
+          {
+            "type": "quote",
+            "text": "My QA background helped me quickly visualise user flows and prevent rework.",
+            "by": "Vishnu"
+          }
+        ]
+      },
+      {
+        "id": "direction",
+        "kicker": "Key decision",
+        "title": "Expressive, or tool-like?",
+        "blocks": [
+          {
+            "type": "decision",
+            "situation": "After mid-fidelity wireframes for quick alignment, I designed two high-fidelity versions of the landing experience.",
+            "options": [
+              "A sleek, modern, expressive spatial UI.",
+              "A structured, tool-like UI."
             ],
-          },
-        ],
-      },
-      {
-        id: "process",
-        kicker: "Process",
-        title: "Sketching live, in the room",
-        blocks: [
-          {
-            type: "p",
-            text: "We ran intense design workshops with stakeholders, engineers and developers. I sketched and prototyped live to test feasibility in real time, which avoided late surprises and kept the process transparent for everyone.",
+            "decision": "The structured, tool-like UI became the final direction.",
+            "why": "The core challenge was that gaming patterns don't read as enterprise project controls. Users needed the product to feel professional, not like a game."
           },
           {
-            type: "quote",
-            text: "My QA background helped me quickly visualise user flows and prevent rework.",
-            by: "Vishnu",
-          },
-        ],
-      },
-      {
-        id: "direction",
-        kicker: "Key decision",
-        title: "Expressive, or tool-like?",
-        blocks: [
-          {
-            type: "decision",
-            situation:
-              "After mid-fidelity wireframes for quick alignment, I designed two high-fidelity versions of the landing experience.",
-            options: ["A sleek, modern, expressive spatial UI.", "A structured, tool-like UI."],
-            decision: "The structured, tool-like UI became the final direction.",
-            why: "The core challenge was that gaming patterns don't read as enterprise project controls. Users needed the product to feel professional, not like a game.",
-          },
-          {
-            type: "figures",
-            figures: [
+            "type": "figures",
+            "figures": [
               {
-                src: `${T}/spatial-sleek.webp`,
-                alt: "Direction A: a floating rounded toolbar and translucent mode cards over the site map.",
-                caption: "Direction A: spatial and sleek.",
-                w: 1186,
-                h: 695,
+                "src": "/images/work/protwin/spatial-sleek.webp",
+                "alt": "Direction A: a floating rounded toolbar and translucent mode cards over the site map.",
+                "caption": "Direction A: spatial and sleek.",
+                "w": 1186,
+                "h": 695
               },
               {
-                src: `${T}/structured-ui.webp`,
-                alt: "Direction B: a fixed top bar and docked left navigation around the mode cards.",
-                caption: "Direction B: structured and tool-like. Chosen.",
-                w: 1186,
-                h: 695,
-              },
-            ],
-          },
-        ],
+                "src": "/images/work/protwin/structured-ui.webp",
+                "alt": "Direction B: a fixed top bar and docked left navigation around the mode cards.",
+                "caption": "Direction B: structured and tool-like. Chosen.",
+                "w": 1186,
+                "h": 695
+              }
+            ]
+          }
+        ]
       },
       {
-        id: "system",
-        kicker: "Design system",
-        title: "Dark-mode first, built for two runtimes",
-        blocks: [
+        "id": "system",
+        "kicker": "Design system",
+        "title": "Dark-mode first, built for two runtimes",
+        "blocks": [
           {
-            type: "p",
-            text: "I built a dark-mode-first design system from scratch, flexible enough for both Unreal and browser interfaces. I defined typography, colour tokens and reusable components, balanced branding needs against MVP churn, and kept it scalable to reduce rework in later phases.",
+            "type": "p",
+            "text": "I built a dark-mode-first design system from scratch, flexible enough for both Unreal and browser interfaces. I defined typography, colour tokens and reusable components, balanced branding needs against MVP churn, and kept it scalable to reduce rework in later phases."
           },
           {
-            type: "figure",
-            figure: {
-              src: `${T}/colors.webp`,
-              alt: "Colour tokens for the dark and light themes: primitive blue, greys, green and red.",
-              caption: "Colour tokens, dark and light.",
-              w: 1186,
-              h: 695,
-            },
+            "type": "figure",
+            "figure": {
+              "src": "/images/work/protwin/colors.webp",
+              "alt": "Colour tokens for the dark and light themes: primitive blue, greys, green and red.",
+              "caption": "Colour tokens, dark and light.",
+              "w": 1186,
+              "h": 695
+            }
           },
           {
-            type: "figure",
-            figure: {
-              src: `${T}/components.webp`,
-              alt: "Component sheet: mode cards with variants, a time-of-day toolbar and review list rows.",
-              caption: "Components.",
-              w: 1165,
-              h: 1006,
-            },
+            "type": "figure",
+            "figure": {
+              "src": "/images/work/protwin/components.webp",
+              "alt": "Component sheet: mode cards with variants, a time-of-day toolbar and review list rows.",
+              "caption": "Components.",
+              "w": 1165,
+              "h": 1006
+            }
           },
-        ],
+          {
+            "type": "p",
+            "text": "The colour-token sheet and mode-card variants above are the shared reference for web and Unreal work. I defined the visual language once, then worked with engineers and Unreal developers to carry it into their respective interfaces."
+          }
+        ]
       },
       {
-        id: "team",
-        kicker: "Leadership",
-        title: "Co-designing while mentoring",
-        blocks: [
+        "id": "team",
+        "kicker": "Leadership",
+        "title": "Co-designing while mentoring",
+        "blocks": [
           {
-            type: "p",
-            text: "As the MVP matured, I onboarded a junior designer. He finalised production screens while I guided workflows, system direction and stakeholder reviews. That split gave us both speed and mentorship.",
+            "type": "p",
+            "text": "As the MVP matured, I onboarded a junior designer. He finalised production screens while I guided workflows, system direction and stakeholder reviews. That split gave us both speed and mentorship."
           },
           {
-            type: "figures",
-            figures: [
+            "type": "figures",
+            "figures": [
               {
-                src: `${T}/design-1.webp`,
-                alt: "ProTwin login screen beside a photo of a building model being reviewed on screen.",
-                caption: "Login.",
-                w: 1186,
-                h: 696,
+                "src": "/images/work/protwin/design-1.webp",
+                "alt": "ProTwin login screen beside a photo of a building model being reviewed on screen.",
+                "caption": "Login.",
+                "w": 1186,
+                "h": 696
               },
               {
-                src: `${T}/design-2.webp`,
-                alt: "Landing screen with three modes: Digital Twin, 4D Sequence and Sandbox.",
-                caption: "Three modes, one entry point.",
-                w: 1186,
-                h: 696,
-              },
-            ],
-          },
-        ],
+                "src": "/images/work/protwin/design-2.webp",
+                "alt": "Landing screen with three modes: Digital Twin, 4D Sequence and Sandbox.",
+                "caption": "Three modes, one entry point.",
+                "w": 1186,
+                "h": 696
+              }
+            ]
+          }
+        ]
       },
       {
-        id: "outcome",
-        kicker: "Outcome",
-        title: "On time, and funded",
-        blocks: [
+        "id": "outcome",
+        "kicker": "Outcome",
+        "title": "On time, and funded",
+        "blocks": [
           {
-            type: "p",
-            text: "The MVP was delivered on time for the investor pitch, and ProTwin secured seed funding. The design system continues to support ongoing development.",
+            "type": "p",
+            "text": "I delivered the design for the MVP in time for the investor pitch. ProTwin subsequently secured seed funding, a company milestone. The shared design system supported ongoing development."
           },
           {
-            type: "quote",
-            text: "Clarity and visual strength of the design language.",
-            by: "What investor feedback highlighted",
-          },
-        ],
+            "type": "quote",
+            "text": "Clarity and visual strength of the design language.",
+            "by": "What investor feedback highlighted"
+          }
+        ]
       },
       {
-        id: "learnings",
-        kicker: "Reflection",
-        title: "Thinking like a gamer, a developer and a designer",
-        blocks: [
+        "id": "learnings",
+        "kicker": "Reflection",
+        "title": "Thinking like a gamer, a developer and a designer",
+        "blocks": [
           {
-            type: "list",
-            items: [
+            "type": "list",
+            "items": [
               "Live prototyping during workshops saves time and builds trust.",
               "A scalable design system is the best investment during an MVP.",
-              "Even in unfamiliar territory, design can turn complexity into clarity and secure a product's future.",
-            ],
-          },
-        ],
-      },
+              "Even in unfamiliar territory, design can turn complexity into clarity and secure a product's future."
+            ]
+          }
+        ]
+      }
     ],
   },
 ];
@@ -1327,19 +1566,19 @@ export const getProject = (slug: string) => projects.find((p) => p.slug === slug
 
 /** How I work: each line is drawn from the case studies above. */
 export const principles = [
-  { title: "Research before pixels", text: "Heuristic reviews, questionnaires and journey maps first, so every screen answers a real pain point." },
-  { title: "Prototype in the room", text: "Live sketching and rapid prototypes in workshops, to test feasibility with engineers in real time." },
-  { title: "Systems that scale", text: "Tokens, components and annotated libraries that keep teams fast after the first release." },
-  { title: "Lead by making", text: "I onboard and mentor designers while staying hands-on in the work." },
+  { title: "Research before pixels", text: "At Palletline, research and a client walkthrough changed my dashboard from a consignment table into role-specific urgent actions." },
+  { title: "Prototype in the room", text: "At SpeedRadio, I prototyped the Talkback swipe in HTML and Lottie. The team could inspect the interaction before deciding to remove it from the feed." },
+  { title: "Systems that scale", text: "At ProTwin, I defined shared colour tokens and components for the browser and Unreal experiences, with a junior designer finalising production screens." },
+  { title: "Lead by making", text: "At P2D, I built and scaled the first India-based product design team. On ProTwin I guided workflows, system direction and stakeholder reviews while a junior designer finalised production screens." },
 ];
 
 /**
  * Source conflicts to confirm with Vishnu (not shown on the site):
  * - Palletline app age: "15-year-old" in the docx and Figma; the live site card says "11-Year-Old".
  * - Palletline title: "Consultant Product Designer" in the docx; "Lead Product Designer" in Figma (used).
- * - P2D Technology Services end date (live site says Present; Speed Radio is now current).
+ * - P2D Technology Services end date (live site says Present; SpeedRadio is now current).
  * - Polaris $5M venture capital: from Vishnu (chat, 2026-12-11). Role/team details for Polaris are thin.
- * - Speed Radio is the current employer: confirm the case study is cleared to publish.
+ * - SpeedRadio is the current employer: confirm the case study is cleared to publish.
  * - Motion pieces (BAM, E-Learning, Game UI, NextGen): LottieFiles links are private; files still to add.
  */
 export const SOURCE_NOTES = true;

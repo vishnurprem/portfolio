@@ -8,11 +8,12 @@ import { IntroGate } from "@/components/sketch/IntroGate";
 import { INTRO_KEY } from "@/components/sketch/introKey";
 import { Doodle } from "@/components/sketch/Doodles";
 import { MoreWorkList } from "@/components/sketch/MoreWork";
+import { SkillsRibbon } from "@/components/sketch/SkillsRibbon";
 import { HangingBadge } from "@/components/sketch/HangingBadge";
 import { HeroLogo } from "@/components/sketch/HeroLogo";
 import s from "@/components/sketch/pages.module.css";
 
-export const metadata = { title: { absolute: "Vishnu R Prem — Product Designer" } };
+export const metadata = { title: { absolute: "Vishnu R Prem — Product Design Lead" } };
 
 /** The script logo is inlined so its strokes can be traced in pencil. */
 function readLogo() {
@@ -27,7 +28,7 @@ const PROOF = [
   { value: "10+", label: "years in UX, from mobile apps to enterprise platforms" },
   { value: "97", label: "depots and 5 hubs on one redesigned logistics platform" },
   { value: "6 → 1", label: "clicks for multi-window tasks in that redesign" },
-  { value: "Seed", label: "funding secured by the ProTwin MVP I designed" },
+  { value: "1 system", label: "shared across ProTwin’s web and Unreal experiences" },
 ];
 
 export default function SketchHome() {
@@ -47,12 +48,10 @@ export default function SketchHome() {
             <HeroLogo />
           </h1>
           <p className={`${s.heroRole} ${s.enter}`} style={{ ["--e" as string]: 2 }}>
-            Product Designer <span aria-hidden="true">·</span> {profile.location}
+            Product Design Lead <span aria-hidden="true">·</span> {profile.location}
           </p>
           <p className={`${s.heroLead} ${s.enter}`} style={{ ["--e" as string]: 3 }}>
-            I design products end to end, from research to developer handoff, and lead the teams that ship them.
-            10+ years in UX across mobile apps and enterprise platforms. Right now I&apos;m designing consumer audio
-            experiences at Speed Radio.
+            I lead product design and stay hands-on, from deciding what to build to prototyping how it should work. Over 10+ years in UX, I’ve designed consumer audio, enterprise platforms, and AI-powered tools. Today I lead design at SpeedRadio.
           </p>
           <p className={`${s.ctaRow} ${s.enter}`} style={{ ["--e" as string]: 4 }}>
             <Link href="#work" className={s.btn}>
@@ -81,6 +80,8 @@ export default function SketchHome() {
           <Doodle shape="beach" className={s.t6} />
         </div>
       </section>
+
+      <SkillsRibbon />
 
       {/* ---- Proof ---- */}
       <section className={s.container} aria-label="At a glance">

@@ -232,17 +232,13 @@
   font-family: var(--hand);
   font-size: 1.35rem;
   line-height: 1;
-  color: var(--ink-soft);
+  color: var(--ink);
   transform: rotate(-7deg);
   pointer-events: none;
 }
 .badgeNote > span {
   padding: 0 0.2em;
-  transition: color 0.2s;
-}
-.badgeNote > span[data-loud] {
-  color: var(--ink);
-  background: linear-gradient(transparent 55%, var(--accent) 55% 92%, transparent 92%);
+  background: linear-gradient(transparent 64%, color-mix(in srgb, var(--accent) 70%, transparent) 64% 94%, transparent 94%);
 }
 .badgeNote svg {
   width: 44px;
@@ -252,7 +248,7 @@
 }
 .badgeNote path {
   fill: none;
-  stroke: var(--ink-soft);
+  stroke: var(--ink);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -261,11 +257,6 @@
   .badgeNote {
     top: 196px;
     font-size: 1.05rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .badgeNote {
-    display: none;
   }
 }
 .badge {
@@ -355,20 +346,40 @@
   transform: none;
 }
 .badgeRoast {
-  min-height: 3.9em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.6em;
+  margin-top: 0.45em;
+  padding-inline: 0.2em;
   font-family: var(--serif);
   font-size: 1.05rem;
   line-height: 1.25;
+  text-align: center;
   text-wrap: balance;
 }
-.badgeRole {
-  margin-top: 0.55rem;
-  color: var(--ink-soft);
-  font-size: 0.56rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+.badgeTouchNote {
+  position: absolute;
+  top: calc(100% - 2rem);
+  left: calc(100% + 0.6rem);
+  display: flex;
+  align-items: flex-end;
+  gap: 0.1rem;
+  transform: rotate(-5deg);
+  white-space: nowrap;
+  font-family: var(--hand);
+  font-size: 1.2rem;
+  line-height: 1.15;
+  color: var(--ink);
+  pointer-events: none;
 }
+.badgeTouchNote > span {
+  padding: 0 0.2em;
+  background: linear-gradient(transparent 64%, color-mix(in srgb, var(--accent) 70%, transparent) 64% 94%, transparent 94%);
+}
+.badgeTouchNote svg { width: 44px; height: 30px; overflow: visible; flex-shrink: 0; }
+.badgeTouchNote path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 760px) {
   .hero {
     padding-top: calc(var(--bz) + 21rem);
@@ -383,9 +394,12 @@
   .badgeRoast {
     font-size: 0.72rem;
   }
-  .badgeRole {
-    display: none;
+  .badgeTouchNote {
+    font-size: 1rem;
+    top: calc(100% + 0.6rem);
+    left: calc(100% - 4.5rem);
   }
+  .badgeTouchNote svg { width: 26px; height: 24px; }
   .strap {
     height: 170px;
   }
@@ -1695,3 +1709,22 @@
 .formStatus[data-kind="error"] {
   color: #b3261e;
 }
+
+/* One shared atlas keeps all eight portraits ready without a frame swap. */
+.badgeAtlasWindow {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%) scale(1.14);
+  overflow: hidden;
+}
+.badgeAtlas {
+  position: absolute;
+  width: 400%;
+  max-width: none;
+  height: 200%;
+}
+.badgeCard:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
+@media (prefers-reduced-motion: reduce) { .badgeFace { transition: none; } }

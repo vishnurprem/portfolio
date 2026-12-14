@@ -27,33 +27,39 @@ const STRANDS: [number, number, number][] = [
   [12, 2.5, 6],
 ];
 
-/** The faces on the card: just the black-and-white sketch for now. Add more and each tap moves to the next. */
-const FACES = [
-  {
-    src: "/images/sketch-face-ink.webp",
-    alt: "A black ink caricature of Vishnu: swept-up hair, glasses and a big grin.",
-  },
-];
-
-/** Light, friendly lines. A tap deals the next one. */
-const ROASTS = [
+const CAPTIONS = [
   "Powered by coffee and curiosity.",
-  "Sketches on paper before touching Figma.",
-  "Asks “why?” until the problem gets simple.",
-  "Turns messy workflows into calm screens.",
-  "Speaks fluent designer and fluent developer.",
-  "Will trade a good brief for a good coffee.",
+  "I might have a prototype for that.",
+  "One more coffee?",
+  "Yes, I tested the hover state.",
+  "Hey, I said don’t pull me!",
+  "You did it again.",
+  "Curiosity won, huh?",
+  "I’m telling the QA team.",
 ];
+const EXPRESSIONS = ["grin", "smirk", "wink", "laugh", "startled", "playful frown", "side-eye", "mock betrayal"];
 
 export function HangingBadge() {
   const swing = useRef<HTMLDivElement>(null);
-  const [roast, setRoast] = useState(0);
+  const [frame, setFrame] = useState(0);
+  const [artFailed, setArtFailed] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const tapIndex = useRef(0);
+  const pullIndex = useRef(-1);
+  const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
+  const react = (next: number) => {
+    setFrame(next);
+    setAnnouncement(CAPTIONS[next]);
+  };
+  const pull = () => {
+    pullIndex.current = (pullIndex.current + 1) % 4;
+    react(4 + pullIndex.current);
+  };
   const dragged = useRef(false);
   const kickRef = useRef<(v: number) => void>(() => {});
   const paths = useRef<(SVGPathElement | null)[]>([]);
   const clip = useRef<SVGGElement>(null);
   const strap = useRef<SVGSVGElement>(null);
-  const note = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = swing.current;
@@ -63,6 +69,7 @@ export function HangingBadge() {
     let theta = 0; // radians, + = swung right
     let omega = 0; // radians / s
     let dragging = false;
+    let activePointer: number | null = null;
     let last = performance.now();
     let raf = 0;
     let visible = true;
@@ -225,11 +232,13 @@ export function HangingBadge() {
     const angleTo = (x: number, y: number) =>
       Math.max(-1.1, Math.min(1.1, Math.atan2(-(x - pivotX), Math.max(1, y - pivotY))));
     const down = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0 || dragging) return;
       // the pivot is the top centre of the strap, which never moves
       const top = el.parentElement!.getBoundingClientRect();
       pivotX = top.left + top.width / 2;
       pivotY = top.top;
       dragging = true;
+      activePointer = e.pointerId;
       dragged.current = false;
       downX = e.clientX;
       downY = e.clientY;
@@ -243,14 +252,10 @@ export function HangingBadge() {
       card?.setPointerCapture(e.pointerId);
     };
     const move = (e: PointerEvent) => {
-      if (!dragging) return;
+      if (!dragging || e.pointerId !== activePointer) return;
       if (!dragged.current && Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
         dragged.current = true;
-        // once pulled, the note stays changed
-        if (note.current && !note.current.dataset.loud) {
-          note.current.textContent = "hey! I said don’t pull me";
-          note.current.dataset.loud = "true";
-        }
+
       }
       if (!dragged.current) return;
       const now = performance.now();
@@ -265,7 +270,9 @@ export function HangingBadge() {
       prevStretch = nextStretch;
       prevT = now;
     };
-    const up = () => {
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== activePointer) return;
+      activePointer = null;
       dragging = false;
       if (dragged.current) {
         omega = Math.max(-8, Math.min(8, omega));
@@ -288,6 +295,7 @@ export function HangingBadge() {
     card?.addEventListener("pointermove", move);
     card?.addEventListener("pointerup", up);
     card?.addEventListener("pointercancel", up);
+    card?.addEventListener("lostpointercapture", up);
 
     // scrolling gives it a nudge
     const onScroll = () => {
@@ -335,13 +343,14 @@ export function HangingBadge() {
       card?.removeEventListener("pointermove", move);
       card?.removeEventListener("pointerup", up);
       card?.removeEventListener("pointercancel", up);
+      card?.removeEventListener("lostpointercapture", up);
     };
   }, []);
 
   return (
     <div className={s.badgeDrop}>
       <span className={s.badgeNote} aria-hidden="true">
-        <span ref={note}>don&rsquo;t pull me</span>
+        <span>don&rsquo;t pull me</span>
         <svg viewBox="0 0 60 40">
           <path d="M4 6 C 22 4, 40 12, 50 30 M41 27 L51 32 L53 21" />
         </svg>
@@ -368,36 +377,73 @@ export function HangingBadge() {
           type="button"
           className={s.badgeCard}
           data-grab
-          onClick={() => {
-            if (dragged.current) return;
-            setRoast((r) => (r + 1) % ROASTS.length);
+          aria-label="Change Vishnu’s expression"
+          aria-describedby="badge-instructions"
+          aria-keyshortcuts="ArrowDown"
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0 || gesture.current) return;
+            gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+            dragged.current = false;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const start = gesture.current;
+            if (!start || start.id !== e.pointerId) return;
+            if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) dragged.current = true;
+          }}
+          onPointerUp={(e) => {
+            const start = gesture.current;
+            if (!start || start.id !== e.pointerId) return;
+            if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) dragged.current = true;
+            if (e.clientY - start.y >= 24) pull();
+            gesture.current = null;
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+          }}
+          onPointerCancel={() => { gesture.current = null; dragged.current = true; }}
+          onLostPointerCapture={() => { gesture.current = null; }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              if (!e.repeat) pull();
+            }
+          }}
+          onClick={(e) => {
+            if (e.detail !== 0 && dragged.current) { dragged.current = false; return; }
+            tapIndex.current = (tapIndex.current + 1) % 4;
+            react(tapIndex.current);
             kickRef.current(Math.random() > 0.5 ? 1.4 : -1.4);
           }}
         >
           <span className={s.badgeHello}>the unofficial me</span>
           <span className={s.badgeFaceBox}>
-            {FACES.map((f, i) => (
-              <Image
-                key={f.src}
-                src={f.src}
-                alt={i === roast % FACES.length ? f.alt : ""}
-                aria-hidden={i === roast % FACES.length ? undefined : true}
-                width={469}
-                height={520}
-                sizes="10rem"
-                className={s.badgeFace}
-                data-on={i === roast % FACES.length}
-                draggable={false}
-                priority={i === 0}
-              />
-            ))}
+            {artFailed ? (
+              <Image src="/images/sketch-face-ink.webp" alt="Vishnu’s ink portrait" width={469} height={520} className={s.badgeFace} data-on="true" />
+            ) : (
+              <span className={s.badgeAtlasWindow}>
+                <Image
+                  src="/images/vishnu-expressions.png"
+                  alt={`Vishnu: ${EXPRESSIONS[frame]}`}
+                  width={1774}
+                  height={887}
+                  sizes="800px"
+                  preload
+                  draggable={false}
+                  onError={() => setArtFailed(true)}
+                  className={s.badgeAtlas}
+                  style={{ left: `${-(frame % 4) * 100}%`, top: `${-Math.floor(frame / 4) * 100}%` }}
+                />
+              </span>
+            )}
           </span>
-          <span className={s.badgeRoast} aria-live="polite">
-            {ROASTS[roast]}
-          </span>
-          <span className={s.badgeRole}>tap for another</span>
+          <span className={s.badgeRoast}>{CAPTIONS[frame]}</span>
         </button>
       </div>
+      <span className={s.badgeTouchNote} aria-hidden="true">
+        <svg viewBox="0 0 60 40"><path d="M55 32 C36 35, 17 26, 8 9 M7 20 L7 8 L19 10" /></svg>
+        <span>don&rsquo;t touch me</span>
+      </span>
+      <span id="badge-instructions" className="sr-only">Tap or press Enter or Space for another expression. Pull down, or press Down Arrow while focused, for a pull reaction.</span>
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
     </div>
   );
 }

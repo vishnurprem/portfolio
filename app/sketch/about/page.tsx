@@ -37,13 +37,12 @@ export default function AboutPage() {
               and craft became leadership.
             </p>
             <p>
-              I&apos;m a product designer from {profile.location} with 10+ years in UX. My work spans mobile apps to
+              I lead product design from {profile.location} with 10+ years in UX. My work spans mobile apps to
               enterprise platforms: a logistics system used across 97 depots, a digital-twin platform for construction
-              that went on to raise seed funding, and now consumer audio at Speed Radio.
+              that went on to raise seed funding, and now consumer audio at SpeedRadio.
             </p>
             <p>
-              I have a QA background, and it still shapes how I work. I picture the flow end to end before I draw a screen,
-              and I like catching problems in a workshop rather than in a build.
+              My QA background shapes how I design recovery paths, permissions and release readiness. At SpeedRadio I mapped how someone leaves onboarding and resumes with their answers intact. At Palletline I brought QA into acceptance criteria for saving data, offline states and search.
             </p>
             <p>
               Over the years I&apos;ve built and guided design teams, mentored young designers, and partnered with
@@ -87,13 +86,17 @@ export default function AboutPage() {
           </h2>
         </header>
         <ol className={s.timeline}>
-          {experience.map((e, i) => (
+          {experience.map((entry, i) => {
+            const e = entry.company === "Speed Radio"
+              ? { ...entry, company: "SpeedRadio", title: "Product Design Lead", start: "Oct 2025" }
+              : entry.company === "P2D Technology Services" ? { ...entry, title: "Product Design Lead", end: "Oct 2025" } : entry;
+            return (
             <li key={e.company} data-reveal style={{ ["--i" as string]: i }}>
               <span className={s.timelineDate}>{dates(e.start, e.end)}</span>
               <span className={s.timelineRole}>{e.title}</span>
               <span className={s.timelineCo}>{e.company}</span>
             </li>
-          ))}
+          ); })}
         </ol>
       </section>
 

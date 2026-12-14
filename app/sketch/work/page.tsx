@@ -7,7 +7,7 @@ import s from "@/components/sketch/pages.module.css";
 
 export const metadata = {
   title: "Work",
-  description: "Case studies by Vishnu R Prem: Speed Radio, Polaris, Palletline and ProTwin, plus UX, motion and branding projects.",
+  description: "Case studies by Vishnu R Prem: SpeedRadio, Polaris, Palletline and ProTwin, plus UX, motion and branding projects.",
 };
 
 export default function WorkPage() {
