@@ -18,28 +18,16 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
+    // old addresses (the /sketch prefix and the retired 3D site) keep working for links and search engines
     return [
-      {
-        // on vishnurprem.com the sketch home lives at the bare domain
-        source: "/sketch",
-        has: [{ type: "host", value: "(www\\.)?vishnurprem\\.com" }],
-        destination: "/",
-        permanent: false,
-      },
+      { source: "/sketch", destination: "/", permanent: true },
+      { source: "/sketch/:path*", destination: "/:path*", permanent: true },
+      { source: "/work/speed-radio", destination: "/work/speedradio", permanent: true },
+      { source: "/work/bam", destination: "/work/more/benatkinsonmethod", permanent: true },
+      { source: "/story", destination: "/about", permanent: true },
+      { source: "/resume", destination: "/about", permanent: true },
+      { source: "/playground", destination: "/work", permanent: true },
     ];
-  },
-  async rewrites() {
-    return {
-      // vishnurprem.com shows the sketch home at "/" without changing the URL;
-      // the 3D site stays at "/" on the vercel.app address.
-      beforeFiles: [
-        {
-          source: "/",
-          has: [{ type: "host", value: "(www\\.)?vishnurprem\\.com" }],
-          destination: "/sketch",
-        },
-      ],
-    };
   },
 };
 

@@ -2,13 +2,13 @@
  * Offline support for the sketch site.
  * - Pages: network first; the last good copy is kept, so returning visitors can reopen them offline.
  * - Build assets, fonts, images, Lottie files: cache first (their URLs change when they change).
- * - Anything else offline: the /sketch/offline screen, where the game still plays.
+ * - Anything else offline: the /offline screen, where the game still plays.
  * Bump VERSION to drop every old cache.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGES = `vrp-pages-${VERSION}`;
 const ASSETS = `vrp-assets-${VERSION}`;
-const OFFLINE_URL = "/sketch/offline";
+const OFFLINE_URL = "/offline";
 
 /** Fetch a page and cache it together with the scripts, styles and fonts it references. */
 async function cachePageWithAssets(url) {
@@ -55,7 +55,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok && (url.pathname.startsWith("/sketch") || (url.pathname === "/" && /vishnurprem\.com$/.test(url.hostname)))) {
+          if (res.ok) {
             const copy = res.clone();
             caches.open(PAGES).then((c) => c.put(url.pathname, copy));
           }

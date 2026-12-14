@@ -300,16 +300,3 @@ a {
   background: inherit;
   filter: invert(1);
 }
-
-/* The homepage opening shows nothing but the computer — no scrollbar. */
-html.portal-cinematic {
-  scrollbar-width: none;
-}
-html.portal-cinematic::-webkit-scrollbar {
-  display: none;
-}
-
-/* computer portal: hold the page still until the portfolio is opened on the monitor */
-html.portal-locked {
-  overflow: hidden;
-}
