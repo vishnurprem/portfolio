@@ -9,9 +9,9 @@ import styles from "./shell.module.css";
 import { SketchGame } from "./SketchGame";
 
 const NAV = [
-  { href: "/sketch/work", label: "Work" },
-  { href: "/sketch/about", label: "About" },
-  { href: "/sketch/contact", label: "Contact" },
+  { href: "/work", label: "Work" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
 
 function Squiggle() {
@@ -51,7 +51,7 @@ export function SketchNav() {
 
   return (
     <header className={styles.nav} data-hidden={hidden && !open ? "true" : "false"} data-open={open ? "true" : "false"}>
-      <Link href="/sketch" className={styles.logo} aria-label="Vishnu R Prem, home" data-nav-logo>
+      <Link href="/" className={styles.logo} aria-label="Vishnu R Prem, home" data-nav-logo>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/brand/logo-script.svg" alt="" width={1070} height={787} />
       </Link>
@@ -153,7 +153,7 @@ export function RevealObserver() {
     });
 
     // reading progress on case studies
-    if (/^\/sketch\/work\/.+/.test(pathname)) {
+    if (/^\/work\/.+/.test(pathname)) {
       const bar = document.createElement("div");
       bar.setAttribute("aria-hidden", "true");
       bar.className = styles.progress;

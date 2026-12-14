@@ -150,7 +150,7 @@ function scoreEmail(name: string, score: number, best: number, rank: number) {
 You scored ${s} points in Don't Pull Me.
 ${beatBest ? "That's your best yet." : `Your best is still ${b}.`} You're #${rank} on the leaderboard.
 
-Think you can do better? ${SITE}/sketch
+Think you can do better? ${SITE}
 
 Thanks for pulling my strings.
 Vishnu R Prem
@@ -170,7 +170,7 @@ ${SITE}
 <p style="margin:0 0 18px;font-family:Georgia,'Times New Roman',serif;font-size:56px;line-height:1;"><span style="box-shadow:inset 0 -18px 0 #ffd43b;">${s}</span> <span style="font-size:20px;">points</span></p>
 <p style="margin:0 0 6px;">${beatBest ? "That&rsquo;s your best yet." : `Your best is still <strong>${b}</strong>.`}</p>
 <p style="margin:0 0 24px;">You&rsquo;re <strong>#${rank}</strong> on the leaderboard.</p>
-<p style="margin:0 0 28px;"><a href="${SITE}/sketch" style="display:inline-block;background:#111;color:#fdfdfb;text-decoration:none;padding:13px 24px;border-radius:999px;font-size:15px;">Play again &nbsp;&#8599;</a></p>
+<p style="margin:0 0 28px;"><a href="${SITE}" style="display:inline-block;background:#111;color:#fdfdfb;text-decoration:none;padding:13px 24px;border-radius:999px;font-size:15px;">Play again &nbsp;&#8599;</a></p>
 </td></tr>
 <tr><td style="padding:0 32px 28px;font-family:Arial,Helvetica,sans-serif;color:#555;font-size:13px;line-height:1.5;border-top:1px dashed #cfcdc4;">
 <p style="margin:18px 0 0;">Thanks for pulling my strings.<br><span style="color:#111;">Vishnu R Prem</span> &middot; <a href="${SITE}" style="color:#111;">vishnurprem.com</a></p>

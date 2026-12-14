@@ -12,7 +12,7 @@ export function MoreWorkList() {
           <ul className={s.moreList}>
             {g.items.map((it) => (
               <li key={it.slug}>
-                <Link href={`/sketch/work/more/${it.slug}`}>
+                <Link href={`/work/more/${it.slug}`}>
                   <span className={s.moreTitle}>{it.title}</span>
                   <span className={s.moreNote}>{it.note}</span>
                   <span className={s.moreArrow} aria-hidden="true">

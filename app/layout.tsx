@@ -1,15 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, IBM_Plex_Mono, Instrument_Serif, Inter, Pixelify_Sans } from "next/font/google";
+import { Instrument_Serif, Inter } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { profile } from "@/content/profile";
 import { INTRO_KEY } from "@/components/sketch/introKey";
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/next";
 
-/* Anton stands in for HUMANE / Saint Regus (commercial, not licensed here).
-   Pixelify Sans is the retro-technical face, used only on the CRT and in
-   a few retro labels. See docs/DECISIONS.md → Typography substitutions. */
-const display = Anton({ subsets: ["latin"], weight: "400", variable: "--ff-anton", display: "swap" });
-const pixel = Pixelify_Sans({ subsets: ["latin"], weight: ["400", "600"], variable: "--ff-pixel", display: "swap" });
 const serif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
@@ -18,64 +13,95 @@ const serif = Instrument_Serif({
   display: "swap",
 });
 const sans = Inter({ subsets: ["latin"], variable: "--ff-inter", display: "swap" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--ff-plex-mono", display: "swap" });
+
+const description =
+  "Vishnu R Prem is a product designer and UX designer from Kerala, India, with 12+ years of experience. Case studies in social audio, enterprise logistics, healthcare scheduling and construction software, plus UI, motion and branding work.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
   title: {
-    default: "Vishnu R Prem — Product Designer",
-    template: "%s — Vishnu R Prem",
+    default: "Vishnu R Prem — Product Designer & UX Designer, Kerala, India",
+    template: "%s — Vishnu R Prem, Product Designer",
   },
-  description:
-    "Vishnu R Prem is a product designer from Kerala, India, with a filmmaker's perspective — designing consumer, enterprise and spatial products through curiosity, strategy and storytelling.",
+  description,
+  applicationName: "Vishnu R Prem",
+  authors: [{ name: profile.name, url: profile.siteUrl }],
+  creator: profile.name,
+  keywords: [
+    "Vishnu R Prem",
+    "Vishnu Prem",
+    "product designer",
+    "UX designer",
+    "UI designer",
+    "product designer Kerala",
+    "UX designer India",
+    "design portfolio",
+    "case studies",
+    "motion design",
+    "Lottie animation",
+    "gamification",
+  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    siteName: "Vishnu R Prem — The Next Frame",
+    siteName: "Vishnu R Prem",
+    title: "Vishnu R Prem — Product Designer",
+    description,
     locale: "en_IN",
     url: "/",
   },
-  twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
+  twitter: { card: "summary_large_image", title: "Vishnu R Prem — Product Designer", description },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  formatDetection: { telephone: false },
 };
 
 /**
- * Runs before first paint.
- * - flags JS (reveal styles never hide content for no-JS visitors)
- * - picks the computer-portal mode for the homepage:
- *   portal-cinematic → scroll-driven camera push-in into the CRT
- *   portal-static    → reduced motion, Save-Data or ≤2 cores: a still
- *                      computer introduction followed by the hero
- *   (ComputerPortal may switch to portal-collapsed on internal navigation
- *   so the intro never replays unasked.)
+ * Runs before first paint: flags JS (reveal styles never hide content for
+ * no-JS visitors) and lets returning visitors skip the home preloader.
  */
-const introBootScript = `(function(){var d=document.documentElement;d.classList.add('js');
-if(location.pathname.indexOf('/sketch')===0){
-/* sketch home: visitors who already passed the preloader this session skip it */
-if(/^\\/sketch\\/?$/.test(location.pathname)){try{if(sessionStorage.getItem('${INTRO_KEY}')){d.dataset.introSeen='true';d.dataset.entered='true';}}catch(e){}}
-return;}
-var m='portal-cinematic';try{var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,
-c=navigator.connection,sd=c&&c.saveData,lo=(navigator.hardwareConcurrency||4)<=2;
-if(rm||sd||lo)m='portal-static';}catch(e){}d.classList.add(m);
-setTimeout(function(){if(location.pathname==='/'&&!d.dataset.portalReady){d.classList.remove('portal-cinematic');d.classList.add('portal-static');}},6000);})();`;
+const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');
+if(location.pathname==='/'){try{if(sessionStorage.getItem('${INTRO_KEY}')){d.dataset.introSeen='true';d.dataset.entered='true';}}catch(e){}}})();`;
+
+/** Structured data: who this site is about. */
+const personLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${profile.siteUrl}/#person`,
+      name: profile.name,
+      jobTitle: profile.role,
+      url: profile.siteUrl,
+      image: `${profile.siteUrl}/images/about-portrait-studio.webp`,
+      address: { "@type": "PostalAddress", addressRegion: "Kerala", addressCountry: "IN" },
+      knowsAbout: ["Product design", "UX design", "UI design", "Interaction design", "Motion design", "Gamification", "Design systems"],
+      sameAs: [profile.linkedin, profile.behance, profile.dribbble, profile.instagram].filter(Boolean),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${profile.siteUrl}/#website`,
+      url: profile.siteUrl,
+      name: profile.name,
+      publisher: { "@id": `${profile.siteUrl}/#person` },
+      inLanguage: "en",
+    },
+  ],
+};
 
 export const viewport: Viewport = {
-  themeColor: "#141512",
+  themeColor: "#fdfdfb",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${pixel.variable} ${serif.variable} ${sans.variable} ${mono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
-        {/* Flag JS before paint so reveal styles never hide content for no-JS visitors */}
-        <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
       </head>
-      <body>{children}
+      <body>
+        {children}
         <Analytics />
       </body>
     </html>
