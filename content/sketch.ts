@@ -23,6 +23,8 @@ export type Block =
   /** a live, clickable prototype embedded in an iframe */
   | { type: "prototype"; src: string; title: string; caption: string; height: number }
   | { type: "protoRow"; items: { src: string; title: string; caption: string; height: number }[] }
+  /** Lottie animations from /public/prototypes/motion, played in a grid */
+  | { type: "lottie"; items: { src: string; label: string; dark?: boolean }[] }
   /** a visible gap: content still to be supplied by Vishnu */
   | { type: "placeholder"; text: string };
 
@@ -1321,8 +1323,8 @@ const img = (name: string, alt: string, caption: string, w: number, h: number): 
   w,
   h,
 });
-const motionPlaceholder =
-  "Animation file to add: the original lives in a private LottieFiles workspace. Export the .json or .lottie and drop it in /public/prototypes/motion/ to play it here.";
+/** Lottie exports for the motion pieces. */
+const L = "/prototypes/motion";
 
 export const projects: Project[] = [
   {
@@ -1456,7 +1458,19 @@ export const projects: Project[] = [
     meta: [
       { label: "Type", value: "Motion · Lottie" },
     ],
-    blocks: [{ type: "placeholder", text: motionPlaceholder }],
+    blocks: [
+      {
+        type: "lottie",
+        items: [
+          { src: `${L}/ben-success-1.json`, label: "Gold coin tick" },
+          { src: `${L}/ben-success-2.json`, label: "Dark coin tick" },
+          { src: `${L}/bam-mainloader.json`, label: "Main loader: Clarity. Consistency. Confidence.", dark: true },
+          { src: `${L}/comp-1b.json`, label: "Line-drawn figure" },
+          { src: `${L}/comp-1a.json`, label: "Line-drawn figure, light", dark: true },
+          { src: `${L}/flow-7.json`, label: "Background pattern" },
+        ],
+      },
+    ],
     original: { label: "Original on LottieFiles", href: "https://app.lottiefiles.com/animation/50c20f8b-3cf4-465a-8e33-786b88a9ef2b" },
   },
   {
@@ -1466,18 +1480,16 @@ export const projects: Project[] = [
     note: "Lottie animation for UI",
     summary: "A Lottie animation designed for an e-learning interface.",
     meta: [{ label: "Type", value: "Motion · Lottie" }],
-    blocks: [{ type: "placeholder", text: motionPlaceholder }],
+    blocks: [
+      {
+        type: "lottie",
+        items: [
+          { src: `${L}/check-rocket.json`, label: "Check that takes off as a rocket" },
+          { src: `${L}/sand-timer.json`, label: "Sand timer" },
+        ],
+      },
+    ],
     original: { label: "Original on LottieFiles", href: "https://app.lottiefiles.com/animation/885b89d9-d993-463d-bbe6-79dfdbe6b108" },
-  },
-  {
-    slug: "game-ui",
-    group: "Interaction & motion",
-    title: "Game UI",
-    note: "Lottie animation for a UI background",
-    summary: "An animated background for a game interface, built as a Lottie.",
-    meta: [{ label: "Type", value: "Motion · Lottie" }],
-    blocks: [{ type: "placeholder", text: motionPlaceholder }],
-    original: { label: "Original on LottieFiles", href: "https://app.lottiefiles.com/animation/ec86bf52-dba4-4c73-b397-7ec99bc082d9" },
   },
   {
     slug: "nextgen-customs",
@@ -1486,7 +1498,15 @@ export const projects: Project[] = [
     note: "Lottie UI loader",
     summary: "A loader animation for a customs platform's interface, built as a Lottie.",
     meta: [{ label: "Type", value: "Motion · Lottie" }],
-    blocks: [{ type: "placeholder", text: motionPlaceholder }],
+    blocks: [
+      {
+        type: "lottie",
+        items: [
+          { src: `${L}/logo-comp.json`, label: "Shield, maze and key" },
+          { src: `${L}/loading2.json`, label: "Dot loader" },
+        ],
+      },
+    ],
     original: { label: "Original on LottieFiles", href: "https://app.lottiefiles.com/animation/66723858-1860-4bdb-95a4-385409aea1c1" },
   },
   {
@@ -1583,6 +1603,6 @@ export const principles = [
  * - P2D Technology Services end date (live site says Present; SpeedRadio is now current).
  * - Polaris $5M venture capital: from Vishnu (chat, 2026-12-11). Role/team details for Polaris are thin.
  * - SpeedRadio is the current employer: confirm the case study is cleared to publish.
- * - Motion pieces (BAM, E-Learning, Game UI, NextGen): LottieFiles links are private; files still to add.
+ * - Motion pieces (BAM, E-Learning, NextGen): Lottie exports live in /public/prototypes/motion.
  */
 export const SOURCE_NOTES = true;
