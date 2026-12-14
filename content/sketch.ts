@@ -34,6 +34,8 @@ export type CaseStudy = {
   title: string;
   headline: string;
   summary: string;
+  /** Optional paragraph shown under the headline on the case study page. */
+  intro?: string;
   tags: string[];
   meta: { label: string; value: string }[];
   tldr: string[];
@@ -494,9 +496,11 @@ export const caseStudies: CaseStudy[] = [
     slug: "polaris",
     index: "02",
     title: "Polaris",
-    headline: "I designed the workflow that turns AI demand forecasts and staffing rules into a schedule hospital administrators can review.",
+    headline: "From prototype to $5M in funding.",
     summary:
-      "I designed an AI-assisted scheduling workflow at LogicPlum: demand forecasting informs schedule optimisation, while administrators set constraints, review suggestions and inspect the result.",
+      "I designed the interactive prototype that Polaris used to secure $5M in funding, translating complex AI-powered healthcare staffing into a product experience investors could understand and explore.",
+    intro:
+      "I designed the interactive prototype that Polaris used to secure $5M in funding, translating complex AI-powered healthcare staffing into a product experience investors could understand and explore.",
     tags: ["Healthcare", "AI product", "Enterprise UX", "Web app"],
     meta: [
       {

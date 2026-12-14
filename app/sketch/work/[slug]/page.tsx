@@ -39,6 +39,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <Scribble />
           </h1>
           <p className={s.pageLead}>{c.headline}</p>
+          {c.intro && <p className={s.pageIntro}>{c.intro}</p>}
         </div>
         <dl className={s.meta} data-reveal>
           {c.meta.map((m) => (
