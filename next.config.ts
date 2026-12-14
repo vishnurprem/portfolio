@@ -20,14 +20,26 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        // vishnurprem.com opens the sketch site; the 3D site stays at "/" on
-        // the vercel.app address.
-        source: "/",
+        // on vishnurprem.com the sketch home lives at the bare domain
+        source: "/sketch",
         has: [{ type: "host", value: "(www\\.)?vishnurprem\\.com" }],
-        destination: "/sketch",
+        destination: "/",
         permanent: false,
       },
     ];
+  },
+  async rewrites() {
+    return {
+      // vishnurprem.com shows the sketch home at "/" without changing the URL;
+      // the 3D site stays at "/" on the vercel.app address.
+      beforeFiles: [
+        {
+          source: "/",
+          has: [{ type: "host", value: "(www\\.)?vishnurprem\\.com" }],
+          destination: "/sketch",
+        },
+      ],
+    };
   },
 };
 
