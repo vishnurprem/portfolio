@@ -156,13 +156,18 @@ export function CoffeeBot() {
     if (open) { setLine(null); return; }
     let i = 0;
     let hide = 0;
+    // never talk over someone who's scrolling: hide at once, and stay quiet until the page is still
+    let lastScroll = 0;
+    const onScroll = () => { lastScroll = Date.now(); window.clearTimeout(hide); setLine(null); };
+    window.addEventListener("scroll", onScroll, { passive: true });
     const show = () => {
+      if (Date.now() - lastScroll < 3000) return;
       setLine(LINES[i++ % LINES.length]);
       hide = window.setTimeout(() => setLine(null), 4500);
     };
     const first = window.setTimeout(show, 5000);
     const every = window.setInterval(show, 22000);
-    return () => { clearTimeout(first); clearInterval(every); clearTimeout(hide); };
+    return () => { clearTimeout(first); clearInterval(every); clearTimeout(hide); window.removeEventListener("scroll", onScroll); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
