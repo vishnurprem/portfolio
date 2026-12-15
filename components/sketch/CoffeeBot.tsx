@@ -94,6 +94,17 @@ export function CoffeeBot() {
     const max = () => window.innerWidth - corner() - el.offsetWidth - 6;
     let right = min() + 30;
     let timer = 0;
+
+    // arrive only once the rounded screen frame is in: wait out the home intro,
+    // then rise up from behind the black frame, then step on top of it
+    const arrive = window.setInterval(() => {
+      if (document.querySelector('[data-intro-loader]:not([data-frame="true"])')) return;
+      window.clearInterval(arrive);
+      window.setTimeout(() => {
+        el.dataset.arrived = "rising";
+        window.setTimeout(() => { el.dataset.arrived = "up"; }, still ? 0 : 900);
+      }, still ? 0 : 1000);
+    }, 200);
     let hovered = false;
     el.style.right = `${right}px`;
 
@@ -175,6 +186,7 @@ export function CoffeeBot() {
     window.addEventListener("resize", keepInside);
     return () => {
       window.clearTimeout(timer);
+      window.clearInterval(arrive);
       window.clearInterval(perchPoll);
       window.removeEventListener("scroll", checkPerch);
       window.removeEventListener("resize", keepInside);
