@@ -8,6 +8,7 @@ import { CoconutTree, Crt, Desk } from "./art";
 import { AGES, Rider, VEHICLES, type VehicleId } from "./Rider";
 import { Album, STAMPS, type StampId } from "./Album";
 import { useSound } from "./sound";
+import { Career } from "./Career";
 
 const Portal3D = dynamic(() => import("./Portal3D"), { ssr: false });
 
@@ -28,7 +29,8 @@ export const CHAPTERS = [
   { id: "03", name: "Channel surfing", at: 0.372 },
   { id: "04", name: "2004 · the computer", at: 0.512 },
   { id: "05", name: "Mix. Edit. Experiment. Repeat.", at: 0.76 },
-  { id: "06", name: "Still being built", at: 0.891 },
+  { id: "06", name: "Curiosity becomes a career", at: 1.01 },
+  { id: "07", name: "No final level", at: 1.2 },
 ] as const;
 
 const PORTAL_END = 0.2;
@@ -52,6 +54,7 @@ export function LifeExe() {
   const portalOn = useRef(true);
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [overall, setOverall] = useState(0);
   const [gl, setGl] = useState<boolean | null>(null);
   const [ride, setRide] = useState<VehicleId | null>(null);
   const [chOffset, setChOffset] = useState(0);
@@ -103,8 +106,12 @@ export function LifeExe() {
       for (const { el, a, b } of ts) el.style.setProperty("--t", clamp((p - a) / (b - a)).toFixed(4));
       let ch = 0;
       CHAPTERS.forEach((c, i) => { if (p >= c.at - 0.001) ch = i; });
+      const ce = document.getElementById("career"), cl = document.getElementById("closing");
+      if (ce && ce.getBoundingClientRect().top <= 1) ch = 6;
+      if (cl && cl.getBoundingClientRect().top < window.innerHeight * 0.5) ch = 7;
       if (ch !== lastCh) { lastCh = ch; setChapter(ch); }
       setProgress(p);
+      setOverall(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(frame); };
     frame();
@@ -116,7 +123,8 @@ export function LifeExe() {
   const goTo = useCallback((at: number) => {
     const root = track.current;
     if (!root) return;
-    const top = root.offsetTop + at * (root.offsetHeight - window.innerHeight);
+    const el = at > 1.1 ? document.getElementById("closing") : at > 1 ? document.getElementById("career") : null;
+    const top = el ? el.offsetTop : root.offsetTop + at * (root.offsetHeight - window.innerHeight);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: top + 2, behavior: still ? "auto" : "smooth" });
   }, []);
@@ -311,18 +319,18 @@ export function LifeExe() {
           </section>
 
           {/* ───────── 05 — Mix. Edit. Experiment. Repeat. (prototype art) ───────── */}
-          <section className={s.universe} data-show="0.721 0.907" data-t="0.721 0.907" aria-label="Chapter 05: Mix. Edit. Experiment. Repeat.">
+          <section className={s.universe} data-show="0.721 1" data-t="0.721 1" aria-label="Chapter 05: Mix. Edit. Experiment. Repeat.">
             <div className={s.psy} aria-hidden="true" />
             <div className={s.collageU} aria-hidden="true">
               {([["winamp", 6, 10, -6, 1.1], ["moviemaker", 58, 6, 5, 1], ["k300i", 4, 52, -10, 0.8], ["walkman", 30, 60, 8, 0.85], ["cd-walkman", 70, 54, -4, 0.9], ["kodak", 44, 30, 6, 0.75], ["yashica", 18, 32, -3, 0.7], ["headphones", 80, 26, 10, 0.75], ["dialup", 86, 64, -8, 0.6]] as const).map(([k, x, y, r, z], i) => (
                 <img key={k} src={`/images/life-exe/ref/${k}.webp`} alt="" className={s.uObj} style={{ left: `${x}%`, top: `${y}%`, ["--r" as string]: `${r}deg`, ["--z" as string]: z, ["--i" as string]: i }} />
               ))}
             </div>
-            <h2 className={s.mixTitle} data-show="0.736 0.891" aria-label="Mix. Edit. Experiment. Repeat.">
+            <h2 className={s.mixTitle} data-show="0.736 0.98" aria-label="Mix. Edit. Experiment. Repeat.">
               <span>Mix.</span><span>Edit.</span><span>Experiment.</span><span>Repeat.</span>
             </h2>
             <p className={`${s.say} ${s.sayUni}`} data-show="0.76 0.84">Malayalam dance scenes. <em>Michael Jackson</em> on top.</p>
-            <div className={s.timeline} data-show="0.767 0.899" aria-hidden="true">
+            <div className={s.timeline} data-show="0.767 0.98" aria-hidden="true">
               <span className={s.tlLabel}>REMIX_A_MEMORY.wmv</span>
               <div className={s.tlTrack}><i /><i /><i /><i /><i /></div>
               <div className={s.tlTrack}><b /><b /><b /></div>
@@ -330,20 +338,23 @@ export function LifeExe() {
             </div>
           </section>
 
-          {/* ───────── closing ───────── */}
-          <section className={s.next} data-show="0.891 1" aria-label="Still being built">
-            <p className={s.pixel}>Chapters 06 to 08 · loading</p>
-            <h2 className={s.closing}>Same kid.<br /><em>Bigger playground.</em></h2>
-            <p className={s.closingSub}>The tools have changed. The curiosity hasn&apos;t.</p>
-            <div className={s.actions}>
-              <Link href="/work" className={s.btnPrimary}>Explore the work</Link>
-              <a href="/#play" className={s.btnGhost}>Play Don&apos;t Pull Me</a>
-              <Link href="/" className={s.btnGhost}>Back to portfolio</Link>
-              <button type="button" className={s.btnGhost} onClick={() => goTo(0)}>Replay ↺</button>
-            </div>
-          </section>
         </div>
       </div>
+
+      <Career />
+
+      {/* ───────── closing ───────── */}
+      <section className={`${s.next} ${s.nextStatic}`} id="closing" aria-label="Same kid, bigger playground">
+        <p className={s.pixel}>07 · no final level</p>
+        <h2 className={s.closing}>Same kid.<br /><em>Bigger playground.</em></h2>
+        <p className={s.closingSub}>The tools have changed. The curiosity hasn&apos;t.</p>
+        <div className={s.actions}>
+          <Link href="/work" className={s.btnPrimary}>Explore the work</Link>
+          <a href="/#play" className={s.btnGhost}>Play Don&apos;t Pull Me</a>
+          <Link href="/" className={s.btnGhost}>Back to portfolio</Link>
+          <button type="button" className={s.btnGhost} onClick={() => goTo(0)}>Replay ↺</button>
+        </div>
+      </section>
 
       {/* ───────── arcade HUD ───────── */}
       <nav className={s.controller} aria-label="LIFE.EXE controls">
@@ -352,8 +363,8 @@ export function LifeExe() {
         <div className={s.ctlInfo}>
           <span className={s.ctlChapter}>{CHAPTERS[chapter].id} · {CHAPTERS[chapter].name}</span>
           <span className={s.ctlBar}>
-            <i style={{ width: `${(progress * 100).toFixed(1)}%` }} />
-            {CHAPTERS.map((c) => <b key={c.id} style={{ left: `${c.at * 100}%` }} />)}
+            <i style={{ width: `${(overall * 100).toFixed(1)}%` }} />
+            {CHAPTERS.map((c) => <b key={c.id} style={{ left: `${Math.min(c.at, 1) * 52}%` }} />)}
           </span>
         </div>
         <button type="button" className={s.ctlIcon} onClick={() => goTo(CHAPTERS[Math.min(CHAPTERS.length - 1, chapter + 1)].at)} disabled={chapter === CHAPTERS.length - 1} aria-label="Next chapter">▸</button>
