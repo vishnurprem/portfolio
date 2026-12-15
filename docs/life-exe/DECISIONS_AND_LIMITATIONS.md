@@ -1,5 +1,13 @@
 # Decisions and limitations
 
+## Redirection pass (2026-12-15, later)
+- Arcade cabinet is real-time 3D (Three.js, procedural, PBR), marquee reads "TIME MACHINE". Shader portal with Vishnu's real photos in depth; fully reversible.
+- Kerala ride: own photo heads at four ages, real vehicle cutouts (BSA → Hercules → Kinetic), IK pedalling, spinning photo wheels, vehicle switcher.
+- Onida TV with working channels; shows named as text only (no third-party art).
+- Text cut to one line per moment; full story in Reading mode. HUD adds sound, album, reading. Memory Album as stamps.
+- Three.js only on /aboutv2 via next/dynamic; adaptive pixel ratio; CSS fallback without WebGL.
+- Limitations: bike/scooter/TV photos are web references (swap before launch); automatic cutouts; Kerala scenery and body are placeholders; chapters 04–05 still prototype art; 06–08 not built.
+
 ## Decisions
 1. **Route:** `/aboutv2` (the brief proposed `/sketch/about`; the site moved to root URLs on 2026-12-15 and the user asked for `/aboutv2`). Own layout, outside the portfolio chrome (nav, footer, CRT bezel, Brewbot), so it can be its own world.
 2. **Hidden until ready:** not linked, `noindex`, robots disallow. Becomes `/about` later.

@@ -1,35 +1,79 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./life.module.css";
-import { Arcade, Bicycle, CoconutTree, Crt, Desk, Floaters, KeralaHouse, Television } from "./art";
+import { CoconutTree, Crt, Desk, Floaters } from "./art";
+import { AGES, Rider, VEHICLES, type VehicleId } from "./Rider";
+import { Album, STAMPS, type StampId } from "./Album";
+import { useSound } from "./sound";
+
+const Portal3D = dynamic(() => import("./Portal3D"), { ssr: false });
 
 /**
- * LIFE.EXE — The Curious Kid (vertical slice).
+ * LIFE.EXE — The Curious Kid.
  *
  * One tall scroll track with a pinned stage. Scroll progress p (0..1) is the film's timeline:
  *   [data-show="a b"] fades an element in at a and out at b
  *   [data-t="a b"]    gives it --t, its local progress from a to b (0..1), for CSS transforms
- * Everything is driven by the browser's own scroll, so it reverses predictably, works with
- * keyboard and screen readers, and never hijacks scrolling. See docs/life-exe/SCROLL_TIMELINE.md.
+ * The 3D portal reads the same progress through a ref. Native scroll only: it reverses exactly
+ * and never hijacks. See docs/life-exe/SCROLL_TIMELINE.md.
  */
 
 export const CHAPTERS = [
   { id: "00", name: "Press start", at: 0 },
-  { id: "01", name: "Before screens became work", at: 0.1 },
-  { id: "02", name: "The computer that changed everything", at: 0.37 },
-  { id: "03", name: "Mix. Edit. Experiment. Repeat.", at: 0.66 },
-  { id: "04", name: "Still being built", at: 0.86 },
+  { id: "01", name: "Through the screen", at: 0.05 },
+  { id: "02", name: "Growing up in Kerala", at: 0.2 },
+  { id: "03", name: "Channel surfing", at: 0.372 },
+  { id: "04", name: "2004 · the computer", at: 0.512 },
+  { id: "05", name: "Mix. Edit. Experiment. Repeat.", at: 0.76 },
+  { id: "06", name: "Still being built", at: 0.891 },
+] as const;
+
+const PORTAL_END = 0.2;
+const KERALA: [number, number] = [0.19, 0.37];
+const TV: [number, number] = [0.355, 0.5];
+
+const CHANNELS = [
+  { no: 1, band: "After school", title: "Cartoons", items: ["SWAT Kats", "Dexter's Laboratory", "Tom and Jerry"], tone: "toon" },
+  { no: 2, band: "Sunday morning", title: "Heroes & legends", items: ["Shaktimaan", "Jai Hanuman"], tone: "sun" },
+  { no: 3, band: "Friday night", title: "Malayalam cinema", items: ["Rajamanikyam", "Pingami", "Lagaan"], tone: "film" },
+  { no: 4, band: "Player 1", title: "Games", items: ["Road Rash", "Super Mario", "NFS: Most Wanted", "GTA: Vice City"], tone: "game" },
 ] as const;
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const FADE = 0.018;
+const local = (p: number, [a, b]: [number, number]) => clamp((p - a) / (b - a));
 
 export function LifeExe() {
   const track = useRef<HTMLDivElement>(null);
+  const portalP = useRef(0);
+  const portalOn = useRef(true);
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [gl, setGl] = useState<boolean | null>(null);
+  const [ride, setRide] = useState<VehicleId | null>(null);
+  const [chOffset, setChOffset] = useState(0);
+  const [found, setFound] = useState<StampId[]>([]);
+  const [albumOpen, setAlbumOpen] = useState(false);
+  const [readOpen, setReadOpen] = useState(false);
+  const [toast, setToast] = useState<StampId | null>(null);
+  const sound = useSound();
+
+  useEffect(() => {
+    try { setFound(JSON.parse(localStorage.getItem("lifeexe.album") || "[]")); } catch {}
+  }, []);
+  const collect = useCallback((id: StampId) => {
+    setFound((f) => {
+      if (f.includes(id)) return f;
+      const next = [...f, id];
+      try { localStorage.setItem("lifeexe.album", JSON.stringify(next)); } catch {}
+      setToast(id);
+      window.setTimeout(() => setToast((t) => (t === id ? null : t)), 2600);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     const root = track.current;
@@ -49,6 +93,8 @@ export function LifeExe() {
       const r = root.getBoundingClientRect();
       const p = clamp(-r.top / Math.max(1, r.height - window.innerHeight));
       root.style.setProperty("--p", p.toFixed(4));
+      portalP.current = clamp(p / PORTAL_END);
+      portalOn.current = p < PORTAL_END + 0.01;
       for (const { el, a, b } of shows) {
         const o = Math.min(clamp((p - a) / FADE + 1), clamp((b - p) / FADE + (b >= 1 ? 1 : 0)));
         el.style.opacity = o.toFixed(3);
@@ -75,110 +121,187 @@ export function LifeExe() {
     window.scrollTo({ top: top + 2, behavior: still ? "auto" : "smooth" });
   }, []);
 
+  const start = useCallback(() => {
+    sound.play("start");
+    collect("arcade");
+    goTo(0.205);
+  }, [goTo, collect, sound]);
+  const onReady = useCallback((ok: boolean) => setGl(ok), []);
+
+  // portal whoosh, once per crossing
+  const whooshed = useRef(false);
+  useEffect(() => {
+    if (progress > 0.09 && progress < 0.2 && !whooshed.current) { whooshed.current = true; sound.play("whoosh"); }
+    if (progress < 0.05) whooshed.current = false;
+  }, [progress, sound]);
+
+  /* Kerala ride state */
+  const kt = local(progress, KERALA);
+  const autoRide: VehicleId = kt < 0.38 ? "bsa" : kt < 0.7 ? "herc" : "kin";
+  const vehicle = ride ?? autoRide;
+  const ageKey = vehicle === "bsa" ? (kt < 0.2 ? "06" : "09") : vehicle === "herc" ? "11" : "16";
+  const spin = kt * 4200;
+  const bob = Math.sin(kt * 90) * 0.8;
+
+  /* TV state */
+  const tt = local(progress, TV);
+  const autoCh = Math.min(3, Math.max(0, Math.floor((tt - 0.16) / 0.16)));
+  const channel = (((autoCh + chOffset) % 4) + 4) % 4;
+  const nearCut = tt > 0.16 && tt < 0.8 && Math.abs(((tt - 0.16) / 0.16) % 1) < 0.08;
+  const lastChannel = useRef(channel);
+  useEffect(() => {
+    if (lastChannel.current !== channel) { lastChannel.current = channel; sound.play("channel"); }
+  }, [channel, sound]);
+
+  const switchRide = (v: VehicleId) => {
+    setRide((r) => (r === v ? null : v));
+    collect(v);
+    sound.play("blip");
+  };
+  const zap = (d: number) => {
+    setChOffset((o) => o + d);
+    collect("tv");
+  };
+
+  const lines = useMemo(() => ({ ch: CHANNELS[channel] }), [channel]);
+
   return (
     <main className={s.world}>
-      <a href="#life-text" className={s.skip}>Skip to the story as text</a>
+      <button type="button" className={s.skip} onClick={() => setReadOpen(true)}>Open reading mode (the story as text)</button>
 
       <div ref={track} className={s.track}>
         <div className={s.stage}>
-          {/* ───────── SCENE 00 — the portal ───────── */}
-          <section className={s.portal} data-show="0 0.11" data-t="0.015 0.1" aria-label="Press start">
-            <div className={s.portalFrags} aria-hidden="true">
-              {Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}
+          {/* ───────── 00/01 — arcade cabinet → portal (WebGL) ───────── */}
+          <section className={s.portal3d} data-show="0 0.205" aria-label="Press start">
+            <Portal3D progress={portalP} active={portalOn} onStart={start} onReady={onReady} />
+            {gl === false && <div className={s.portalFallback} data-t="0 0.2" aria-hidden="true" />}
+            <div className={s.flash} data-t="0.17 0.215" aria-hidden="true" />
+          </section>
+
+          <section className={s.intro} data-show="0 0.035" aria-label="LIFE.EXE, The Curious Kid">
+            <div className={s.collage} aria-hidden="true">
+              <figure className={`${s.pol} ${s.pol1}`}><img src="/images/life-exe/polaroid-02.webp" alt="" /><figcaption>me, early 90s?</figcaption></figure>
+              <figure className={`${s.pol} ${s.pol2}`}><img src="/images/life-exe/polaroid-03.webp" alt="" /></figure>
+              <figure className={`${s.pol} ${s.pol3}`}><img src="/images/life-exe/polaroid-05.webp" alt="" /></figure>
+              <img className={`${s.sticker} ${s.stBike}`} src="/images/life-exe/bike-bsa-mongoose.webp" alt="" />
+              <span className={`${s.tag} ${s.tagP1}`}>Player 1</span>
+              <span className={`${s.tag} ${s.tagKl}`}>Made in Kerala</span>
+              <span className={s.tape} />
             </div>
-            <div className={s.portalInner}>
+            <div className={s.introText}>
               <p className={s.hand}>about me, the long version</p>
               <h1 className={s.portalTitle}>LIFE.EXE</h1>
               <p className={s.portalSub}>The Curious Kid</p>
-              <button type="button" className={s.cabinet} onClick={() => goTo(0.1)} aria-label="Press start: begin the story">
-                <Arcade />
-                <span className={s.cabinetBlink}>Press start</span>
+              <button type="button" className={s.startBtn} onClick={start}>
+                <span>Press start</span>
               </button>
-              <p className={s.portalHint}>There&apos;s more to this story. <span aria-hidden="true">Scroll ↓</span></p>
+              <p className={s.portalHint}>or just scroll <span aria-hidden="true">↓</span></p>
             </div>
           </section>
 
-          {/* ───────── SCENE 01 — Kerala, before screens became work ───────── */}
-          <section className={s.kerala} data-show="0.08 0.39" data-t="0.08 0.36" aria-label="Chapter 01: Before screens became work">
-            <div className={`${s.layer} ${s.sky}`} />
+          {/* ───────── 02 — Kerala: one continuous ride, growing up ───────── */}
+          <section className={s.kerala} data-show="0.19 0.372" data-t="0.19 0.37" aria-label="Chapter 02: Growing up in Kerala">
+            <div className={s.sky} />
             <div className={s.sun} />
-            <div className={`${s.layer} ${s.hills}`} />
-            <div className={`${s.layer} ${s.farTrees}`} aria-hidden="true">
-              {Array.from({ length: 16 }, (_, i) => <CoconutTree key={i} className={s.farTree} style={{ ["--i" as string]: i }} />)}
+            <div className={`${s.strip} ${s.palms}`} aria-hidden="true" />
+            <div className={`${s.strip} ${s.roadside}`} aria-hidden="true">
+              <figure className={s.poster} style={{ left: "6%" }}><img src="/images/life-exe/polaroid-04.webp" alt="" /></figure>
+              <figure className={s.poster} style={{ left: "41%" }}><img src="/images/life-exe/polaroid-06.webp" alt="" /></figure>
+              <figure className={s.poster} style={{ left: "77%" }}><img src="/images/life-exe/polaroid-07.webp" alt="" /></figure>
             </div>
-            <div className={`${s.layer} ${s.houses}`} aria-hidden="true">
-              <KeralaHouse className={s.house} style={{ left: "8%" }} />
-              <KeralaHouse className={s.house} style={{ left: "52%" }} variant={2} />
-              <KeralaHouse className={s.house} style={{ left: "96%" }} />
-              <KeralaHouse className={s.house} style={{ left: "140%" }} variant={2} />
-            </div>
-            <div className={`${s.layer} ${s.road}`} />
-            <div className={`${s.layer} ${s.nearTrees}`} aria-hidden="true">
-              {Array.from({ length: 6 }, (_, i) => <CoconutTree key={i} className={s.nearTree} style={{ ["--i" as string]: i }} />)}
-            </div>
-            <div className={s.rider} aria-hidden="true">
-              <Bicycle />
-            </div>
-            <div className={s.tvZoom} data-t="0.3 0.37" aria-hidden="true">
-              <Television />
+            <div className={s.road} aria-hidden="true" />
+            <div className={s.rider}>
+              <div className={s.rig} key={vehicle}>
+                <Rider v={vehicle} age={AGES[ageKey]} spin={spin} bob={bob} uid="rider" />
+              </div>
+              <p className={s.rideNote}>
+                <b>{VEHICLES[vehicle].name}</b> {VEHICLES[vehicle].note}
+              </p>
             </div>
 
-            <p className={`${s.line} ${s.lineKid}`} data-show="0.11 0.17">Before screens became my workplace, they were just another part of growing up.</p>
-            <p className={`${s.line} ${s.lineKid}`} data-show="0.17 0.23">School, cartoons, cycling with friends, video games and the excitement of trying something new.</p>
-            <p className={`${s.line} ${s.lineKid} ${s.lineBig}`} data-show="0.23 0.3">I didn&apos;t know what design was. <em>I was just curious.</em></p>
-            <span className={`${s.chapterTag} ${s.tagWarm}`} data-show="0.1 0.3">01 · Kerala</span>
+            <p className={s.say} data-show="0.2 0.27">School. Cartoons. Cycling with friends.</p>
+            <p className={`${s.say} ${s.sayBig}`} data-show="0.27 0.36">I didn&apos;t know what design was. <em>I was just curious.</em></p>
+
+            <div className={s.garage} role="group" aria-label="Switch the ride">
+              {(Object.keys(VEHICLES) as VehicleId[]).map((v) => (
+                <button key={v} type="button" aria-pressed={vehicle === v} onClick={() => switchRide(v)}>
+                  {VEHICLES[v].name}
+                </button>
+              ))}
+            </div>
           </section>
 
-          {/* ───────── SCENE 02 — 2004, the computer that changed everything ───────── */}
-          <section className={s.room} data-show="0.355 0.67" data-t="0.355 0.66" aria-label="Chapter 02: The computer that changed everything">
-            <div className={s.roomZoom} data-t="0.57 0.66">
+          {/* ───────── 03 — the Onida at home: channel surfing ───────── */}
+          <section className={s.tvRoom} data-show="0.355 0.505" data-t="0.355 0.5" aria-label="Chapter 03: Channel surfing">
+            <div className={s.tvWall} />
+            <div className={s.tvZoom2}>
+              <div className={s.tvSet}>
+                <img src="/images/life-exe/tv-onida.webp" alt="The Onida television at home" className={s.tvImg} />
+                <div className={`${s.tvScreen} ${s[`tone_${lines.ch.tone}`]}`} aria-live="polite">
+                  <div className={s.chCard} key={channel}>
+                    <span className={s.chNo}>CH {String(lines.ch.no).padStart(2, "0")}</span>
+                    <span className={s.chBand}>{lines.ch.band}</span>
+                    <strong className={s.chTitle}>{lines.ch.title}</strong>
+                    <ul>{lines.ch.items.map((i) => <li key={i}>{i}</li>)}</ul>
+                  </div>
+                  <span className={s.static} style={{ opacity: nearCut ? 0.9 : 0.08 }} />
+                  <span className={s.tvGlare} />
+                </div>
+                <div className={s.tvKnobs}>
+                  <button type="button" onClick={() => zap(1)} aria-label="Next channel">CH ▲</button>
+                  <button type="button" onClick={() => zap(-1)} aria-label="Previous channel">CH ▼</button>
+                </div>
+              </div>
+            </div>
+            <p className={s.say} data-show="0.372 0.46">Then the screen became <em>a window.</em></p>
+          </section>
+
+          {/* ───────── 04 — 2004, the computer (prototype art, being replaced) ───────── */}
+          <section className={s.room} data-show="0.5 0.744" data-t="0.5 0.736" aria-label="Chapter 04: The computer that changed everything">
+            <div className={s.roomZoom} data-t="0.667 0.736">
               <div className={s.wall} />
               <div className={s.window} aria-hidden="true"><CoconutTree className={s.windowTree} /></div>
               <div className={s.calendar} aria-hidden="true"><b>2004</b></div>
               <Desk className={s.desk} />
-              <div className={s.crt} aria-hidden="true">
+              <button type="button" className={s.crt} onClick={() => { collect("ibm"); sound.play("blip"); }} aria-label="The IBM PC: add it to the memory album">
                 <Crt />
-                <div className={s.screen}>
-                  <span className={s.screenOff} data-show="0.355 0.45" />
-                  <div className={s.boot} data-show="0.45 0.505">
-                    <p>Starting up…</p>
-                    <p>Memory test: 128 MB OK</p>
-                    <p>Detecting drives… CD-ROM</p>
-                    <p>Loading desktop_</p>
-                  </div>
-                  <div className={s.desktop} data-show="0.5 1">
+                <span className={s.screen}>
+                  <span className={s.screenOff} data-show="0.5 0.574" />
+                  <span className={s.boot} data-show="0.574 0.616">
+                    <span>Starting up…</span>
+                    <span>Memory test: 128 MB OK</span>
+                    <span>Detecting drives… CD-ROM</span>
+                    <span>Loading desktop_</span>
+                  </span>
+                  <span className={s.desktop} data-show="0.612 1">
                     <span className={s.icon}>My Computer</span>
                     <span className={s.icon}>Paint</span>
                     <span className={s.icon}>Movie Maker</span>
                     <span className={s.icon}>Internet</span>
-                    <div className={s.dialup} data-show="0.52 1">
+                    <span className={s.dialup} data-show="0.628 1">
                       <b>Dial-up connection</b>
                       <span>Dialling… 56 kbps</span>
                       <i className={s.dialBar} />
-                    </div>
-                    <div className={s.taskbar}><b>start</b><span>12:04 PM</span></div>
-                  </div>
-                </div>
-                <span className={s.led} data-show="0.44 1" />
-              </div>
+                    </span>
+                    <span className={s.taskbar}><b>start</b><span>12:04 PM</span></span>
+                  </span>
+                </span>
+                <span className={s.led} data-show="0.566 1" />
+              </button>
             </div>
-            <p className={`${s.line} ${s.lineRoom}`} data-show="0.385 0.44">In 2004, I got my IBM PC.</p>
-            <p className={`${s.line} ${s.lineRoom}`} data-show="0.44 0.5">I didn&apos;t realise it then, but that computer would change the direction of my life.</p>
-            <p className={`${s.line} ${s.lineRoom} ${s.lineBig}`} data-show="0.5 0.57">It wasn&apos;t just something I wanted to use. <em>It was something I wanted to understand.</em></p>
-            <span className={`${s.chapterTag} ${s.tagCrt}`} data-show="0.37 0.57">02 · 2004</span>
+            <p className={s.say} data-show="0.523 0.58">In 2004, I got my IBM PC.</p>
+            <p className={`${s.say} ${s.sayBig}`} data-show="0.58 0.66">Not just something to use. <em>Something to understand.</em></p>
           </section>
 
-          {/* ───────── SCENE 03 — Mix. Edit. Experiment. Repeat. ───────── */}
-          <section className={s.universe} data-show="0.64 0.88" data-t="0.64 0.88" aria-label="Chapter 03: Mix. Edit. Experiment. Repeat.">
+          {/* ───────── 05 — Mix. Edit. Experiment. Repeat. (prototype art) ───────── */}
+          <section className={s.universe} data-show="0.721 0.907" data-t="0.721 0.907" aria-label="Chapter 05: Mix. Edit. Experiment. Repeat.">
             <div className={s.psy} aria-hidden="true" />
             <Floaters className={s.floaters} />
-            <h2 className={s.mixTitle} data-show="0.66 0.86" aria-label="Mix. Edit. Experiment. Repeat.">
+            <h2 className={s.mixTitle} data-show="0.736 0.891" aria-label="Mix. Edit. Experiment. Repeat.">
               <span>Mix.</span><span>Edit.</span><span>Experiment.</span><span>Repeat.</span>
             </h2>
-            <p className={`${s.line} ${s.lineUni}`} data-show="0.69 0.74">I started experimenting with music and video.</p>
-            <p className={`${s.line} ${s.lineUni}`} data-show="0.74 0.79">I would take dance sequences from old Malayalam movies and replace their music with English tracks, sometimes Michael Jackson.</p>
-            <p className={`${s.line} ${s.lineUni}`} data-show="0.79 0.84">I wanted to see how different music could completely change the feeling of a scene.</p>
-            <div className={s.timeline} data-show="0.7 0.87" aria-hidden="true">
+            <p className={`${s.say} ${s.sayUni}`} data-show="0.76 0.84">Malayalam dance scenes. <em>Michael Jackson</em> on top.</p>
+            <div className={s.timeline} data-show="0.767 0.899" aria-hidden="true">
               <span className={s.tlLabel}>REMIX_A_MEMORY.wmv</span>
               <div className={s.tlTrack}><i /><i /><i /><i /><i /></div>
               <div className={s.tlTrack}><b /><b /><b /></div>
@@ -186,19 +309,14 @@ export function LifeExe() {
             </div>
           </section>
 
-          {/* ───────── coming next + closing ───────── */}
-          <section className={s.next} data-show="0.86 1" aria-label="Still being built">
-            <p className={s.pixel}>Chapters 04 to 07 · loading</p>
-            <ol className={s.nextList}>
-              <li><b>04</b> Curiosity becomes a career</li>
-              <li><b>05</b> The ideas that needed more hands</li>
-              <li><b>06</b> Imagination, unlocked</li>
-              <li><b>07</b> No final level</li>
-            </ol>
+          {/* ───────── closing ───────── */}
+          <section className={s.next} data-show="0.891 1" aria-label="Still being built">
+            <p className={s.pixel}>Chapters 06 to 08 · loading</p>
             <h2 className={s.closing}>Same kid.<br /><em>Bigger playground.</em></h2>
             <p className={s.closingSub}>The tools have changed. The curiosity hasn&apos;t.</p>
             <div className={s.actions}>
               <Link href="/work" className={s.btnPrimary}>Explore the work</Link>
+              <a href="/#play" className={s.btnGhost}>Play Don&apos;t Pull Me</a>
               <Link href="/" className={s.btnGhost}>Back to portfolio</Link>
               <button type="button" className={s.btnGhost} onClick={() => goTo(0)}>Replay ↺</button>
             </div>
@@ -206,29 +324,51 @@ export function LifeExe() {
         </div>
       </div>
 
-      {/* ───────── arcade controller ───────── */}
-      <nav className={s.controller} aria-label="LIFE.EXE chapters">
-        <Link href="/" className={s.ctlExit} aria-label="Exit to portfolio">✕</Link>
-        <button type="button" className={s.ctlBtn} onClick={() => goTo(CHAPTERS[Math.max(0, chapter - 1)].at)} disabled={chapter === 0} aria-label="Previous chapter">◂</button>
+      {/* ───────── arcade HUD ───────── */}
+      <nav className={s.controller} aria-label="LIFE.EXE controls">
+        <Link href="/" className={s.ctlIcon} aria-label="Exit to portfolio" title="Exit">✕</Link>
+        <button type="button" className={s.ctlIcon} onClick={() => goTo(CHAPTERS[Math.max(0, chapter - 1)].at)} disabled={chapter === 0} aria-label="Previous chapter">◂</button>
         <div className={s.ctlInfo}>
           <span className={s.ctlChapter}>{CHAPTERS[chapter].id} · {CHAPTERS[chapter].name}</span>
-          <span className={s.ctlBar}><i style={{ width: `${(progress * 100).toFixed(1)}%` }} /></span>
+          <span className={s.ctlBar}>
+            <i style={{ width: `${(progress * 100).toFixed(1)}%` }} />
+            {CHAPTERS.map((c) => <b key={c.id} style={{ left: `${c.at * 100}%` }} />)}
+          </span>
         </div>
-        <button type="button" className={s.ctlBtn} onClick={() => goTo(CHAPTERS[Math.min(CHAPTERS.length - 1, chapter + 1)].at)} disabled={chapter === CHAPTERS.length - 1} aria-label="Next chapter">▸</button>
-        <Link href="/work" className={s.ctlWork}>Skip to work</Link>
+        <button type="button" className={s.ctlIcon} onClick={() => goTo(CHAPTERS[Math.min(CHAPTERS.length - 1, chapter + 1)].at)} disabled={chapter === CHAPTERS.length - 1} aria-label="Next chapter">▸</button>
+        <button type="button" className={s.ctlIcon} onClick={sound.toggle} aria-pressed={sound.on} aria-label={sound.on ? "Sound off" : "Sound on"} title="Sound">{sound.on ? "♪" : "♪̸"}</button>
+        <button type="button" className={`${s.ctlIcon} ${s.ctlAlbum}`} onClick={() => setAlbumOpen(true)} aria-label={`Memory album, ${found.length} of ${STAMPS.length} found`} title="Memory album">
+          ✉<span>{found.length}</span>
+        </button>
+        <button type="button" className={s.ctlIcon} onClick={() => setReadOpen(true)} aria-label="Reading mode" title="Read as text">Aa</button>
+        <Link href="/work" className={s.ctlWork}>Work →</Link>
       </nav>
 
-      {/* the whole story as plain text: screen readers, no-JS, and anyone who'd rather read */}
-      <section id="life-text" className={s.text} aria-label="The story as text">
-        <h2>LIFE.EXE · The Curious Kid, as text</h2>
-        <h3>01 · Before screens became work</h3>
-        <p>Before screens became my workplace, they were just another part of growing up. School, cartoons, cycling with friends, video games and the excitement of trying something new. I didn&apos;t know what design was. I was just curious.</p>
-        <h3>02 · The computer that changed everything</h3>
-        <p>In 2004, I got my IBM PC. I didn&apos;t realise it then, but that computer would change the direction of my life. It wasn&apos;t just something I wanted to use. It was something I wanted to understand.</p>
-        <h3>03 · Mix. Edit. Experiment. Repeat.</h3>
-        <p>I started experimenting with music and video. I would take dance sequences from old Malayalam movies and replace their music with English tracks, sometimes Michael Jackson. I wanted to see how different music could completely change the feeling of a scene.</p>
-        <p>Same kid. Bigger playground. The tools have changed. The curiosity hasn&apos;t.</p>
-      </section>
+      {toast && (
+        <div className={s.toast} role="status">
+          <b>Memory found</b> {STAMPS.find((x) => x.id === toast)?.title}
+        </div>
+      )}
+
+      {albumOpen && <Album found={found} onClose={() => setAlbumOpen(false)} />}
+
+      {readOpen && (
+        <div className={s.reader} role="dialog" aria-modal="true" aria-label="LIFE.EXE as text">
+          <div className={s.readerInner}>
+            <button type="button" className={s.readerClose} onClick={() => setReadOpen(false)} autoFocus>Close ✕</button>
+            <h2>LIFE.EXE · The Curious Kid</h2>
+            <h3>Growing up in Kerala</h3>
+            <p>Before screens became my workplace, they were just another part of growing up. School, cartoons, cycling with friends, video games and the excitement of trying something new. My rides went from a BSA Mongoose BMX to a Hercules around 2005, and later a Kinetic Honda. I didn&apos;t know what design was. I was just curious.</p>
+            <h3>Channel surfing</h3>
+            <p>Cartoons after school on the Onida at home: SWAT Kats, Dexter&apos;s Laboratory, Tom and Jerry. Shaktimaan and Jai Hanuman. Malayalam cinema like Rajamanikyam. Games like Road Rash, Super Mario, Need for Speed: Most Wanted and GTA: Vice City.</p>
+            <h3>The computer that changed everything</h3>
+            <p>In 2004, I got my IBM PC. I didn&apos;t realise it then, but that computer would change the direction of my life. It wasn&apos;t just something I wanted to use. It was something I wanted to understand.</p>
+            <h3>Mix. Edit. Experiment. Repeat.</h3>
+            <p>I started experimenting with music and video. I would take dance sequences from old Malayalam movies and replace their music with English tracks, sometimes Michael Jackson. I wanted to see how different music could completely change the feeling of a scene.</p>
+            <p><em>Same kid. Bigger playground. The tools have changed. The curiosity hasn&apos;t.</em></p>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

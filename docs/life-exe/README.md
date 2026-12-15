@@ -20,6 +20,9 @@ The long-form About experience, in development at **`/aboutv2`** (not linked any
 | Scene 03 universe: psychedelic field, floating props, kinetic title, remix timeline with playhead | Portal entry from the live portfolio About link |
 | Text version of the whole story; reduced-motion styles; portrait recomposition | WebGL / 3D hero objects (see DECISIONS) |
 
+## Update — redirection pass (2026-12-15, later)
+Scenes 00–03 rebuilt asset-first per the redirection brief: real-time 3D arcade cabinet, shader portal with real childhood photos in depth, photographic collage rider (own heads, real bikes, IK pedalling, switchable vehicles), the Onida TV with working channels, reading mode, memory album, sound toggle. Chapters 04–05 still prototype art. See DECISIONS_AND_LIMITATIONS.md and ASSET_MANIFEST.json (rights column).
+
 ## Documents
 
 | # | Document | State |

@@ -31,7 +31,11 @@ export function SketchGame() {
   const trigger = useRef<HTMLButtonElement>(null);
   // the button lives in the top bar, after Résumé (the nav leaves a slot for it on the home page)
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => setSlot(document.getElementById("game-slot")), []);
+  useEffect(() => {
+    setSlot(document.getElementById("game-slot"));
+    // deep link: /#play opens the game (used by LIFE.EXE's ending)
+    if (window.location.hash === "#play") { setOpen(true); history.replaceState(null, "", window.location.pathname); }
+  }, []);
   const button = (
     <button ref={trigger} type="button" className={s.start} onClick={() => setOpen(true)}>
       <svg aria-hidden="true" className={s.startIcon} viewBox="0 0 10 10" width="8" height="8"><path d="M1 0h2v2h2v2h2v2H5v2H3v2H1z" fill="currentColor" /></svg> Start game
