@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./life.module.css";
-import { CoconutTree, Crt, Desk, Floaters } from "./art";
+import { CoconutTree, Crt, Desk } from "./art";
 import { AGES, Rider, VEHICLES, type VehicleId } from "./Rider";
 import { Album, STAMPS, type StampId } from "./Album";
 import { useSound } from "./sound";
@@ -36,10 +36,10 @@ const KERALA: [number, number] = [0.19, 0.37];
 const TV: [number, number] = [0.355, 0.5];
 
 const CHANNELS = [
-  { no: 1, band: "After school", title: "Cartoons", items: ["SWAT Kats", "Dexter's Laboratory", "Tom and Jerry"], tone: "toon" },
-  { no: 2, band: "Sunday morning", title: "Heroes & legends", items: ["Shaktimaan", "Jai Hanuman"], tone: "sun" },
-  { no: 3, band: "Friday night", title: "Malayalam cinema", items: ["Rajamanikyam", "Pingami", "Lagaan"], tone: "film" },
-  { no: 4, band: "Player 1", title: "Games", items: ["Road Rash", "Super Mario", "NFS: Most Wanted", "GTA: Vice City"], tone: "game" },
+  { no: 1, band: "After school", title: "Cartoons", tone: "toon", shows: [["swat-kats", "SWAT Kats"], ["dexter", "Dexter's Laboratory"], ["tom-jerry", "Tom and Jerry"], ["cartoon-network", "Cartoon Network"]] },
+  { no: 2, band: "Sunday morning", title: "Heroes & legends", tone: "sun", shows: [["shaktimaan", "Shaktimaan"], ["jai-hanuman", "Jai Hanuman"], ["spiderman", "Spider-Man"], ["batman", "Batman"], ["marvel", "Marvel"]] },
+  { no: 3, band: "Friday night", title: "Cinema", tone: "film", shows: [["rajamanikyam", "Rajamanikyam"], ["pingami", "Pingami"], ["lagaan", "Lagaan"]] },
+  { no: 4, band: "Player 1", title: "Games", tone: "game", shows: [["road-rash", "Road Rash"], ["mario", "Super Mario"], ["nfs", "NFS: Most Wanted"], ["gta", "GTA: Vice City"], ["console", "My cartridge console"]] },
 ] as const;
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -141,7 +141,7 @@ export function LifeExe() {
   const vehicle = ride ?? autoRide;
   const ageKey = vehicle === "bsa" ? (kt < 0.2 ? "06" : "09") : vehicle === "herc" ? "11" : "16";
   const spin = kt * 4200;
-  const bob = Math.sin(kt * 90) * 0.8;
+  const bob = -Math.abs(Math.sin(kt * 70)) * 3.2;
 
   /* TV state */
   const tt = local(progress, TV);
@@ -164,6 +164,20 @@ export function LifeExe() {
   };
 
   const lines = useMemo(() => ({ ch: CHANNELS[channel] }), [channel]);
+  const [playing, setPlaying] = useState(false);
+  const [beat, setBeat] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setBeat((b) => b + 1), playing ? 1100 : 2200);
+    return () => window.clearInterval(id);
+  }, [playing]);
+  useEffect(() => { setPlaying(false); }, [channel]);
+  const show = lines.ch.shows[beat % lines.ch.shows.length];
+  const play = () => {
+    collect("tv");
+    setPlaying((v) => !v);
+    if (!sound.on) sound.toggle();
+    sound.play(`tune${channel}` as "tune0");
+  };
 
   return (
     <main className={s.world}>
@@ -238,12 +252,15 @@ export function LifeExe() {
               <div className={s.tvSet}>
                 <img src="/images/life-exe/tv-onida.webp" alt="The Onida television at home" className={s.tvImg} />
                 <div className={`${s.tvScreen} ${s[`tone_${lines.ch.tone}`]}`} aria-live="polite">
-                  <div className={s.chCard} key={channel}>
+                  <button type="button" className={`${s.chCard} ${playing ? s.chPlaying : ""}`} key={channel} onClick={play} aria-label={`${playing ? "Pause" : "Play"} channel ${lines.ch.no}: ${lines.ch.title}`}>
+                    <img key={show[0]} src={`/images/life-exe/ref/${show[0]}.webp`} alt="" className={s.chImg} />
                     <span className={s.chNo}>CH {String(lines.ch.no).padStart(2, "0")}</span>
-                    <span className={s.chBand}>{lines.ch.band}</span>
-                    <strong className={s.chTitle}>{lines.ch.title}</strong>
-                    <ul>{lines.ch.items.map((i) => <li key={i}>{i}</li>)}</ul>
-                  </div>
+                    <span className={s.chStrip}>
+                      <span className={s.chBand}>{lines.ch.band} · {lines.ch.title}</span>
+                      <strong className={s.chTitle}>{show[1]}</strong>
+                    </span>
+                    <span className={s.chPlay} aria-hidden="true">{playing ? "❚❚" : "▶"}</span>
+                  </button>
                   <span className={s.static} style={{ opacity: nearCut ? 0.9 : 0.08 }} />
                   <span className={s.tvGlare} />
                 </div>
@@ -296,7 +313,11 @@ export function LifeExe() {
           {/* ───────── 05 — Mix. Edit. Experiment. Repeat. (prototype art) ───────── */}
           <section className={s.universe} data-show="0.721 0.907" data-t="0.721 0.907" aria-label="Chapter 05: Mix. Edit. Experiment. Repeat.">
             <div className={s.psy} aria-hidden="true" />
-            <Floaters className={s.floaters} />
+            <div className={s.collageU} aria-hidden="true">
+              {([["winamp", 6, 10, -6, 1.1], ["moviemaker", 58, 6, 5, 1], ["k300i", 4, 52, -10, 0.8], ["walkman", 30, 60, 8, 0.85], ["cd-walkman", 70, 54, -4, 0.9], ["kodak", 44, 30, 6, 0.75], ["yashica", 18, 32, -3, 0.7], ["headphones", 80, 26, 10, 0.75], ["dialup", 86, 64, -8, 0.6]] as const).map(([k, x, y, r, z], i) => (
+                <img key={k} src={`/images/life-exe/ref/${k}.webp`} alt="" className={s.uObj} style={{ left: `${x}%`, top: `${y}%`, ["--r" as string]: `${r}deg`, ["--z" as string]: z, ["--i" as string]: i }} />
+              ))}
+            </div>
             <h2 className={s.mixTitle} data-show="0.736 0.891" aria-label="Mix. Edit. Experiment. Repeat.">
               <span>Mix.</span><span>Edit.</span><span>Experiment.</span><span>Repeat.</span>
             </h2>
