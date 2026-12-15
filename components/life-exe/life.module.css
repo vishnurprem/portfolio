@@ -458,3 +458,29 @@
 .aiEnd { font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 3vw, 2.6rem); }
 .aiTo img { object-fit: contain; }
 .aiPlay { display: grid; place-items: center; height: clamp(7rem, 16vw, 11rem); background: var(--ink); color: var(--yellow); font-family: var(--pixel); font-size: 1.2rem; }
+
+/* ── phone fixes ── */
+@media (max-width: 700px) {
+  .poster { display: none; }
+  .say { font-size: 1.45rem; max-width: calc(100vw - 2rem); }
+  .sayBig { font-size: 1.7rem; }
+  .rideNote { top: -42%; right: 2%; }
+  .mixTitle { top: auto; bottom: 6.5rem; right: 1rem; font-size: 2.2rem; }
+  .timeline { display: none; }
+  .uObj { width: calc(5.4rem * var(--z)); padding: .3rem; }
+  .universe .say { top: 4rem; }
+  .tvSet { margin-top: 0; }
+  .careerHead h2 { font-size: 2rem; }
+  .careerStrip { top: 7.5rem; bottom: 6.5rem; gap: 1.6rem; padding-left: 1rem; }
+  .stop { width: 80vw; translate: 0 0; }
+  .careerRoad { bottom: 3.8rem; height: 2.4rem; }
+  .aiPair { grid-template-columns: 1fr; gap: .4rem; }
+  .aiArrow { rotate: 90deg; justify-self: center; }
+  .album { padding: 1rem; }
+  .controller { gap: .2rem; }
+}
+.scrollCue { display: flex; align-items: center; gap: .8rem; margin: 1.4rem 0 0; font-family: var(--pixel); font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; }
+.mouse { position: relative; width: 1.6rem; height: 2.5rem; border: 3px solid var(--ink); border-radius: 1rem; background: #fff; box-shadow: 3px 3px 0 var(--pink); }
+.mouse i { position: absolute; left: 50%; top: .35rem; width: 4px; height: .55rem; margin-left: -2px; border-radius: 2px; background: var(--pink); animation: wheel 1.4s ease-in-out infinite; }
+@keyframes wheel { 0% { opacity: 0; translate: 0 0; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0 .9rem; } }
+@media (prefers-reduced-motion: reduce) { .mouse i { animation: none; } }

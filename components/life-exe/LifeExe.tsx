@@ -142,9 +142,9 @@ export function LifeExe() {
   // portal whoosh, once per crossing
   const whooshed = useRef(false);
   useEffect(() => {
-    if (progress > 0.09 && progress < 0.2 && !whooshed.current) { whooshed.current = true; sound.play("whoosh"); }
+    if (progress > 0.09 && progress < 0.2 && !whooshed.current) { whooshed.current = true; sound.play("whoosh"); collect("arcade"); }
     if (progress < 0.05) whooshed.current = false;
-  }, [progress, sound]);
+  }, [progress, sound, collect]);
 
   /* Kerala ride state */
   const kt = local(progress, KERALA);
@@ -217,10 +217,7 @@ export function LifeExe() {
               <p className={s.hand}>about me, the long version</p>
               <h1 className={s.portalTitle}>LIFE.EXE</h1>
               <p className={s.portalSub}>The Curious Kid</p>
-              <button type="button" className={s.startBtn} onClick={start}>
-                <span>Press start</span>
-              </button>
-              <p className={s.portalHint}>or just scroll <span aria-hidden="true">↓</span></p>
+              <p className={s.scrollCue}><span className={s.mouse} aria-hidden="true"><i /></span> Scroll to begin</p>
             </div>
           </section>
 
@@ -244,8 +241,8 @@ export function LifeExe() {
               </p>
             </div>
 
-            <p className={s.say} data-show="0.2 0.27">School. Cartoons. Cycling with friends.</p>
-            <p className={`${s.say} ${s.sayBig}`} data-show="0.27 0.36">I didn&apos;t know what design was. <em>I was just curious.</em></p>
+            <p className={s.say} data-show="0.2 0.258">School. Cartoons. Cycling with friends.</p>
+            <p className={`${s.say} ${s.sayBig}`} data-show="0.282 0.36">I didn&apos;t know what design was. <em>I was just curious.</em></p>
 
             <div className={s.garage} role="group" aria-label="Switch the ride">
               {(Object.keys(VEHICLES) as VehicleId[]).map((v) => (
@@ -317,8 +314,8 @@ export function LifeExe() {
                 <span className={s.led} data-show="0.566 1" />
               </button>
             </div>
-            <p className={s.say} data-show="0.523 0.58">In 2004, I got my IBM PC.</p>
-            <p className={`${s.say} ${s.sayBig}`} data-show="0.58 0.66">Not just something to use. <em>Something to understand.</em></p>
+            <p className={s.say} data-show="0.523 0.57">In 2004, I got my IBM PC.</p>
+            <p className={`${s.say} ${s.sayBig}`} data-show="0.594 0.66">Not just something to use. <em>Something to understand.</em></p>
           </section>
 
           {/* ───────── 05 — Mix. Edit. Experiment. Repeat. (prototype art) ───────── */}
