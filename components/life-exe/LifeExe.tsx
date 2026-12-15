@@ -103,6 +103,8 @@ export function LifeExe() {
         const o = Math.min(clamp((p - a) / FADE + 1), clamp((b - p) / FADE + (b >= 1 ? 1 : 0)));
         el.style.opacity = o.toFixed(3);
         el.style.visibility = o > 0.001 ? "visible" : "hidden";
+        const on = o > 0.3 ? "1" : "0";
+        if (el.dataset.on !== on) el.dataset.on = on;
       }
       for (const { el, a, b } of ts) el.style.setProperty("--t", clamp((p - a) / (b - a)).toFixed(4));
       let ch = 0;
@@ -241,8 +243,8 @@ export function LifeExe() {
               </p>
             </div>
 
-            <p className={s.say} data-show="0.2 0.258">School. Cartoons. Cycling with friends.</p>
-            <p className={`${s.say} ${s.sayBig}`} data-show="0.282 0.36">I didn&apos;t know what design was. <em>I was just curious.</em></p>
+            <p className={s.say} data-show="0.2 0.258">School, cartoons, cycling till the streetlights came on.</p>
+            <p className={`${s.say} ${s.sayBig}`} data-show="0.282 0.36">Didn&apos;t know the word &lsquo;design&rsquo; yet. <em>Just knew I liked making things.</em></p>
 
             <div className={s.garage} role="group" aria-label="Switch the ride">
               {(Object.keys(VEHICLES) as VehicleId[]).map((v) => (
@@ -278,7 +280,7 @@ export function LifeExe() {
                 </div>
               </div>
             </div>
-            <p className={s.say} data-show="0.372 0.46">Then the screen became <em>a window.</em></p>
+            <p className={s.say} data-show="0.372 0.46">The TV was my first window to the world. <em>Also my first fight over the remote.</em></p>
           </section>
 
           {/* ───────── 04 — 2004, the computer (prototype art, being replaced) ───────── */}
@@ -314,8 +316,8 @@ export function LifeExe() {
                 <span className={s.led} data-show="0.566 1" />
               </button>
             </div>
-            <p className={s.say} data-show="0.523 0.57">In 2004, I got my IBM PC.</p>
-            <p className={`${s.say} ${s.sayBig}`} data-show="0.594 0.66">Not just something to use. <em>Something to understand.</em></p>
+            <p className={s.say} data-show="0.523 0.57">2004. An IBM PC came home. <em>Best day ever.</em></p>
+            <p className={`${s.say} ${s.sayBig}`} data-show="0.594 0.66">I didn&apos;t want to just use it. <em>I wanted to know how it worked.</em></p>
           </section>
 
           {/* ───────── 05 — Mix. Edit. Experiment. Repeat. (prototype art) ───────── */}
@@ -329,7 +331,7 @@ export function LifeExe() {
             <h2 className={s.mixTitle} data-show="0.736 0.98" aria-label="Mix. Edit. Experiment. Repeat.">
               <span>Mix.</span><span>Edit.</span><span>Experiment.</span><span>Repeat.</span>
             </h2>
-            <p className={`${s.say} ${s.sayUni}`} data-show="0.76 0.84">Malayalam dance scenes. <em>Michael Jackson</em> on top.</p>
+            <p className={`${s.say} ${s.sayUni}`} data-show="0.76 0.84">I swapped music in Malayalam movie dance scenes. <em>Sometimes Michael Jackson.</em> It worked. Mostly.</p>
             <div className={s.timeline} data-show="0.767 0.98" aria-hidden="true">
               <span className={s.tlLabel}>REMIX_A_MEMORY.wmv</span>
               <div className={s.tlTrack}><i /><i /><i /><i /><i /></div>
@@ -345,8 +347,8 @@ export function LifeExe() {
 
       <section id="ai" className={s.aiSec} aria-label="Chapter 07: Imagination, unlocked">
         <span className={s.pixel}>07 · imagination, unlocked</span>
-        <h2 className={s.aiTitle}>I always had the ideas.<br /><em>Some needed more hands.</em></h2>
-        <p className={s.aiLead}>Developers, animators, 3D artists, friends, colleagues. Collaboration shaped who I am. Then the tools changed, and the distance between an idea and a working thing got shorter. The judgement and the curiosity are still mine.</p>
+        <h2 className={s.aiTitle}>Ideas were never the problem.<br /><em>Hands were.</em></h2>
+        <p className={s.aiLead}>For years I needed developers, animators, 3D folks and very patient friends to bring my ideas to life. They made me better. Now the tools have caught up, and I can build more of it myself. The taste and the curiosity? Still homemade.</p>
         <ol className={s.aiGrid}>
           {([
             ["/images/life-exe/polaroid-03.webp", "/images/life-exe/head-age-09.webp", "An old album photo", "a character that rides through this page"],
@@ -360,13 +362,13 @@ export function LifeExe() {
             </li>
           ))}
         </ol>
-        <p className={s.aiEnd}>This website is one of those experiments.</p>
+        <p className={s.aiEnd}>This website? Yep. One of those experiments.</p>
       </section>
       {/* ───────── closing ───────── */}
       <section className={`${s.next} ${s.nextStatic}`} id="closing" aria-label="Same kid, bigger playground">
         <p className={s.pixel}>07 · no final level</p>
         <h2 className={s.closing}>Same kid.<br /><em>Bigger playground.</em></h2>
-        <p className={s.closingSub}>The tools have changed. The curiosity hasn&apos;t.</p>
+        <p className={s.closingSub}>The tools changed. The kid didn&apos;t. Thanks for scrolling all the way. Let&apos;s make something together.</p>
         <div className={s.actions}>
           <Link href="/work" className={s.btnPrimary}>Explore the work</Link>
           <a href="/#play" className={s.btnGhost}>Play Don&apos;t Pull Me</a>
@@ -413,7 +415,7 @@ export function LifeExe() {
             <h3>Channel surfing</h3>
             <p>Cartoons after school on the Onida at home: SWAT Kats, Dexter&apos;s Laboratory, Tom and Jerry. Shaktimaan and Jai Hanuman. Malayalam cinema like Rajamanikyam. Games like Road Rash, Super Mario, Need for Speed: Most Wanted and GTA: Vice City.</p>
             <h3>The computer that changed everything</h3>
-            <p>In 2004, I got my IBM PC. I didn&apos;t realise it then, but that computer would change the direction of my life. It wasn&apos;t just something I wanted to use. It was something I wanted to understand.</p>
+            <p>2004. An IBM PC came home. <em>Best day ever.</em> I didn&apos;t realise it then, but that computer would change the direction of my life. It wasn&apos;t just something I wanted to use. It was something I wanted to understand.</p>
             <h3>Mix. Edit. Experiment. Repeat.</h3>
             <p>I started experimenting with music and video. I would take dance sequences from old Malayalam movies and replace their music with English tracks, sometimes Michael Jackson. I wanted to see how different music could completely change the feeling of a scene.</p>
             <h3>Curiosity becomes a career</h3>
@@ -422,7 +424,7 @@ export function LifeExe() {
             <p>Around 2013–14 I joined GDS, a healthcare startup that became my real college. I started in social media, moved into QA and led the QA team. QA taught me how users think, what they expect and where they get stuck. It is my base. Around 2016–17 I asked the CTO if I could design a new app. He said yes without a second thought. That was my first UI project: Photoshop, PNG exports and Marvel prototypes, and design became part of the process. I was one of the early Figma beta users and brought Figma in, and designed many products there until 2020.</p>
             <p>In 2020 I started my own company, Legendary Studios. It didn't go the way I hoped. At Logic Plum, Polaris began as a freelance prototype that helped them raise $5M; I joined and built their product design team over two years. At P2D I spent 1.5 years building their India design team. Now at SpeedRadio, a social app for one-minute audio, I'm the primary designer: from abstract ideas to prototypes, user tests and shipped designs, plus a video ad engine for reels and a full brand revamp.</p>
             <h3>Imagination, unlocked</h3>
-            <p>I always had ideas. Some needed more hands: developers, animators, 3D artists, friends and colleagues, and that collaboration shaped me. Now the tools have shortened the distance between an idea and a working thing. This website is one of those experiments.</p>            <p><em>Same kid. Bigger playground. The tools have changed. The curiosity hasn&apos;t.</em></p>
+            <p>I always had ideas. Some needed more hands: developers, animators, 3D artists, friends and colleagues, and that collaboration shaped me. Now the tools have shortened the distance between an idea and a working thing. This website? Yep. One of those experiments.</p>            <p><em>Same kid. Bigger playground. The tools changed. The kid didn&apos;t. Thanks for scrolling all the way. Let&apos;s make something together.</em></p>
           </div>
         </div>
       )}

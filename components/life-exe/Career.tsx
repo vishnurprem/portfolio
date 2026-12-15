@@ -12,18 +12,18 @@ import s from "./life.module.css";
 type Stop = { year: string; role: string; place?: string; line: string; img?: string; img2?: string; pos?: string; link?: string; tone: string };
 
 const STOPS: Stop[] = [
-  { year: "2004 →", role: "Taking things apart", line: "Learning Photoshop. Understanding how systems work, and how creativity can be made.", img: "/images/life-exe/ref/ibm.webp", tone: "cream" },
-  { year: "College", role: "Mechanical engineering", place: "Kerala", line: "Posters for our mech fests. Short films: I edited, directed and acted.", img: "/images/life-exe/career/college-bike.webp", tone: "yellow" },
-  { year: "After college", role: "The bike", line: "Finally, my own bike. Long rides, including all the way to Bangalore.", img: "/images/life-exe/career/karizma.webp", img2: "/images/life-exe/career/karizma-road.webp", tone: "pink" },
-  { year: "2012", role: "Social media marketing executive", place: "Phykon · Technopark", line: "First job. Websites in WordPress, HTML and CSS with animations. How marketing, print and ads really work.", tone: "cyan" },
-  { year: "2013", role: "Social media, Intel India", place: "MRM McCann · Bangalore", line: "Account management and strategy for Intel India.", tone: "cream" },
-  { year: "c. 2013–14", role: "Marketing → QA → QA lead", place: "GDS · healthcare startup", line: "My real college. QA taught me how users think, what they expect, where they get stuck. QA is my base.", tone: "yellow" },
-  { year: "c. 2016–17", role: "“Can I design this?”", place: "GDS", line: "I asked the CTO. He said yes without a second thought. My first UI: Photoshop → PNG → Marvel prototypes. Design entered the process.", tone: "pink" },
-  { year: "Figma beta", role: "Bringing Figma in", place: "GDS · till 2020", line: "One of the early Figma beta users. XD was too costly; Figma was free. Everything changed. Many products shipped.", tone: "cyan" },
-  { year: "2020", role: "Legendary Studios", place: "my own company", line: "I started my own studio. It didn't go the way I hoped, and I learned a lot.", img: "/images/life-exe/career/now-hike.webp", pos: "50% 38%", tone: "cream" },
-  { year: "Logic Plum", role: "Built the product design team", place: "2 years", line: "Polaris began as a freelance prototype that helped them raise $5M. Then I joined and built the team. A family.", img: "/images/work/polaris/hero.webp", link: "/work/polaris", tone: "yellow" },
-  { year: "P2D", role: "Built the India design team", place: "1.5 years", line: "Setting up a design team in India from the ground up.", img: "/images/life-exe/career/now-3.webp", pos: "50% 26%", tone: "pink" },
-  { year: "SpeedRadio", role: "Primary designer", place: "1.5 years · now", line: "A social app for 1-minute audio. Abstract idea → prototype → user tests → shipped. Plus a video ad engine for reels and a full brand revamp.", img: "/images/work/speedradio/hero-v2.webp", link: "/work/speedradio", tone: "cyan" },
+  { year: "2004 →", role: "Poking at everything", line: "Taught myself Photoshop. Clicked every button just to see what it did. Nothing exploded. Mostly.", img: "/images/life-exe/ref/ibm.webp", tone: "cream" },
+  { year: "College", role: "Mechanical engineering", place: "Kerala", line: "Studied engines. Secretly made posters for our mech fests and short films, where I edited, directed and acted. Budget: zero. Fun: a lot.", img: "/images/life-exe/career/college-bike.webp", tone: "yellow" },
+  { year: "After college", role: "The bike", line: "Finally, my own bike. Freedom had two wheels and a fuel bill.", img: "/images/life-exe/career/karizma.webp", img2: "/images/life-exe/career/karizma-road.webp", tone: "pink" },
+  { year: "2012", role: "First job!", place: "Phykon · Technopark", line: "Social media marketing by day. Building websites in WordPress, HTML and CSS by night, because why not.", tone: "cyan" },
+  { year: "2013", role: "Hello, Bangalore", place: "MRM McCann", line: "Ran social media and strategy for Intel India. Big brand, small me, lots of learning.", tone: "cream" },
+  { year: "c. 2013–14", role: "Where it all clicked", place: "GDS · healthcare startup", line: "Came in for marketing, fell into QA, ended up leading it. Breaking apps taught me how people actually use them. Still my secret weapon.", tone: "yellow" },
+  { year: "c. 2016–17", role: "“Can I design this?”", place: "GDS", line: "A new app came in. I asked the CTO. He said yes before I could get nervous. My first real UI, made in Photoshop and clicked together in Marvel.", tone: "pink" },
+  { year: "Figma beta", role: "Then came Figma", place: "GDS · till 2020", line: "Got in on the beta. It was free, it was magic, and we never looked back. Lots of products later...", tone: "cyan" },
+  { year: "2020", role: "Legendary Studios", place: "my own company", line: "Started my own company. It didn't work out. Turns out failing is also a very good teacher, just a strict one.", img: "/images/life-exe/career/now-hike.webp", pos: "50% 38%", tone: "cream" },
+  { year: "Logic Plum", role: "From freelance to family", place: "Logic Plum · 2 years", line: "My Polaris prototype helped them raise $5M. So they asked me to stay. I built a design team, and we became family.", img: "/images/work/polaris/hero.webp", link: "/work/polaris", tone: "yellow" },
+  { year: "P2D", role: "Building teams", place: "P2D · 1.5 years", line: "Set up their India design team from scratch. Hired people I'd happily work with again.", img: "/images/life-exe/career/now-3.webp", pos: "50% 26%", tone: "pink" },
+  { year: "SpeedRadio", role: "Right now", place: "SpeedRadio", line: "Designing a social app for one-minute audio stories, from a fuzzy idea to shipped. Also built a video ad engine and gave the brand a makeover.", img: "/images/work/speedradio/hero-v2.webp", link: "/work/speedradio", tone: "cyan" },
 ];
 
 export function Career() {
@@ -71,7 +71,7 @@ export function Career() {
           ))}
           <li className={s.stopEnd}>
             <img src="/images/life-exe/career/now-2.webp" alt="Vishnu today" />
-            <p className={s.hand}>marketing → QA → product → design → design leadership</p>
+            <p className={s.hand}>marketing → QA → design → leading design. not a straight line, but a fun one.</p>
           </li>
         </ol>
       </section>
