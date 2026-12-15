@@ -323,6 +323,7 @@ export function LifeExe() {
           {/* ───────── 05 — Mix. Edit. Experiment. Repeat. (prototype art) ───────── */}
           <section className={s.universe} data-show="0.721 1" data-t="0.721 1" aria-label="Chapter 05: Mix. Edit. Experiment. Repeat.">
             <div className={s.psy} aria-hidden="true" />
+            <figure className={s.remixGif} data-show="0.74 0.98" aria-hidden="true"><img src="/images/life-exe/ref/malayalam-dance.gif" alt="" /><figcaption>now playing: <b>Michael Jackson</b></figcaption></figure>
             <div className={s.collageU} aria-hidden="true">
               {([["winamp", 6, 10, -6, 1.1], ["moviemaker", 58, 6, 5, 1], ["k300i", 4, 52, -10, 0.8], ["walkman", 30, 60, 8, 0.85], ["cd-walkman", 70, 54, -4, 0.9], ["kodak", 44, 30, 6, 0.75], ["yashica", 18, 32, -3, 0.7], ["headphones", 80, 26, 10, 0.75], ["dialup", 86, 64, -8, 0.6]] as const).map(([k, x, y, r, z], i) => (
                 <img key={k} src={`/images/life-exe/ref/${k}.webp`} alt="" className={s.uObj} style={{ left: `${x}%`, top: `${y}%`, ["--r" as string]: `${r}deg`, ["--z" as string]: z, ["--i" as string]: i }} />
