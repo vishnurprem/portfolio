@@ -4,6 +4,7 @@ import { profile } from "@/content/profile";
 import { RevealObserver, SketchNav } from "@/components/sketch/SketchChrome";
 import { ServiceWorker } from "@/components/sketch/Offline";
 import { CoffeeBot } from "@/components/sketch/CoffeeBot";
+import { PortalShift } from "@/components/sketch/PortalLink";
 import styles from "@/components/sketch/shell.module.css";
 
 /* Handwriting is used only for small notes and kickers. */
@@ -74,6 +75,7 @@ export default function SketchLayout({ children }: { children: React.ReactNode }
       <RevealObserver />
       <ServiceWorker />
       <CoffeeBot />
+      <PortalShift />
     </div>
   );
 }
