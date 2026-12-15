@@ -373,7 +373,7 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
       scrGroup.localToWorld(wsDeep.set(0, 0, -LEN + 1));
 
       // idle 3/4 view, cabinet sits right of centre (centre on portrait)
-      const idleLook = portrait ? new THREE.Vector3(0.1, 0.5, 0) : new THREE.Vector3(-0.85, 0.98, 0);
+      const idleLook = portrait ? new THREE.Vector3(0.3, 0.5, 0) : new THREE.Vector3(-0.85, 0.98, 0);
       const idlePos = (portrait ? new THREE.Vector3(-0.9, 1.1, 4.2) : new THREE.Vector3(-1.55, 1.42, 3.7)).sub(idleLook).multiplyScalar(Math.max(1, (portrait ? 1.0 : 1.1) / camera.aspect)).add(idleLook);
       idlePos.x += look.x * 0.12 * (1 - approach);
       idlePos.y += look.y * 0.08 * (1 - approach);
