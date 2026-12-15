@@ -484,3 +484,4 @@
 .mouse i { position: absolute; left: 50%; top: .35rem; width: 4px; height: .55rem; margin-left: -2px; border-radius: 2px; background: var(--pink); animation: wheel 1.4s ease-in-out infinite; }
 @keyframes wheel { 0% { opacity: 0; translate: 0 0; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0 .9rem; } }
 @media (prefers-reduced-motion: reduce) { .mouse i { animation: none; } }
+.stopPhoto img { object-position: 50% 12%; }
