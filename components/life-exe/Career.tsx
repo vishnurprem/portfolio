@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import s from "./life.module.css";
+import { Patch } from "./Patch";
 
 /**
  * Chapter 06 · Curiosity becomes a career. A sideways-scrolling collage road, driven by
@@ -51,6 +52,12 @@ export function Career() {
         <div className={s.careerHead}>
           <span className={s.pixel}>06 · curiosity becomes a career</span>
           <h2>Never a <em>straight line.</em></h2>
+        </div>
+        <div className={s.patches}>
+          <span><Patch big="2012" small="MAKING THINGS" ribbon="SINCE" fill="#7a1631" edge="#ffb300" tilt={-8} /></span>
+          <span><Patch big="QA" small="TRAINED EYE" fill="#1d4ed8" edge="#00e5ff" shape="shield" tilt={6} /></span>
+          <span><Patch big="FIGMA" small="BETA KID" fill="#12042e" edge="#ff4fa3" shape="blob" tilt={-4} /></span>
+          <span><Patch big="$5M" small="ONE PROTOTYPE" ribbon="POLARIS" fill="#0f5132" edge="#ffd43b" tilt={9} /></span>
         </div>
         <div className={s.careerRoad} aria-hidden="true" />
         <ol className={s.careerStrip}>
