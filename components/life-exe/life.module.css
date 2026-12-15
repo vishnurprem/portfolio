@@ -563,3 +563,14 @@
 .universe:has(.uObj:hover, .uObj:focus-visible) .collageU { z-index: 12; }
 .universe:has(.uObj:hover, .uObj:focus-visible) .say { opacity: .25 !important; filter: blur(1.5px); transition: opacity .3s, filter .3s; }
 .uObj { transform-origin: 50% 30%; }
+
+/* synthwave set behind the 3D cabinet */
+.portal3d { background:
+  linear-gradient(180deg, transparent 0 calc(34% - 1px), transparent 34%),
+  radial-gradient(rgba(255,255,255,.6) 1px, transparent 1.3px) 0 0 / 60px 60px,
+  linear-gradient(#12042e 0%, #3b0f6b 40%, #8a1f8f 62%, #e0408a 74%, #12042e 74.2%); }
+.portal3d::before { content: ""; position: absolute; left: 48%; top: 30%; width: 18vmin; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: linear-gradient(#ffe14d, #ff6a1f 60%, #ff2fb3); mask: repeating-linear-gradient(#000 0 9%, transparent 9% 12%); filter: drop-shadow(0 0 30px #ff6a1f); }
+.intro .hand, .intro .portalSub, .intro .scrollCue { color: #fff; text-shadow: 2px 2px 0 #12042e; }
+.intro .portalTitle { color: #fff; }
+.intro .tape { opacity: .35; }

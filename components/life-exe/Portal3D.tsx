@@ -103,7 +103,7 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
     if (!el) return;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     } catch {
       onReady?.(false);
       return;
@@ -118,7 +118,7 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
 
     const scene = new THREE.Scene();
     const cream = new THREE.Color("#fbf6ea");
-    scene.background = cream.clone();
+    scene.background = null;
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
@@ -146,17 +146,17 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
     grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
     grain.repeat.set(3, 3);
     const sideArt = canvasTex(1024, 1024, (g) => {
-      g.fillStyle = "#111"; g.fillRect(0, 0, 1024, 1024);
+      const sg = g.createLinearGradient(0, 0, 0, 1024); sg.addColorStop(0, "#3a0f6b"); sg.addColorStop(1, "#14052e"); g.fillStyle = sg; g.fillRect(0, 0, 1024, 1024);
       const bands = PAL;
-      bands.forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, 620 + i * 46); g.lineTo(1024, 300 + i * 46); g.lineTo(1024, 336 + i * 46); g.lineTo(0, 656 + i * 46); g.fill(); });
-      g.fillStyle = "#ffd43b"; g.font = "bold 120px monospace"; g.save(); g.translate(120, 930); g.rotate(-0.3); g.fillText("LIFE.EXE", 0, 0); g.restore();
+      void bands; ["#ffb300", "#ff6a3d", "#ff2fb3"].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 34; g.beginPath(); for (let x = 0; x <= 1024; x += 16) { const y = 560 + i * 60 + Math.sin(x / 90 + i) * 40; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); });
+      g.fillStyle = "#00e5ff"; g.font = "bold 120px monospace"; g.save(); g.translate(120, 930); g.rotate(-0.3); g.fillText("LIFE.EXE", 0, 0); g.restore();
       g.fillStyle = "rgba(255,255,255,.06)"; for (let y = 0; y < 1024; y += 6) g.fillRect(0, y, 1024, 2);
     });
     sideArt.wrapS = sideArt.wrapT = THREE.RepeatWrapping;
     sideArt.repeat.set(1.45, 0.56);
     sideArt.offset.set(0.45, 0);
     const matSide = new THREE.MeshPhysicalMaterial({ map: sideArt, roughness: 0.42, roughnessMap: grain, clearcoat: 0.6, clearcoatRoughness: 0.35 });
-    const matShell = new THREE.MeshPhysicalMaterial({ color: "#121214", roughness: 0.35, roughnessMap: grain, clearcoat: 0.8, clearcoatRoughness: 0.25 });
+    const matShell = new THREE.MeshPhysicalMaterial({ color: "#2b0d52", roughness: 0.3, roughnessMap: grain, clearcoat: 0.8, clearcoatRoughness: 0.25 });
     const cabinet = new THREE.Mesh(body, [matSide, matShell]);
     cab.add(cabinet);
 
@@ -164,20 +164,21 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
     const edgePts = profile.getPoints().map((p) => new THREE.Vector3(0, p.y, p.x));
     edgePts.push(edgePts[0].clone());
     for (const sx of [W / 2 + 0.013, -W / 2 - 0.013]) {
-      const trim = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePts, false, "catmullrom", 0.0), 200, 0.009, 6), new THREE.MeshStandardMaterial({ color: "#ffd43b", roughness: 0.3, metalness: 0.1 }));
+      const trim = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePts, false, "catmullrom", 0.0), 200, 0.009, 6), new THREE.MeshStandardMaterial({ color: "#ff4fa3", emissive: "#ff2fb3", emissiveIntensity: 1.6, roughness: 0.3, toneMapped: false }));
       trim.position.x = sx;
       cab.add(trim);
     }
 
     // marquee: back-lit sign
     const marqueeTex = canvasTex(1024, 300, (g) => {
-      const gr = g.createLinearGradient(0, 0, 1024, 0);
-      gr.addColorStop(0, "#ff4fa3"); gr.addColorStop(0.5, "#ffd43b"); gr.addColorStop(1, "#00e5ff");
-      g.fillStyle = gr; g.fillRect(0, 0, 1024, 300);
-      g.fillStyle = "rgba(0,0,0,.18)"; for (let x = -300; x < 1024; x += 60) { g.beginPath(); g.moveTo(x, 300); g.lineTo(x + 300, 0); g.lineTo(x + 320, 0); g.lineTo(x + 20, 300); g.fill(); }
+      g.fillStyle = "#07031a"; g.fillRect(0, 0, 1024, 300);
+      for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .9})`; g.fillRect(Math.random() * 1024, Math.random() * 300, 2, 2); }
+      const pl = g.createRadialGradient(900, 80, 5, 900, 80, 60); pl.addColorStop(0, "#ffe08a"); pl.addColorStop(1, "#ff6a3d"); g.fillStyle = pl; g.beginPath(); g.arc(900, 90, 52, 0, 7); g.fill();
+      g.strokeStyle = "#ffd43b"; g.lineWidth = 6; g.beginPath(); g.ellipse(900, 90, 95, 18, -.3, 0, 7); g.stroke();
+      const gr = g.createLinearGradient(0, 70, 0, 210); gr.addColorStop(0, "#ffe14d"); gr.addColorStop(1, "#ff6a1f");
       g.font = "900 118px 'Arial Black', Impact, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.lineWidth = 18; g.strokeStyle = "#141414"; g.strokeText("TIME MACHINE", 512, 140); g.fillStyle = "#fff"; g.fillText("TIME MACHINE", 512, 140);
-      g.font = "bold 34px monospace"; g.fillStyle = "#141414"; g.fillText("LIFE.EXE · THE CURIOUS KID · 1P", 512, 255);
+      g.lineWidth = 14; g.strokeStyle = "#5a0f8a"; g.strokeText("TIME MACHINE", 512, 140); g.fillStyle = gr; g.fillText("TIME MACHINE", 512, 140);
+      g.font = "bold 34px monospace"; g.fillStyle = "#00e5ff"; g.fillText("LIFE.EXE · THE CURIOUS KID · 1P", 512, 255);
     });
     const marquee = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.04, 0.23), new THREE.MeshBasicMaterial({ map: marqueeTex, toneMapped: false }));
     marquee.position.set(0, 1.66, 0.047);
@@ -220,7 +221,7 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
     panel.rotation.x = 0.12;
     cab.add(panel);
     const deckTex = canvasTex(1024, 256, (g) => {
-      g.fillStyle = "#1b1b1f"; g.fillRect(0, 0, 1024, 256);
+      g.fillStyle = "#1a0838"; g.fillRect(0, 0, 1024, 256); ["#ffb300", "#ff2fb3"].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 12; g.beginPath(); for (let x = 0; x <= 1024; x += 16) { const y = 150 + i * 34 + Math.sin(x / 70 + i) * 16; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); });
       g.fillStyle = "#ffd43b"; g.fillRect(0, 0, 1024, 10);
       g.font = "bold 30px monospace"; g.fillStyle = "#ffd43b"; g.fillText("1P", 60, 220); g.fillStyle = "#777"; g.fillText("PUSH TO REMEMBER", 560, 225);
     });
@@ -262,6 +263,28 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.set(0, 0.001, -0.25);
     cab.add(shadow);
+
+    // neon grid floor, fading into the distance
+    const floorMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform float uTime; varying vec3 vW;
+        float line(float v, float w){ float d = abs(fract(v) - .5); return smoothstep(w, 0., .5 - d); }
+        void main(){
+          vec2 p = vW.xz * 2.;
+          float g = max(line(p.x, .05), line(p.y + uTime * .25, .05));
+          float d = length(vW.xz - vec2(0., -.3));
+          float fade = smoothstep(9., 1.2, d);
+          vec3 c = mix(vec3(1., .31, .64), vec3(0., .9, 1.), smoothstep(0., 8., d));
+          float glow = smoothstep(2.5, 0., d) * .25;
+          gl_FragColor = vec4(c * (g + glow), (g * .9 + glow) * fade);
+        }`,
+    });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.002;
+    scene.add(floor);
 
     // lights
     scene.add(new THREE.HemisphereLight("#fff7e6", "#c9b8a6", 0.5));
@@ -402,12 +425,14 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
       screenMat.uniforms.uOpen.value = seg(t, 0.46, 0.54);
       tunnel.visible = t > 0.4;
       tunnelMat.uniforms.uTime.value = time;
+      floorMat.uniforms.uTime.value = time;
+      floor.visible = t < 0.5;
       tunnelMat.uniforms.uTravel.value = travel;
       tunnelMat.uniforms.uWarm.value = seg(t, 0.8, 1);
       glow.intensity = energy * 3;
       glassMat.opacity = 0.12 * (1 - seg(t, 0.3, 0.46));
       glass.visible = glassMat.opacity > 0.001;
-      scene.background = cream.clone().lerp(new THREE.Color("#120428"), seg(t, 0.25, 0.5));
+      scene.background = t > 0.3 ? new THREE.Color("#120428") : null;
 
       // hover feedback while idle
       const wantHover = t < 0.05 && hitCabinet() ? 1 : 0;
