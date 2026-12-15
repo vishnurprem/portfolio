@@ -30,7 +30,8 @@ export const CHAPTERS = [
   { id: "04", name: "2004 · the computer", at: 0.512 },
   { id: "05", name: "Mix. Edit. Experiment. Repeat.", at: 0.76 },
   { id: "06", name: "Curiosity becomes a career", at: 1.01 },
-  { id: "07", name: "No final level", at: 1.2 },
+  { id: "07", name: "Imagination, unlocked", at: 1.15 },
+  { id: "08", name: "No final level", at: 1.2 },
 ] as const;
 
 const PORTAL_END = 0.2;
@@ -108,7 +109,9 @@ export function LifeExe() {
       CHAPTERS.forEach((c, i) => { if (p >= c.at - 0.001) ch = i; });
       const ce = document.getElementById("career"), cl = document.getElementById("closing");
       if (ce && ce.getBoundingClientRect().top <= 1) ch = 6;
-      if (cl && cl.getBoundingClientRect().top < window.innerHeight * 0.5) ch = 7;
+      const ai = document.getElementById("ai");
+      if (ai && ai.getBoundingClientRect().top < window.innerHeight * 0.5) ch = 7;
+      if (cl && cl.getBoundingClientRect().top < window.innerHeight * 0.5) ch = 8;
       if (ch !== lastCh) { lastCh = ch; setChapter(ch); }
       setProgress(p);
       setOverall(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight));
@@ -123,7 +126,7 @@ export function LifeExe() {
   const goTo = useCallback((at: number) => {
     const root = track.current;
     if (!root) return;
-    const el = at > 1.1 ? document.getElementById("closing") : at > 1 ? document.getElementById("career") : null;
+    const el = at > 1.18 ? document.getElementById("closing") : at > 1.1 ? document.getElementById("ai") : at > 1 ? document.getElementById("career") : null;
     const top = el ? el.offsetTop : root.offsetTop + at * (root.offsetHeight - window.innerHeight);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: top + 2, behavior: still ? "auto" : "smooth" });
@@ -343,6 +346,25 @@ export function LifeExe() {
 
       <Career />
 
+      <section id="ai" className={s.aiSec} aria-label="Chapter 07: Imagination, unlocked">
+        <span className={s.pixel}>07 · imagination, unlocked</span>
+        <h2 className={s.aiTitle}>I always had the ideas.<br /><em>Some needed more hands.</em></h2>
+        <p className={s.aiLead}>Developers, animators, 3D artists, friends, colleagues. Collaboration shaped who I am. Then the tools changed, and the distance between an idea and a working thing got shorter. The judgement and the curiosity are still mine.</p>
+        <ol className={s.aiGrid}>
+          {([
+            ["/images/life-exe/polaroid-03.webp", "/images/life-exe/head-age-09.webp", "An old album photo", "a character that rides through this page"],
+            ["/images/life-exe/ref/console.webp", "", "A cartridge-console memory", "Don't Pull Me, a game you can play", "/#play"],
+            ["/images/life-exe/ref/moviemaker.webp", "/images/work/speedradio/hero-v2.webp", "Movie Maker experiments", "a video ad engine for SpeedRadio", "/work/speedradio"],
+          ] as const).map(([a, b, from, to, href]) => (
+            <li key={from} className={s.aiPair}>
+              <span className={s.aiFrom}><img src={a} alt="" loading="lazy" /><i>{from}</i></span>
+              <span className={s.aiArrow} aria-hidden="true">→</span>
+              <span className={s.aiTo}>{b ? <img src={b} alt="" loading="lazy" /> : <b className={s.aiPlay}>▶ PLAY</b>}<i>{href ? <a href={href}>{to}</a> : to}</i></span>
+            </li>
+          ))}
+        </ol>
+        <p className={s.aiEnd}>This website is one of those experiments.</p>
+      </section>
       {/* ───────── closing ───────── */}
       <section className={`${s.next} ${s.nextStatic}`} id="closing" aria-label="Same kid, bigger playground">
         <p className={s.pixel}>07 · no final level</p>
@@ -397,7 +419,13 @@ export function LifeExe() {
             <p>In 2004, I got my IBM PC. I didn&apos;t realise it then, but that computer would change the direction of my life. It wasn&apos;t just something I wanted to use. It was something I wanted to understand.</p>
             <h3>Mix. Edit. Experiment. Repeat.</h3>
             <p>I started experimenting with music and video. I would take dance sequences from old Malayalam movies and replace their music with English tracks, sometimes Michael Jackson. I wanted to see how different music could completely change the feeling of a scene.</p>
-            <p><em>Same kid. Bigger playground. The tools have changed. The curiosity hasn&apos;t.</em></p>
+            <h3>Curiosity becomes a career</h3>
+            <p>After 2004 I kept learning Photoshop and how systems work. In college I studied mechanical engineering, designed posters for our mech fests, and edited, directed and acted in short films. After college I got my own bike.</p>
+            <p>In 2012 I started my first job at Ficon in Technopark as a social media marketing executive, building websites in WordPress, HTML and CSS, and learning how marketing, print and ads work. In 2013 I moved to Bangalore to join MRM McCann, handling social media account management and strategy for Intel India.</p>
+            <p>Around 2013–14 I joined GDS, a healthcare startup that became my real college. I started in social media, moved into QA and led the QA team. QA taught me how users think, what they expect and where they get stuck. It is my base. Around 2016–17 I asked the CTO if I could design a new app. He said yes without a second thought. That was my first UI project: Photoshop, PNG exports and Marvel prototypes, and design became part of the process. I was one of the early Figma beta users and brought Figma in, and designed many products there until 2020.</p>
+            <p>In 2020 I started my own company, Legendary Studios. It didn't go the way I hoped. At Logic Plum, Polaris began as a freelance prototype that helped them raise $5M; I joined and built their product design team over two years. At P2D I spent 1.5 years building their India design team. Now at SpeedRadio, a social app for one-minute audio, I'm the primary designer: from abstract ideas to prototypes, user tests and shipped designs, plus a video ad engine for reels and a full brand revamp.</p>
+            <h3>Imagination, unlocked</h3>
+            <p>I always had ideas. Some needed more hands: developers, animators, 3D artists, friends and colleagues, and that collaboration shaped me. Now the tools have shortened the distance between an idea and a working thing. This website is one of those experiments.</p>            <p><em>Same kid. Bigger playground. The tools have changed. The curiosity hasn&apos;t.</em></p>
           </div>
         </div>
       )}
