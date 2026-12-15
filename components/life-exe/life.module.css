@@ -560,3 +560,6 @@
 .remixPair .remixGif:hover, .remixPair .remixGif:focus-visible { scale: 1.3; z-index: 3; }
 .universe:has(.remixGif:hover) .uObj, .universe:has(.remixGif:hover) .mixTitle { opacity: .28; filter: blur(1.5px) grayscale(.5); }
 .remixPair:has(.remixGif:hover) .remixGif:not(:hover) { opacity: .5; scale: .9; }
+.universe:has(.uObj:hover, .uObj:focus-visible) .collageU { z-index: 12; }
+.universe:has(.uObj:hover, .uObj:focus-visible) .say { opacity: .25 !important; filter: blur(1.5px); transition: opacity .3s, filter .3s; }
+.uObj { transform-origin: 50% 30%; }
