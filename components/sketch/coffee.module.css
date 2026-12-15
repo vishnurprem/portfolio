@@ -215,3 +215,16 @@
 /* black arcade button, the partner of the yellow Brewbot one */
 .arcadeDark { composes: perchButton; background: #0b0b0b; color: #fff; box-shadow: 4px 4px 0 #ffd43b; text-decoration: none; }
 .arcadeDark:hover { background: #2b2b2b; }
+
+/* ---- arrival: hidden below, behind the black frame, until the screen frame is in ---- */
+.launcher:not([data-arrived]) { z-index: 99; translate: 0 calc(100% + var(--bz, 16px) + .5rem); pointer-events: none; }
+.launcher:not([data-arrived]) .peek, .launcher[data-arrived="rising"] .peek { display: none; }
+.launcher[data-arrived="rising"] { z-index: 99; pointer-events: none; animation: rise .9s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes rise {
+  0% { translate: 0 calc(100% + var(--bz, 16px) + .5rem); }
+  55% { translate: 0 -.9rem; }
+  100% { translate: 0 0; }
+}
+.launcher[data-arrived="rising"] .botSvg { animation: peekUp .9s ease-out both; }
+@keyframes peekUp { 0%, 40% { transform: translateY(.45rem) rotate(0); } 60% { transform: translateY(.45rem) rotate(-8deg); } 80% { transform: translateY(.45rem) rotate(6deg); } 100% { transform: translateY(.45rem) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .launcher[data-arrived="rising"] { animation: none; translate: none; } }
