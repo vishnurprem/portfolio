@@ -318,3 +318,6 @@ html.portal-out main, html.portal-out header { transform: scale(.82) rotate(-4de
 .portal-arrive { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
   background: radial-gradient(circle, transparent 0 30%, #7b2ff7 45%, #12042e 70%); animation: portalLand 1.1s cubic-bezier(.2,.8,.2,1) forwards; }
 @keyframes portalLand { from { opacity: 1; scale: 1; } 60% { opacity: .9; } to { opacity: 0; scale: 3; } }
+/* arrival: the warp light clears to reveal the Time Machine (no second vortex) */
+.portal-arrive { background: radial-gradient(circle, #fff 0 20%, #ffe14d 40%, #ff2fb3 70%, #7b2ff7); animation: portalLand2 .8s ease-out forwards; }
+@keyframes portalLand2 { from { opacity: 1; } to { opacity: 0; } }
