@@ -15,7 +15,7 @@ const STOPS: Stop[] = [
   { year: "2004 →", role: "Taking things apart", line: "Learning Photoshop. Understanding how systems work, and how creativity can be made.", img: "/images/life-exe/ref/ibm.webp", tone: "cream" },
   { year: "College", role: "Mechanical engineering", place: "Kerala", line: "Posters for our mech fests. Short films: I edited, directed and acted.", img: "/images/life-exe/career/college-bike.webp", tone: "yellow" },
   { year: "After college", role: "The bike", line: "Finally, my own bike. Long rides, including all the way to Bangalore.", img: "/images/life-exe/career/karizma.webp", img2: "/images/life-exe/career/karizma-road.webp", tone: "pink" },
-  { year: "2012", role: "Social media marketing executive", place: "Ficon · Technopark", line: "First job. Websites in WordPress, HTML and CSS with animations. How marketing, print and ads really work.", tone: "cyan" },
+  { year: "2012", role: "Social media marketing executive", place: "Phykon · Technopark", line: "First job. Websites in WordPress, HTML and CSS with animations. How marketing, print and ads really work.", tone: "cyan" },
   { year: "2013", role: "Social media, Intel India", place: "MRM McCann · Bangalore", line: "Account management and strategy for Intel India.", tone: "cream" },
   { year: "c. 2013–14", role: "Marketing → QA → QA lead", place: "GDS · healthcare startup", line: "My real college. QA taught me how users think, what they expect, where they get stuck. QA is my base.", tone: "yellow" },
   { year: "c. 2016–17", role: "“Can I design this?”", place: "GDS", line: "I asked the CTO. He said yes without a second thought. My first UI: Photoshop → PNG → Marvel prototypes. Design entered the process.", tone: "pink" },
