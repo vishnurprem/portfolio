@@ -37,6 +37,10 @@ export function PortalArrive() {
     document.documentElement.classList.remove("portal-out");
     document.querySelectorAll(".portal-shift").forEach((n) => n.remove());
     if (sessionStorage.getItem("portal-in") !== "1") return;
+    // land on the Time Machine, always at the start of the story
+    history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
     sessionStorage.removeItem("portal-in");
     const o = document.createElement("div");
     o.className = "portal-arrive";
