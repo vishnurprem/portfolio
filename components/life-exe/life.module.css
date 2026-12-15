@@ -590,3 +590,6 @@
 .introPatch { position: absolute; left: 40%; top: 30%; width: clamp(5.5rem, 9vw, 8rem); }
 @media (max-width: 700px) { .patches { top: auto; bottom: 7rem; right: .5rem; } .patches span { width: 3.8rem; } .introPatch { display: none; } .aiPatch { width: 5.5rem; top: 1rem; } }
 .patches span { width: clamp(5.5rem, 9vw, 8rem); }
+.introPatch { width: clamp(8rem, 13vw, 11rem); padding: .6rem .7rem .5rem; background: #fff; border: 2px solid var(--ink); border-radius: 10px; rotate: 6deg; box-shadow: 5px 6px 0 var(--ink); }
+.introPatch img { display: block; width: 100%; height: auto; }
+.introPatch i { position: absolute; top: -1rem; left: -.7rem; font-family: var(--hand); font-style: normal; font-size: 1.3rem; background: var(--yellow); border: 2px solid var(--ink); padding: 0 .4rem; rotate: -8deg; }
