@@ -217,7 +217,7 @@ export function LifeExe() {
               <figure className={`${s.pol} ${s.pol3}`}><img src="/images/life-exe/polaroid-05.webp" alt="" /></figure>
               <img className={`${s.sticker} ${s.stBike}`} src="/images/life-exe/bike-bsa-mongoose.webp" alt="" />
               <span className={`${s.tag} ${s.tagP1}`}>Player 1</span>
-              <span className={s.introPatch}><Patch big="KERALA" small="MADE IN" ribbon="CURIOUS KID" fill="#7a1631" edge="#ffb300" tilt={8} /></span>
+              <span className={s.introPatch}><Patch big="KERALA" small="MADE IN" ribbon="CURIOUS KID" fill="" edge="" shape="blob" tilt={6} /></span>
               <span className={s.tape} />
             </div>
             <div className={s.introText}>
