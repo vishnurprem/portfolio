@@ -524,7 +524,7 @@
 .uObj:hover, .uObj:focus-visible { z-index: 20; animation-play-state: paused; outline: none; }
 .uObj[data-fact], .remixGif[data-fact] { position: absolute; }
 .remixPair .remixGif[data-fact] { position: relative; cursor: help; }
-.universe [data-fact]::after {
+.universe [data-fact]::after { display: none;
   content: attr(data-fact); position: absolute; left: 50%; bottom: calc(100% + .7rem); z-index: 30; width: max-content; max-width: 15rem;
   padding: .55rem .7rem; background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
   font-family: var(--hand); font-size: 1.2rem; line-height: 1.05; text-align: left; rotate: calc(var(--r, 0deg) * -1);
@@ -542,3 +542,10 @@
 .universe .uObj[data-side="l"]:hover::after, .universe .uObj[data-side="l"]:focus-visible::after { translate: 0 0; }
 .universe .uObj[data-side="r"]::after { left: auto; right: 0; translate: 0 8px; }
 .universe .uObj[data-side="r"]:hover::after, .universe .uObj[data-side="r"]:focus-visible::after { translate: 0 0; }
+
+.factBox {
+  position: absolute; z-index: 25; left: 50%; bottom: 5.4rem; translate: -50% 0; margin: 0; max-width: min(34rem, calc(100vw - 2rem));
+  padding: .7rem 1rem .75rem; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--pink);
+  font-family: var(--hand); font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.1; rotate: -1.5deg; animation: sayIn .35s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.factBox b { display: block; margin-bottom: .25rem; font-family: var(--pixel); font-size: .55rem; text-transform: uppercase; letter-spacing: .08em; }

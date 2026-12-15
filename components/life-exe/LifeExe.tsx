@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import s from "./life.module.css";
 import { CoconutTree, Crt, Desk } from "./art";
@@ -63,6 +64,9 @@ export function LifeExe() {
   const [albumOpen, setAlbumOpen] = useState(false);
   const [readOpen, setReadOpen] = useState(false);
   const [toast, setToast] = useState<StampId | null>(null);
+  const [fact, setFact] = useState<string | null>(null);
+  const factOn = (e: React.SyntheticEvent<HTMLElement>) => setFact(e.currentTarget.dataset.fact ?? null);
+  const factOff = () => setFact(null);
   const sound = useSound();
 
   useEffect(() => {
@@ -323,10 +327,11 @@ export function LifeExe() {
           {/* ───────── 05 — Mix. Edit. Experiment. Repeat. (prototype art) ───────── */}
           <section className={s.universe} data-show="0.721 1" data-t="0.721 1" aria-label="Chapter 05: Mix. Edit. Experiment. Repeat.">
             <div className={s.psy} aria-hidden="true" />
-            <div className={s.remixPair} data-show="0.74 0.98"><figure className={s.remixGif} data-fact="Same dance, new song, whole new feeling. That was the whole experiment."><img src="/images/life-exe/ref/malayalam-dance.gif" alt="" /><figcaption>the dance</figcaption></figure><span className={s.remixPlus}>+</span><figure className={`${s.remixGif} ${s.remixGif2}`} data-fact="Sometimes Michael Jackson. Sometimes it even matched the beat."><img src="/images/life-exe/ref/mj-dance.webp" alt="" /><figcaption>the music</figcaption></figure></div>
+            <div className={s.remixPair} data-show="0.74 0.98"><figure className={s.remixGif} tabIndex={0} onMouseEnter={factOn} onFocus={factOn} onMouseLeave={factOff} onBlur={factOff} data-fact="Same dance, new song, whole new feeling. That was the whole experiment."><img src="/images/life-exe/ref/malayalam-dance.gif" alt="" /><figcaption>the dance</figcaption></figure><span className={s.remixPlus}>+</span><figure className={`${s.remixGif} ${s.remixGif2}`} tabIndex={0} onMouseEnter={factOn} onFocus={factOn} onMouseLeave={factOff} onBlur={factOff} data-fact="Sometimes Michael Jackson. Sometimes it even matched the beat."><img src="/images/life-exe/ref/mj-dance.webp" alt="" /><figcaption>the music</figcaption></figure></div>
+            {fact && <p className={s.factBox} role="status"><b>fun fact</b>{fact}</p>}
             <div className={s.collageU}>
               {([["winamp", 55, 5, -6, 0.9, "Winamp + the visualiser = my first light show. Zero lights involved."], ["moviemaker", 76, 8, 5, 0.85, "Movie Maker: where Malayalam dance scenes met Michael Jackson. Nobody asked. I did it anyway."], ["yashica", 5, 28, -8, 0.75, "Yashica: point, shoot, and find out two weeks later."], ["kodak", 59, 24, 9, 0.7, "Kodak film. 36 shots. Every one of them counted."], ["k300i", 6, 58, -12, 0.75, "My own Sony Ericsson K300i. Got it after 10th standard, 2007. Felt like a CEO."], ["walkman", 20, 74, 7, 0.75, "Cassettes + a pencil to rewind them. The original loading screen."], ["cd-walkman", 37, 72, -5, 0.75, "CD Walkman rule no.1: do not walk. It skips."], ["headphones", 54, 70, 12, 0.7, "The orange foam ones. Every kid had them. I was every kid."]] as const).map(([k, x, y, r, z, fact], i) => (
-                <span key={k} className={s.uObj} data-fact={fact} data-side={x < 30 ? "l" : x > 60 ? "r" : "c"} tabIndex={0} style={{ left: `${x}%`, top: `${y}%`, ["--r" as string]: `${r}deg`, ["--z" as string]: z, ["--i" as string]: i }}><img src={`/images/life-exe/ref/${k}.webp`} alt="" /></span>
+                <span key={k} className={s.uObj} data-fact={fact} tabIndex={0} onMouseEnter={factOn} onFocus={factOn} onMouseLeave={factOff} onBlur={factOff} onClick={factOn} style={{ left: `${x}%`, top: `${y}%`, ["--r" as string]: `${r}deg`, ["--z" as string]: z, ["--i" as string]: i }}><img src={`/images/life-exe/ref/${k}.webp`} alt="" /></span>
               ))}
             </div>
             <h2 className={s.mixTitle} data-show="0.736 0.98" aria-label="Mix. Edit. Experiment. Repeat.">
