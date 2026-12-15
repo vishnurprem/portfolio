@@ -10,6 +10,7 @@ import { AGES, Rider, VEHICLES, type VehicleId } from "./Rider";
 import { Album, STAMPS, type StampId } from "./Album";
 import { useSound } from "./sound";
 import { Career } from "./Career";
+import { Patch } from "./Patch";
 
 const Portal3D = dynamic(() => import("./Portal3D"), { ssr: false });
 
@@ -216,7 +217,7 @@ export function LifeExe() {
               <figure className={`${s.pol} ${s.pol3}`}><img src="/images/life-exe/polaroid-05.webp" alt="" /></figure>
               <img className={`${s.sticker} ${s.stBike}`} src="/images/life-exe/bike-bsa-mongoose.webp" alt="" />
               <span className={`${s.tag} ${s.tagP1}`}>Player 1</span>
-              <span className={`${s.tag} ${s.tagKl}`}>Made in Kerala</span>
+              <span className={s.introPatch}><Patch big="KERALA" small="MADE IN" ribbon="CURIOUS KID" fill="#7a1631" edge="#ffb300" tilt={8} /></span>
               <span className={s.tape} />
             </div>
             <div className={s.introText}>
@@ -352,6 +353,7 @@ export function LifeExe() {
       <Career />
 
       <section id="ai" className={s.aiSec} aria-label="Chapter 07: Imagination, unlocked">
+        <span className={s.aiPatch}><Patch big="AI-NATIVE" small="BUILDER" fill="#12042e" edge="#ff2fb3" shape="blob" tilt={-8} /></span>
         <span className={s.pixel}>07 · imagination, unlocked</span>
         <h2 className={s.aiTitle}>Ideas were never the problem.<br /><em>Hands were.</em></h2>
         <p className={s.aiLead}>For years I needed developers, animators, 3D folks and very patient friends to bring my ideas to life. They made me better. Now the tools have caught up, and I can build more of it myself. The taste and the curiosity? Still homemade.</p>

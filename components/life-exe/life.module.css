@@ -581,3 +581,12 @@
 .intro .hand, .intro .portalSub, .intro .scrollCue { color: var(--ink); text-shadow: none; }
 .intro .portalTitle { color: var(--ink); }
 .intro .tape { opacity: 1; }
+
+/* embroidered patches */
+.patches { position: absolute; z-index: 4; right: clamp(1rem, 4vw, 3rem); top: clamp(.8rem, 3vh, 2rem); display: flex; gap: .4rem; }
+.patches span { display: block; width: clamp(4.6rem, 7.5vw, 6.8rem); transition: scale .3s cubic-bezier(.2,1.4,.4,1); }
+.patches span:hover { scale: 1.15; }
+.aiPatch { position: absolute; right: clamp(1rem, 6vw, 5rem); top: clamp(2rem, 8vh, 5rem); width: clamp(7rem, 14vw, 11rem); }
+.introPatch { position: absolute; left: 40%; top: 30%; width: clamp(5.5rem, 9vw, 8rem); }
+@media (max-width: 700px) { .patches { top: auto; bottom: 7rem; right: .5rem; } .patches span { width: 3.8rem; } .introPatch { display: none; } .aiPatch { width: 5.5rem; top: 1rem; } }
+.patches span { width: clamp(5.5rem, 9vw, 8rem); }
