@@ -9,7 +9,7 @@ import s from "./life.module.css";
  * normal vertical scroll (pinned stage, translateX from progress). Facts are Vishnu's own
  * words (2026-12-15); uncertain years are marked "c." exactly as he gave them.
  */
-type Stop = { year: string; role: string; place?: string; line: string; img?: string; img2?: string; link?: string; tone: string };
+type Stop = { year: string; role: string; place?: string; line: string; img?: string; img2?: string; pos?: string; link?: string; tone: string };
 
 const STOPS: Stop[] = [
   { year: "2004 →", role: "Taking things apart", line: "Learning Photoshop. Understanding how systems work, and how creativity can be made.", img: "/images/life-exe/ref/ibm.webp", tone: "cream" },
@@ -20,9 +20,9 @@ const STOPS: Stop[] = [
   { year: "c. 2013–14", role: "Marketing → QA → QA lead", place: "GDS · healthcare startup", line: "My real college. QA taught me how users think, what they expect, where they get stuck. QA is my base.", tone: "yellow" },
   { year: "c. 2016–17", role: "“Can I design this?”", place: "GDS", line: "I asked the CTO. He said yes without a second thought. My first UI: Photoshop → PNG → Marvel prototypes. Design entered the process.", tone: "pink" },
   { year: "Figma beta", role: "Bringing Figma in", place: "GDS · till 2020", line: "One of the early Figma beta users. XD was too costly; Figma was free. Everything changed. Many products shipped.", tone: "cyan" },
-  { year: "2020", role: "Legendary Studios", place: "my own company", line: "I started my own studio. It didn't go the way I hoped, and I learned a lot.", img: "/images/life-exe/career/now-hike.webp", tone: "cream" },
+  { year: "2020", role: "Legendary Studios", place: "my own company", line: "I started my own studio. It didn't go the way I hoped, and I learned a lot.", img: "/images/life-exe/career/now-hike.webp", pos: "50% 38%", tone: "cream" },
   { year: "Logic Plum", role: "Built the product design team", place: "2 years", line: "Polaris began as a freelance prototype that helped them raise $5M. Then I joined and built the team. A family.", img: "/images/work/polaris/hero.webp", link: "/work/polaris", tone: "yellow" },
-  { year: "P2D", role: "Built the India design team", place: "1.5 years", line: "Setting up a design team in India from the ground up.", img: "/images/life-exe/career/now-3.webp", tone: "pink" },
+  { year: "P2D", role: "Built the India design team", place: "1.5 years", line: "Setting up a design team in India from the ground up.", img: "/images/life-exe/career/now-3.webp", pos: "50% 26%", tone: "pink" },
   { year: "SpeedRadio", role: "Primary designer", place: "1.5 years · now", line: "A social app for 1-minute audio. Abstract idea → prototype → user tests → shipped. Plus a video ad engine for reels and a full brand revamp.", img: "/images/work/speedradio/hero-v2.webp", link: "/work/speedradio", tone: "cyan" },
 ];
 
@@ -59,7 +59,7 @@ export function Career() {
               <span className={s.stopYear}>{st.year}</span>
               {st.img && (
                 <span className={s.stopPhoto}>
-                  <img src={st.img} alt="" loading="lazy" />
+                  <img src={st.img} alt="" loading="lazy" style={{ objectPosition: st.pos ?? "50% 30%" }} />
                   {st.img2 && <img src={st.img2} alt="" loading="lazy" className={s.stopPhoto2} />}
                 </span>
               )}
