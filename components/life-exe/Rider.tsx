@@ -13,11 +13,11 @@ type Spec = {
 
 /** points are fractions of the cutout (x of width, y of height); radii are fractions of width */
 export const VEHICLES: Record<VehicleId, Spec> = {
-  bsa: { src: "/images/life-exe/bike-bsa-mongoose.webp", w: 900, h: 642, name: "BSA Mongoose", note: "the first ride",
+  bsa: { src: "/images/life-exe/bike-bsa-mongoose.webp", w: 900, h: 642, name: "BSA Mongoose", note: "first love",
     hip: [0.33, 0.2], grip: [0.64, 0.1], crank: [0.44, 0.73], crankR: 0.06, wheels: [[0.15, 0.79, 0.152], [0.835, 0.79, 0.148]], pedal: true },
-  herc: { src: "/images/life-exe/bike-hercules.webp", w: 820, h: 592, name: "Hercules", note: "around 2005",
+  herc: { src: "/images/life-exe/bike-hercules.webp", w: 820, h: 592, name: "Hercules", note: "c. 2005 · upgraded!",
     hip: [0.36, 0.2], grip: [0.66, 0.07], crank: [0.46, 0.73], crankR: 0.055, wheels: [[0.185, 0.645, 0.155], [0.82, 0.66, 0.158]], pedal: true },
-  kin: { src: "/images/life-exe/scooter-kinetic-honda.webp", w: 722, h: 552, name: "Kinetic Honda", note: "2007",
+  kin: { src: "/images/life-exe/scooter-kinetic-honda.webp", w: 722, h: 552, name: "Kinetic Honda", note: "2007 · no more pedalling",
     hip: [0.37, 0.2], grip: [0.62, 0.09], crank: [0.56, 0.68], crankR: 0, wheels: [[0.215, 0.85, 0.12], [0.84, 0.78, 0.11]], pedal: false },
 };
 
