@@ -574,3 +574,10 @@
 .intro .hand, .intro .portalSub, .intro .scrollCue { color: #fff; text-shadow: 2px 2px 0 #12042e; }
 .intro .portalTitle { color: #fff; }
 .intro .tape { opacity: .35; }
+
+/* white set (overrides the synthwave sky) */
+.portal3d { background: radial-gradient(rgba(0,0,0,.07) 1.1px, transparent 1.3px) 0 0 / 18px 18px, #fff; }
+.portal3d::before { display: none; }
+.intro .hand, .intro .portalSub, .intro .scrollCue { color: var(--ink); text-shadow: none; }
+.intro .portalTitle { color: var(--ink); }
+.intro .tape { opacity: 1; }
