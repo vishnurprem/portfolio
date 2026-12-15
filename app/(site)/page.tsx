@@ -52,8 +52,8 @@ export default function SketchHome() {
             <Link href="#work" className={s.btn}>
               See selected work <span aria-hidden="true">↓</span>
             </Link>
-            <Link href="/contact" className={s.btnGhost}>
-              Say hello
+            <Link href="/aboutv2" className={s.btnArcade} aria-label="Play LIFE.EXE, my story">
+              <span className={s.btnArcadeIcon} aria-hidden="true">▶</span> LIFE.EXE
             </Link>
           </p>
         </div>

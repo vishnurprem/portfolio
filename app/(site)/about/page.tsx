@@ -59,6 +59,9 @@ export default function AboutPage() {
                   Open my résumé <span aria-hidden="true">↗</span>
                 </a>
               )}
+              <Link href="/aboutv2" className={s.btnArcade}>
+                <span className={s.btnArcadeIcon} aria-hidden="true">▶</span> LIFE.EXE
+              </Link>
               <Link href="/contact" className={s.btnGhost}>
                 Get in touch
               </Link>
@@ -75,6 +78,22 @@ export default function AboutPage() {
             />
             <figcaption>that&apos;s me.</figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className={s.container} aria-labelledby="life-title">
+        <div className={s.lifeInvite} data-reveal>
+          <div>
+            <p className={s.lifePixel}>insert coin · 1 player</p>
+            <h2 id="life-title" className={s.h2}>Want the long version?</h2>
+            <p>School in Kerala, cartoons on TV, an IBM PC in 2004, and a lot of curiosity. I turned my life story into a little arcade game. Scroll through it.</p>
+            <p className={s.ctaRow}>
+              <Link href="/aboutv2" className={s.btnArcade}>
+                <span className={s.btnArcadeIcon} aria-hidden="true">▶</span> PLAY LIFE.EXE
+              </Link>
+            </p>
+          </div>
+          <div className={s.lifeScreen} aria-hidden="true"><span>LIFE.EXE</span><i>PRESS START</i></div>
         </div>
       </section>
 
