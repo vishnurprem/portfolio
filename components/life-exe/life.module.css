@@ -485,3 +485,4 @@
 @keyframes wheel { 0% { opacity: 0; translate: 0 0; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0 .9rem; } }
 @media (prefers-reduced-motion: reduce) { .mouse i { animation: none; } }
 .stopPhoto img { object-position: 50% 12%; }
+.stopPhoto img { height: clamp(9rem, 24vh, 14rem); object-position: 50% 4%; }
