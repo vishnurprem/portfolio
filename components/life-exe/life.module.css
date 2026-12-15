@@ -404,3 +404,36 @@
   animation: bob 3s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.5s);
 }
 @media (max-width: 700px) { .uObj { width: calc(6.5rem * var(--z)); } }
+
+/* ── 06 career road: sideways collage journey ── */
+.careerTrack { position: relative; height: 900vh; background: var(--cream); }
+.careerStage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background: radial-gradient(rgba(0,0,0,.08) 1.1px, transparent 1.3px) 0 0 / 14px 14px, linear-gradient(#fbf6ea, #f3e6c8); }
+.careerHead { position: absolute; z-index: 3; left: clamp(1.2rem, 5vw, 4rem); top: clamp(1.2rem, 4vh, 2.4rem); }
+.careerHead h2 { margin: .3rem 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: .95; }
+.careerHead em { background: linear-gradient(transparent 58%, var(--yellow) 58% 92%, transparent 92%); }
+.careerRoad { position: absolute; left: 0; right: 0; bottom: 4.2rem; height: 3.6rem; background: linear-gradient(#5b4152, #2a1c2c); }
+.careerRoad::before { content: ""; position: absolute; left: 0; right: 0; top: 46%; height: 5px; background: repeating-linear-gradient(90deg, #f5ecd2 0 60px, transparent 60px 120px); background-position: calc(var(--c, 0) * -6000px) 0; }
+.careerStrip {
+  position: absolute; left: 0; bottom: 8.8rem; top: clamp(8rem, 22vh, 12rem); margin: 0; padding: 0 0 0 clamp(1.2rem, 6vw, 6rem); list-style: none;
+  display: flex; align-items: center; gap: clamp(1.5rem, 3vw, 3rem); width: max-content;
+  transform: translateX(calc(var(--c, 0) * (-100% + 100vw)));
+}
+.stop {
+  position: relative; flex: none; display: grid; align-content: start; gap: .35rem; width: clamp(15rem, 24vw, 21rem); padding: 1rem 1rem 1.1rem;
+  border: 2.5px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); rotate: calc((mod(var(--i), 3) - 1) * 1.6deg);
+  translate: 0 calc((mod(var(--i), 2) * 2 - 1) * 2.2rem);
+}
+.stop_cream { background: #fffdf6; } .stop_yellow { background: var(--yellow); } .stop_pink { background: #ffc2dd; } .stop_cyan { background: #bff6ff; }
+.stopYear { position: absolute; top: -1rem; left: .8rem; padding: .35rem .55rem .3rem; background: var(--ink); color: var(--yellow); font-family: var(--pixel); font-size: .55rem; text-transform: uppercase; }
+.stopPhoto { position: relative; display: block; margin-top: .4rem; padding: .35rem .35rem 1rem; background: #fff; rotate: -2deg; box-shadow: 0 6px 14px rgba(0,0,0,.2); }
+.stopPhoto img { width: 100%; height: clamp(6rem, 15vh, 10rem); object-fit: cover; }
+.stopPhoto2 { position: absolute; right: -1.2rem; bottom: -1.4rem; width: 45% !important; height: auto !important; border: 4px solid #fff; rotate: 7deg; box-shadow: 0 6px 14px rgba(0,0,0,.25); }
+.stopRole { margin-top: .5rem; font-family: var(--serif); font-weight: 400; font-size: clamp(1.4rem, 2vw, 1.9rem); line-height: 1; }
+.stopPlace { width: fit-content; padding: .2rem .45rem; background: var(--ink); color: #fff; font-family: var(--mono); font-size: .7rem; }
+.stopLine { margin: .2rem 0 0; font-family: var(--hand); font-size: 1.3rem; line-height: 1.05; }
+.stopLink { width: fit-content; margin-top: .3rem; font-family: var(--pixel); font-size: .5rem; text-transform: uppercase; color: var(--ink); }
+.stopEnd { flex: none; display: grid; gap: .5rem; width: clamp(14rem, 22vw, 19rem); padding-right: 10vw; }
+.stopEnd img { width: 100%; height: auto; padding: .5rem .5rem 1.6rem; background: #fff; rotate: 3deg; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.nextStatic { position: relative; min-height: 100vh; min-height: 100svh; }
+@media (max-width: 700px) { .stop { width: 78vw; } .careerStrip { bottom: 7.5rem; } }
