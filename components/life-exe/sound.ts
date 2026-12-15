@@ -3,7 +3,14 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
 /** Tiny synthesised sound set (Web Audio, no files). Off by default; the visitor turns it on. */
-type Cue = "start" | "blip" | "channel" | "whoosh";
+type Cue = "start" | "blip" | "channel" | "whoosh" | "tune0" | "tune1" | "tune2" | "tune3";
+// original little themes per channel (not taken from any show): cartoon bounce, heroic fanfare, filmy strings, 8-bit run
+const TUNES: [number, number][][] = [
+  [[523, .12], [659, .12], [784, .12], [659, .12], [880, .24], [784, .12], [659, .12], [523, .36], [587, .12], [698, .12], [880, .24], [784, .48]],
+  [[392, .3], [392, .1], [523, .4], [659, .3], [587, .15], [523, .15], [784, .6], [659, .2], [784, .2], [1047, .8]],
+  [[440, .4], [494, .2], [523, .4], [587, .2], [659, .6], [587, .2], [523, .2], [494, .4], [440, .8]],
+  [[330, .1], [392, .1], [523, .1], [659, .1], [784, .1], [659, .1], [784, .2], [1047, .1], [988, .1], [880, .1], [784, .3], [659, .1], [784, .5]],
+];
 
 export function useSound() {
   const [on, setOn] = useState(false);
@@ -35,14 +42,17 @@ export function useSound() {
     if (cue === "blip") tone(880, 0, 0.08);
     if (cue === "channel") noise(0.18, 3000, 1500);
     if (cue === "whoosh") noise(1.2, 200, 4000);
+    if (cue.startsWith("tune")) {
+      const seq = TUNES[Number(cue[4])]; let at = 0;
+      for (let r = 0; r < 2; r++) for (const [f, d] of seq) { tone(f, at, d * .9, cue === "tune2" ? "triangle" : "square"); tone(f / 2, at, d * .9, "triangle"); at += d; }
+    }
   }, []);
 
   const toggle = useCallback(() => {
-    setOn((v) => {
-      onRef.current = !v;
-      if (!v) { ctx.current ??= new AudioContext(); void ctx.current.resume(); }
-      return !v;
-    });
+    const next = !onRef.current;
+    onRef.current = next;
+    if (next) { ctx.current ??= new AudioContext(); void ctx.current.resume(); }
+    setOn(next);
   }, []);
 
   return useMemo(() => ({ on, play, toggle }), [on, play, toggle]);

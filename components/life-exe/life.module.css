@@ -37,9 +37,10 @@
   position: absolute; z-index: 8; left: clamp(1.2rem, 6vw, 6rem); top: clamp(4.5rem, 12vh, 8rem); margin: 0; max-width: min(30rem, 84vw);
   font-family: var(--serif); font-size: clamp(1.7rem, 3.2vw, 3rem); line-height: 1.02; color: var(--ink);
 }
+.say { width: fit-content; padding: .3em .5em .35em; background: rgba(251, 246, 234, .95); rotate: -1.2deg; box-shadow: 6px 6px 0 var(--ink); }
 .say em { font-style: italic; background: linear-gradient(transparent 58%, var(--yellow) 58% 92%, transparent 92%); }
 .sayBig { font-size: clamp(2.2rem, 4.6vw, 4.4rem); max-width: min(40rem, 88vw); }
-.sayUni { color: #fff; text-shadow: 3px 3px 0 #12002b; }
+.sayUni { color: var(--ink); }
 .sayUni em { color: var(--ink); }
 .hand { font-family: var(--hand); font-size: 1.6rem; margin: 0; }
 .pixel { font-family: var(--pixel); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; }
@@ -113,7 +114,8 @@
   mask: linear-gradient(90deg, #000 0 26%, transparent 34% 66%, #000 74%);
 }
 .rider { position: absolute; z-index: 5; left: 50%; bottom: 9%; width: clamp(17rem, 40vw, 34rem); translate: -55% 0; }
-.rig { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); filter: drop-shadow(0 14px 10px rgba(30, 10, 40, .45)); }
+.rig { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1), bump .34s ease-in-out .45s infinite alternate; filter: drop-shadow(0 14px 10px rgba(30, 10, 40, .45)); }
+@keyframes bump { to { translate: 0 -5px; rotate: -.6deg; } }
 @keyframes pop { from { scale: .6; rotate: -8deg; opacity: 0; } }
 .rideNote {
   position: absolute; right: -6%; top: -18%; margin: 0; padding: .35rem .6rem .3rem; background: #fff; border: 2px solid var(--ink); rotate: 4deg;
@@ -172,7 +174,7 @@
   padding: .35rem .4rem .3rem; background: #222; color: #ddd; border: 1px solid #555; border-radius: 3px; font-family: var(--pixel); font-size: .42rem; cursor: pointer;
 }
 .tvKnobs button:hover, .tvKnobs button:focus-visible { background: var(--yellow); color: var(--ink); outline: none; }
-.tvRoom .say { color: #fff; text-shadow: 3px 3px 0 #0d1f1e; }
+.tvRoom .say { color: var(--ink); }
 .tvRoom .say em { color: var(--ink); text-shadow: none; }
 
 /* ───────── 04 the computer room, 2004 (prototype art) ───────── */
@@ -366,3 +368,39 @@
   .tvZoom2 { transform: none; }
   .roomZoom { transform: none; }
 }
+
+/* ── redirection pass 2: TV with real show images, collage multimedia ── */
+.chCard { border: 0; color: #fff; cursor: pointer; text-align: left; overflow: hidden; background: #000; padding: 0; align-content: end; }
+.chImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: tune .35s steps(4), kb 6s ease-out forwards; filter: saturate(1.25) contrast(1.05); }
+@keyframes kb { to { transform: scale(1.12); } }
+.chPlaying .chImg { animation: tune .25s steps(3), kb 1.2s ease-out forwards, wob .14s steps(2) infinite; }
+@keyframes wob { 50% { translate: 1px -1px; filter: saturate(1.5) hue-rotate(8deg); } }
+.chStrip { position: relative; z-index: 2; display: grid; gap: .15em; width: 100%; padding: 1.2em 6% 6%; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+.chStrip .chBand { color: var(--yellow); font-size: 1.2em; }
+.chStrip .chTitle { font-size: 2.4em; color: #fff; text-shadow: 3px 3px 0 #000; }
+.chNo { z-index: 3; }
+.chPlay { position: absolute; z-index: 3; left: 50%; top: 42%; translate: -50% -50%; display: grid; place-items: center; width: 3.2em; height: 3.2em; border-radius: 50%; background: rgba(255, 212, 59, .92); color: var(--ink); font-size: 1.2em; box-shadow: 0 0 0 4px rgba(0,0,0,.4); transition: opacity .2s; }
+.chPlaying .chPlay { opacity: 0; }
+.chCard:hover .chPlay, .chCard:focus-visible .chPlay { opacity: 1; }
+.chCard:focus-visible { outline: 3px solid var(--yellow); outline-offset: -6px; }
+
+/* the 2004 room: cut-out paper feel like the rest */
+.room .crt > svg, .room .desk, .room .window, .room .calendar { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(8px 10px 0 rgba(0,0,0,.25)); }
+.room .wall { background: radial-gradient(rgba(0,0,0,.08) 1.1px, transparent 1.3px) 0 0 / 12px 12px, linear-gradient(#f1d9a6, #d9b97f); }
+
+/* Mix. Edit. Experiment. Repeat. — torn-paper collage, not a gradient */
+.universe .psy {
+  inset: -20%;
+  background:
+    repeating-conic-gradient(from calc(var(--t, 0) * 180deg) at 50% 55%, #ff2fb3 0 6deg, #12002b 6deg 12deg, #ffd43b 12deg 18deg, #12002b 18deg 24deg, #00e5ff 24deg 30deg, #12002b 30deg 36deg);
+  opacity: .55; filter: none;
+}
+.universe::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at 50% 55%, transparent 0 18%, #12002b 70%); }
+.collageU { position: absolute; inset: 0; z-index: 2; }
+.uObj {
+  position: absolute; width: calc(clamp(8rem, 17vw, 15rem) * var(--z)); height: auto; padding: .45rem; background: #fff;
+  box-shadow: 8px 8px 0 rgba(0,0,0,.45); rotate: var(--r);
+  transform: translateY(calc((.5 - var(--t, 0)) * 50vh * var(--z))) scale(calc(.9 + var(--t, 0) * .25));
+  animation: bob 3s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.5s);
+}
+@media (max-width: 700px) { .uObj { width: calc(6.5rem * var(--z)); } }

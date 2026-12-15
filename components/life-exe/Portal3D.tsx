@@ -52,7 +52,7 @@ const SCREEN_FRAG = /* glsl */ `
     attract += vec3(.05,.08,.25) * (1.-r*1.6);
     // energy: a spiralling vortex that grows from the centre
     float sw = a + 3.5/(r+.15) - uTime*1.6;
-    float f = fbm(vec2(sw*1.3, r*6. - uTime*2.));
+    float f = fbm(vec2(cos(sw), sin(sw))*1.6 + vec2(r*6. - uTime*2., r*3.));
     float rings = smoothstep(.45,.0,abs(fract(r*7. - uTime*1.2 + f*.6)-.5));
     vec3 energy = pal(f*1.4 + r*.8 - uTime*.15) * (.55 + f) + rings*.35;
     float core = smoothstep(.18*uEnergy+.02, .0, r);
