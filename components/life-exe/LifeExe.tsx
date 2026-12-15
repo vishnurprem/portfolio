@@ -325,7 +325,7 @@ export function LifeExe() {
             <div className={s.psy} aria-hidden="true" />
             <div className={s.remixPair} data-show="0.74 0.98" aria-hidden="true"><figure className={s.remixGif}><img src="/images/life-exe/ref/malayalam-dance.gif" alt="" /><figcaption>the dance</figcaption></figure><span className={s.remixPlus}>+</span><figure className={`${s.remixGif} ${s.remixGif2}`}><img src="/images/life-exe/ref/mj-dance.webp" alt="" /><figcaption>the music</figcaption></figure></div>
             <div className={s.collageU} aria-hidden="true">
-              {([["winamp", 6, 10, -6, 1.1], ["moviemaker", 58, 6, 5, 1], ["k300i", 4, 52, -10, 0.8], ["walkman", 30, 60, 8, 0.85], ["cd-walkman", 70, 54, -4, 0.9], ["kodak", 44, 30, 6, 0.75], ["yashica", 18, 32, -3, 0.7], ["headphones", 80, 26, 10, 0.75], ["dialup", 86, 64, -8, 0.6]] as const).map(([k, x, y, r, z], i) => (
+              {([["winamp", 52, 4, -6, 1], ["moviemaker", 70, 12, 5, 1], ["yashica", 84, 5, -3, 0.8], ["kodak", 48, 34, 6, 0.8], ["k300i", 3, 64, -10, 0.8], ["walkman", 19, 68, 8, 0.8], ["cd-walkman", 36, 58, -4, 0.85], ["headphones", 50, 64, 10, 0.75]] as const).map(([k, x, y, r, z], i) => (
                 <img key={k} src={`/images/life-exe/ref/${k}.webp`} alt="" className={s.uObj} style={{ left: `${x}%`, top: `${y}%`, ["--r" as string]: `${r}deg`, ["--z" as string]: z, ["--i" as string]: i }} />
               ))}
             </div>
