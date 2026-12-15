@@ -86,7 +86,7 @@ export default function AboutPage() {
           <div>
             <p className={s.lifePixel}>insert coin · 1 player</p>
             <h2 id="life-title" className={s.h2}>Want the long version?</h2>
-            <p>School in Kerala, cartoons on TV, an IBM PC in 2004, and a lot of curiosity. I turned my life story into a little arcade game. Scroll through it.</p>
+            <p>School in Kerala, cartoons on TV, an IBM PC in 2004, and a lot of curiosity. I turned my life story into a scroll-through experience. Walk through it, and keep an eye out for the hidden easter eggs.</p>
             <p className={s.ctaRow}>
               <Link href="/aboutv2" className={s.btnArcade}>
                 <span className={s.btnArcadeIcon} aria-hidden="true">▶</span> PLAY LIFE.EXE
