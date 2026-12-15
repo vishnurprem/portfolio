@@ -348,7 +348,7 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
       look.x = mouse.x; look.y = mouse.y;
     };
     const hitCabinet = () => { ray.setFromCamera(mouse, camera); return ray.intersectObject(cab, true).length > 0; };
-    const onClick = () => { if (progress.current < 0.05 && hitCabinet()) onStart(); };
+    const onClick = () => { void onStart; }; // scrolling drives the story; taps never jump chapters
     el.addEventListener("pointermove", onMove);
     el.addEventListener("click", onClick);
 
