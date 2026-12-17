@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Vishnu R Prem — Product Designer from Kerala, India. 12+ years in UX.";
+export const alt = "Vishnu R Prem — Product Design Lead from Kerala, India. 12+ years across product, brand and motion.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -16,11 +16,11 @@ export default function OgImage() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 120, lineHeight: 1 }}>Vishnu R Prem</div>
           <div style={{ display: "flex", marginTop: 28, fontSize: 52 }}>
-            <span style={{ background: "#ffd43b", padding: "4px 16px" }}>Product Designer</span>
+            <span style={{ background: "#ffd43b", padding: "4px 16px" }}>Product Design Lead</span>
           </div>
         </div>
         <div style={{ display: "flex", fontSize: 28, fontFamily: "sans-serif", color: "#444" }}>
-          12+ years in UX · case studies, UI, motion and branding
+          12+ years, multidisciplinary · product, systems, motion and brand
         </div>
       </div>
     ),

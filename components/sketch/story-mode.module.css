@@ -1,0 +1,131 @@
+/* Story Mode button: pixel sprite + label. Paper and ink, yellow on interaction only. */
+.story {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0.45rem 1.2rem 0.45rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  text-decoration: none;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background 0.2s ease;
+}
+.story:hover,
+.story:focus-visible {
+  background: var(--accent);
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 6px 0 var(--ink);
+}
+.story:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.story:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* an 8-bit runner drawn with box-shadows on a 3px grid */
+.sprite {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--ink);
+  overflow: hidden;
+}
+.sprite i {
+  position: relative;
+  display: block;
+  width: 3px;
+  height: 3px;
+  margin: -12px 0 0 -9px;
+  background: #ffd43b;
+  box-shadow:
+    3px 0 #ffd43b, 6px 0 #ffd43b,
+    0 3px #ffd43b, 3px 3px #fdfdfb, 6px 3px #ffd43b,
+    3px 6px #ffd43b,
+    0 9px #ffd43b, 3px 9px #ffd43b, 6px 9px #ffd43b, 9px 9px #ffd43b,
+    3px 12px #ffd43b,
+    0 15px #ffd43b, 6px 15px #ffd43b,
+    -3px 18px #ffd43b, 9px 18px #ffd43b;
+}
+.story:hover .sprite i,
+.story:focus-visible .sprite i {
+  animation: run 0.36s steps(2) infinite;
+}
+@keyframes run {
+  50% {
+    transform: translateY(-3px);
+    box-shadow:
+      3px 0 #ffd43b, 6px 0 #ffd43b,
+      0 3px #ffd43b, 3px 3px #fdfdfb, 6px 3px #ffd43b,
+      3px 6px #ffd43b,
+      -3px 9px #ffd43b, 3px 9px #ffd43b, 6px 9px #ffd43b, 12px 6px #ffd43b,
+      3px 12px #ffd43b,
+      3px 15px #ffd43b, 6px 15px #ffd43b,
+      0 18px #ffd43b, 9px 15px #ffd43b;
+  }
+}
+
+.text {
+  display: grid;
+  line-height: 1.1;
+  text-align: left;
+}
+.label {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+.sub {
+  font-family: var(--ff-pixel), monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.story:hover .sub,
+.story:focus-visible .sub {
+  color: var(--ink);
+}
+.caret {
+  display: inline-block;
+}
+.story:hover .caret,
+.story:focus-visible .caret {
+  animation: blink 0.8s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.story[data-size="lg"] {
+  padding: 0.6rem 1.5rem 0.6rem 0.6rem;
+}
+.story[data-size="lg"] .label {
+  font-size: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story,
+  .story:hover,
+  .story:focus-visible {
+    transform: none;
+    transition: background 0.2s ease;
+  }
+  .story:hover .sprite i,
+  .story:focus-visible .sprite i,
+  .story:hover .caret,
+  .story:focus-visible .caret {
+    animation: none;
+  }
+}

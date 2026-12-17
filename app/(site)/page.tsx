@@ -12,10 +12,17 @@ import { HangingBadge } from "@/components/sketch/HangingBadge";
 import { HeroLogo } from "@/components/sketch/HeroLogo";
 import { ProofArcade } from "@/components/sketch/ProofArcade";
 import { BrewbotButton } from "@/components/sketch/BrewbotCard";
+import { StoryModeLink } from "@/components/sketch/StoryMode";
+import { Testimonials } from "@/components/sketch/Testimonials";
 import cb from "@/components/sketch/coffee.module.css";
 import s from "@/components/sketch/pages.module.css";
 
-export const metadata = { title: { absolute: "Vishnu R Prem — Product Designer & UX Designer, Kerala, India" }, alternates: { canonical: "/" } };
+export const metadata = {
+  title: { absolute: "Vishnu R Prem — Product Design Lead, Kerala, India" },
+  description:
+    "Vishnu R Prem is a hands-on product design lead who turns ambiguous product problems into testable experiences, aligns teams and builds repeatable systems with design, code and AI.",
+  alternates: { canonical: "/" },
+};
 
 /** The script logo is inlined so its strokes can be traced in pencil. */
 function readLogo() {
@@ -26,6 +33,8 @@ function readLogo() {
 /* Returning visitors (this session) skip the preloader: decided before paint by the
    boot script in app/layout.tsx, so no script has to live inside this component. */
 
+/** Home shows the featured case studies, in their set order. The work page shows everything. */
+const featured = caseStudies.filter((c) => c.featured).sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0));
 
 export default function SketchHome() {
   return (
@@ -46,15 +55,14 @@ export default function SketchHome() {
             Product Design Lead <span aria-hidden="true">·</span> {profile.location}
           </p>
           <p className={`${s.heroLead} ${s.enter}`} style={{ ["--e" as string]: 3 }}>
-            I lead product design and stay hands-on, from deciding what to build to prototyping how it should work. Over 12+ years in UX, I’ve designed consumer audio, enterprise platforms, and AI-powered tools.
+            I turn ambiguous product problems into experiences teams can test, get people aligned on the decision, and build the systems that let it
+            ship, with design, code and AI. Hands-on, with 12+ years across product, brand and motion.
           </p>
           <p className={`${s.ctaRow} ${s.enter}`} style={{ ["--e" as string]: 4 }}>
             <Link href="#work" className={s.btn}>
               See selected work <span aria-hidden="true">↓</span>
             </Link>
-            <Link href="/aboutv2" className={s.btnArcade} aria-label="Play LIFE.EXE, my story">
-              <span className={s.btnArcadeIcon} aria-hidden="true">▶</span> LIFE.EXE
-            </Link>
+            <StoryModeLink />
           </p>
         </div>
 
@@ -91,21 +99,22 @@ export default function SketchHome() {
         <header className={s.sectionHead} data-reveal>
           <p className={s.hand}>selected work</p>
           <h2 id="work-title" className={s.h2}>
-            Four products, start to finish.
+            Selected work, real challenges.
           </h2>
         </header>
 
         <div className={s.workList}>
-          {caseStudies.map((c, i) => (
+          {featured.map((c, i) => (
             <Link key={c.slug} href={`/work/${c.slug}`} className={s.workCard} data-reveal data-flip={i % 2 ? "true" : "false"}>
               <div className={s.workMedia}>
                 <Image src={c.hero.src} alt={c.hero.alt} width={c.hero.w} height={c.hero.h} sizes="(max-width: 860px) 90vw, 40vw" />
               </div>
               <div className={s.workText}>
-                <p className={s.workIndex}>{c.index}</p>
+                <p className={s.workIndex}>{String(i + 1).padStart(2, "0")}</p>
                 <h3 className={s.workTitle}>{c.title}</h3>
                 <p className={s.workHeadline}>{c.headline}</p>
                 <p className={s.workMetric}>
+                  <span className={s.workKind}>{c.metrics[0].kind}</span>
                   <strong>{c.metrics[0].value}</strong> {c.metrics[0].label}
                 </p>
                 <ul className={s.tags}>
@@ -120,6 +129,11 @@ export default function SketchHome() {
             </Link>
           ))}
         </div>
+        <p className={s.seeAll} data-reveal>
+          <Link href="/work" className={s.btnGhost}>
+            See all work <span aria-hidden="true">→</span>
+          </Link>
+        </p>
       </section>
 
       {/* ---- How I work ---- */}
@@ -127,7 +141,7 @@ export default function SketchHome() {
         <header className={s.sectionHead} data-reveal>
           <p className={s.hand}>how I work</p>
           <h2 id="how-title" className={s.h2}>
-            Calm process, fast hands.
+            Calm process, faster hands.
           </h2>
         </header>
         <ol className={s.principles}>
@@ -142,6 +156,8 @@ export default function SketchHome() {
           ))}
         </ol>
       </section>
+
+      <Testimonials />
 
       {/* ---- More work ---- */}
       <section className={s.container} aria-labelledby="more-title">
@@ -161,7 +177,8 @@ export default function SketchHome() {
           Let&apos;s have a coffee.
         </h2>
         <p className={s.coffeeLead}>
-          Looking for a product designer who can own the work end to end? I&apos;d love to hear what you&apos;re building.
+          Looking for a design lead who can take an ambiguous problem to a tested, shippable product, and bring a team along? I&apos;d love to hear
+          what you&apos;re building.
         </p>
         <p className={s.ctaRow}>
           <BrewbotButton />

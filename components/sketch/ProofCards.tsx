@@ -8,7 +8,7 @@ type Proof = { prefix?: string; count?: number; value: string; suffix?: string; 
 
 const PROOF: Proof[] = [
   { count: 12, value: "12", suffix: "+ Years", note: "& still curious", label: "In product design, strategy and leadership", icon: "clock" },
-  { prefix: "$", count: 5, value: "5", suffix: "M", note: "one prototype did that", label: "Raised by Polaris using my interactive prototype", icon: "rocket" },
+  { count: 3, value: "3", suffix: " platforms", note: "one token system", label: "iOS, Android and web sharing one set of design tokens at SpeedRadio", icon: "rocket" },
   { value: "AI-Enabled", note: "it ships as code", label: "From design exploration to functional, code-based prototypes", icon: "spark" },
   { value: "0 → 1", note: "from a blank page", label: "Building products and design teams from the ground up", icon: "sprout" },
 ];

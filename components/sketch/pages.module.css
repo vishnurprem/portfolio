@@ -1194,7 +1194,8 @@
   scroll-margin-top: calc(var(--bz) + 5rem);
   min-width: 0;
 }
-.section > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto):not(.protoRow) {
+.section > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto):not(.protoRow):not([data-wide]),
+:global(.deepBody) > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto):not(.protoRow):not([data-wide]) {
   max-width: 46rem;
 }
 .section + .section {
@@ -1885,3 +1886,76 @@
 .lifeScreen span { font-family: var(--ff-pixel), monospace; font-size: clamp(1.1rem, 2.6vw, 1.8rem); color: #ffe14d; text-shadow: 3px 3px 0 #ff2f86, 0 0 14px rgba(255,225,77,.6); }
 .lifeScreen i { font-style: normal; font-family: var(--ff-pixel), monospace; font-size: .6rem; color: #00e5ff; animation: arcBlink2 1.1s steps(1) infinite; }
 @media (max-width: 760px) { .lifeInvite { grid-template-columns: 1fr; } }
+
+
+/* ---- Case study: read time, numbered contents ------------------------------------ */
+.readTime {
+  margin: 1.2rem 0 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.tocNo {
+  font-family: var(--hand);
+  font-size: 1rem;
+  color: var(--ink-soft);
+  margin-right: 0.15rem;
+}
+
+/* ---- Home: see-all link, metric tags, testimonials -------------------------------- */
+.seeAll {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: clamp(2rem, 5vw, 3rem);
+}
+.workKind {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.08rem 0.45rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+}
+.testimonials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.testimonials li {
+  padding: clamp(1.3rem, 3vw, 1.8rem);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px 10px 16px 12px;
+  background: var(--paper);
+}
+.testimonials blockquote {
+  margin: 0 0 1.1rem;
+}
+.testimonials blockquote p {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+  line-height: 1.35;
+}
+.tName {
+  margin: 0;
+  font-weight: 600;
+}
+.tRole {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.tSource {
+  margin: 0.5rem 0 0;
+  font-family: var(--hand);
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+}

@@ -15,13 +15,13 @@ const serif = Instrument_Serif({
 const sans = Inter({ subsets: ["latin"], variable: "--ff-inter", display: "swap" });
 
 const description =
-  "Vishnu R Prem is a product designer and UX designer from Kerala, India, with 12+ years of experience. Case studies in social audio, enterprise logistics, healthcare scheduling and construction software, plus UI, motion and branding work.";
+  "Vishnu R Prem is a hands-on product design lead from Kerala, India, with 12+ years of multidisciplinary design experience. Case studies in social audio, enterprise logistics, construction software and B2B AI, plus UI, motion and branding work.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
   title: {
-    default: "Vishnu R Prem — Product Designer & UX Designer, Kerala, India",
-    template: "%s — Vishnu R Prem, Product Designer",
+    default: "Vishnu R Prem — Product Design Lead, Kerala, India",
+    template: "%s — Vishnu R Prem, Product Design Lead",
   },
   description,
   applicationName: "Vishnu R Prem",
@@ -45,12 +45,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Vishnu R Prem",
-    title: "Vishnu R Prem — Product Designer",
+    title: "Vishnu R Prem — Product Design Lead",
     description,
     locale: "en_IN",
     url: "/",
   },
-  twitter: { card: "summary_large_image", title: "Vishnu R Prem — Product Designer", description },
+  twitter: { card: "summary_large_image", title: "Vishnu R Prem — Product Design Lead", description },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   formatDetection: { telephone: false },
 };

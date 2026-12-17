@@ -5,7 +5,7 @@ import s from "@/components/sketch/pages.module.css";
 
 export const metadata = {
   title: "Work", alternates: { canonical: "/work" },
-  description: "Work by Vishnu R Prem: case studies for SpeedRadio, Polaris, Palletline and ProTwin, plus UX & UI, motion and branding projects.",
+  description: "Work by Vishnu R Prem: case studies for Palletline, SpeedRadio, ProTwin and a B2B AI staffing platform, plus UX & UI, motion and branding projects.",
 };
 
 const CAT: Record<Project["group"], WorkCat> = {

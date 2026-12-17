@@ -11,10 +11,10 @@ import s from "./arcade.module.css";
 type Stat = { tag: string; prefix?: string; count?: number; value: string; suffix?: string; label: string; xp: number; icon: keyof typeof PIXELS };
 
 const STATS: Stat[] = [
-  { tag: "Veteran", count: 12, value: "12", suffix: "+ yrs", label: "In product design, strategy and leadership", xp: 92, icon: "trophy" },
-  { tag: "Jackpot", prefix: "$", count: 5, value: "5", suffix: "M", label: "Raised by Polaris using my interactive prototype", xp: 100, icon: "coin" },
-  { tag: "Power-up", value: "AI-Enabled", label: "From design exploration to functional, code-based prototypes", xp: 78, icon: "bolt" },
-  { tag: "New game", value: "0 → 1", label: "Building products and design teams from the ground up", xp: 85, icon: "flag" },
+  { tag: "Veteran", count: 12, value: "12", suffix: "+ yrs", label: "Designing across product, brand and motion", xp: 92, icon: "trophy" },
+  { tag: "Combo", count: 3, value: "3", suffix: " platforms", label: "One design token system for iOS, Android and web at SpeedRadio", xp: 88, icon: "coin" },
+  { tag: "Power-up", value: "Code + AI", label: "Working prototypes that engineering and QA build from", xp: 80, icon: "bolt" },
+  { tag: "New game", value: "0 → 1", label: "Built a product design team from scratch, and hire and mentor designers", xp: 85, icon: "flag" },
 ];
 
 /** 8x8 pixel icons: "#" ink, "y" yellow, "." empty. */

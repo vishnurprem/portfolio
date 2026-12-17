@@ -2,11 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { experience, profile, skills, tools } from "@/content/profile";
 import { Scribble } from "@/components/sketch/Doodles";
+import { StoryModeLink } from "@/components/sketch/StoryMode";
+import { Testimonials } from "@/components/sketch/Testimonials";
 import s from "@/components/sketch/pages.module.css";
 
 export const metadata = {
   title: "About", alternates: { canonical: "/about" },
-  description: "Vishnu R Prem: product designer from Kerala, India, with 12+ years in UX across mobile apps and enterprise platforms.",
+  description: "Vishnu R Prem: hands-on product design lead from Kerala, India, with 12+ years across product, brand and motion, from marketing and QA to leading design teams.",
 };
 
 /** Dates exactly as known: an unknown start is omitted, an unknown end shows the start only. */
@@ -37,9 +39,10 @@ export default function AboutPage() {
               and craft became leadership.
             </p>
             <p>
-              I lead product design from {profile.location} with 12+ years in UX. My work spans mobile apps to
-              enterprise platforms: a logistics system used across 97 depots, a digital-twin platform for construction
-              that went on to raise seed funding, and now consumer audio at SpeedRadio.
+              I lead product design from {profile.location}, with 12+ years across marketing, QA, product, brand and
+              motion. I like the ambiguous start of a problem best: working out what to build, making it testable fast,
+              and getting the team to agree on it. The work spans a logistics system used across 97 depots, a
+              digital-twin platform for construction, a B2B AI product, and now consumer audio at SpeedRadio.
             </p>
             <p>
               My QA background shapes how I design recovery paths, permissions and release readiness. At SpeedRadio I mapped how someone leaves onboarding and resumes with their answers intact. At Palletline I brought QA into acceptance criteria for saving data, offline states and search.
@@ -59,9 +62,6 @@ export default function AboutPage() {
                   Open my résumé <span aria-hidden="true">↗</span>
                 </a>
               )}
-              <Link href="/aboutv2" className={s.btnArcade}>
-                <span className={s.btnArcadeIcon} aria-hidden="true">▶</span> LIFE.EXE
-              </Link>
               <Link href="/contact" className={s.btnGhost}>
                 Get in touch
               </Link>
@@ -86,14 +86,12 @@ export default function AboutPage() {
           <div>
             <p className={s.lifePixel}>insert coin · 1 player</p>
             <h2 id="life-title" className={s.h2}>Want the long version?</h2>
-            <p>School in Kerala, cartoons on TV, an IBM PC in 2004, and a lot of curiosity. I turned my life story into a scroll-through experience. Walk through it, and keep an eye out for the hidden easter eggs.</p>
+            <p>School in Kerala, cartoons on TV, an IBM PC in 2004, and a lot of curiosity. I turned my life story into a scroll-through game called Story Mode. Walk through it, and keep an eye out for the hidden easter eggs.</p>
             <p className={s.ctaRow}>
-              <Link href="/aboutv2" className={s.btnArcade}>
-                <span className={s.btnArcadeIcon} aria-hidden="true">▶</span> PLAY LIFE.EXE
-              </Link>
+              <StoryModeLink size="lg" />
             </p>
           </div>
-          <div className={s.lifeScreen} aria-hidden="true"><span>LIFE.EXE</span><i>PRESS START</i></div>
+          <div className={s.lifeScreen} aria-hidden="true"><span>STORY MODE</span><i>PRESS START</i></div>
         </div>
       </section>
 
@@ -118,6 +116,22 @@ export default function AboutPage() {
           ); })}
         </ol>
       </section>
+
+      <section className={s.container} aria-labelledby="awards-title">
+        <header className={s.sectionHead} data-reveal>
+          <p className={s.hand}>along the way</p>
+          <h2 id="awards-title" className={s.h2}>
+            Recognition.
+          </h2>
+        </header>
+        <ul className={s.chips} data-reveal>
+          {profile.awards.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
+      </section>
+
+      <Testimonials />
 
       <section className={s.container} aria-labelledby="kit-title">
         <header className={s.sectionHead} data-reveal>

@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
       { source: "/sketch", destination: "/", permanent: true },
       { source: "/sketch/:path*", destination: "/:path*", permanent: true },
       { source: "/work/speed-radio", destination: "/work/speedradio", permanent: true },
+      // retired case study address: goes to the work index, so the old name isn't tied to the anonymised case
+      { source: "/work/polaris", destination: "/work", permanent: true },
       { source: "/work/bam", destination: "/work/more/benatkinsonmethod", permanent: true },
       { source: "/story", destination: "/about", permanent: true },
       { source: "/resume", destination: "/about", permanent: true },

@@ -22,7 +22,7 @@ const STOPS: Stop[] = [
   { year: "c. 2016–17", role: "“Can I design this?”", place: "GDS", line: "A new app came in. I asked the CTO. He said yes before I could get nervous. My first real UI, made in Photoshop and clicked together in Marvel.", tone: "pink" },
   { year: "Figma beta", role: "Then came Figma", place: "GDS · till 2020", line: "Got in on the beta. It was free, it was magic, and we never looked back. Lots of products later...", tone: "cyan" },
   { year: "2020", role: "Legendary Studios", place: "my own company", line: "Started my own company. It didn't work out. Turns out failing is also a very good teacher, just a strict one.", img: "/images/life-exe/career/now-hike.webp", pos: "50% 38%", tone: "cream" },
-  { year: "Logic Plum", role: "From freelance to family", place: "Logic Plum · 2 years", line: "My Polaris prototype helped them raise $5M. So they asked me to stay. I built a design team, and we became family.", img: "/images/work/polaris/hero.webp", link: "/work/polaris", tone: "yellow" },
+  { year: "Logic Plum", role: "From freelance to family", place: "Logic Plum · 2 years", line: "Came in for one prototype. They asked me to stay. I built a design team, and we became family.", img: "/images/life-exe/career/now-1.webp", pos: "50% 30%", tone: "yellow" },
   { year: "P2D", role: "Building teams", place: "P2D · 1.5 years", line: "Set up their India design team from scratch. Hired people I'd happily work with again.", img: "/images/life-exe/career/now-3.webp", pos: "50% 26%", tone: "pink" },
   { year: "SpeedRadio", role: "Right now", place: "SpeedRadio", line: "Designing a social app for one-minute audio stories, from a fuzzy idea to shipped. Also built a video ad engine and gave the brand a makeover.", img: "/images/work/speedradio/hero-v2.webp", link: "/work/speedradio", tone: "cyan" },
 ];
@@ -57,7 +57,7 @@ export function Career() {
           <span><Patch big="2012" small="MAKING THINGS" ribbon="SINCE" fill="#7a1631" edge="#ffb300" tilt={-8} /></span>
           <span><Patch big="QA" small="TRAINED EYE" fill="#1d4ed8" edge="#00e5ff" shape="shield" tilt={6} /></span>
           <span><Patch big="FIGMA" small="BETA KID" fill="#12042e" edge="#ff4fa3" shape="blob" tilt={-4} /></span>
-          <span><Patch big="$5M" small="ONE PROTOTYPE" ribbon="POLARIS" fill="#0f5132" edge="#ffd43b" tilt={9} /></span>
+          <span><Patch big="LEAD" small="DESIGN TEAMS" ribbon="SINCE 2021" fill="#0f5132" edge="#ffd43b" tilt={9} /></span>
         </div>
         <div className={s.careerRoad} aria-hidden="true" />
         <ol className={s.careerStrip}>

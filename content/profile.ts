@@ -9,7 +9,7 @@
 export const profile = {
   name: "Vishnu R Prem",
   shortName: "Vishnu",
-  role: "Product Designer",
+  role: "Product Design Lead",
   positioning: "A product designer with a filmmaker's perspective.",
   location: "Kerala, India", // brief
   designingSince: 2014, // live site: first product design role, Sep 2014
@@ -31,6 +31,9 @@ export const profile = {
 
   /** Do not claim availability unless explicitly confirmed. */
   availability: null as string | null,
+
+  /** Awards as listed on Vishnu's résumé (Vishnu_R_Prem_Resume_OpenAI.pdf). Employers not attributed on purpose. */
+  awards: ["Design Dynamo award", "Balance Brigade award", "Best Performer", "Best Employee, three times"] as readonly string[],
 } as const;
 
 export type Experience = {

@@ -4,43 +4,47 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { caseStudies, getCaseStudy, getNextCaseStudy } from "@/content/sketch";
 import { RenderBlock } from "@/components/sketch/CaseBlocks";
+import { EvidenceStrip } from "@/components/sketch/CaseExtras";
 import { Scribble } from "@/components/sketch/Doodles";
 import s from "@/components/sketch/pages.module.css";
+import c from "@/components/sketch/case.module.css";
 import { profile } from "@/content/profile";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return caseStudies.map((c) => ({ slug: c.slug }));
+  return caseStudies.map((cs) => ({ slug: cs.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = getCaseStudy((await params).slug);
-  if (!c) return {};
-  const url = `/work/${c.slug}`;
-  const images = [{ url: c.hero.src, width: c.hero.w, height: c.hero.h, alt: c.hero.alt }];
+  const cs = getCaseStudy((await params).slug);
+  if (!cs) return {};
+  const url = `/work/${cs.slug}`;
+  const images = [{ url: cs.hero.src, width: cs.hero.w, height: cs.hero.h, alt: cs.hero.alt }];
   return {
-    title: `${c.title} — UX case study`,
-    description: c.summary,
+    title: `${cs.title} — case study`,
+    description: cs.summary,
     alternates: { canonical: url },
-    openGraph: { type: "article", url, title: `${c.title} — UX case study by Vishnu R Prem`, description: c.summary, images },
+    openGraph: { type: "article", url, title: `${cs.title} — case study by Vishnu R Prem`, description: cs.summary, images },
     twitter: { card: "summary_large_image", images: images.map((i) => i.url) },
   };
 }
 
+const two = (n: number) => String(n + 1).padStart(2, "0");
+
 export default async function CaseStudyPage({ params }: Props) {
-  const c = getCaseStudy((await params).slug);
-  if (!c) notFound();
-  const next = getNextCaseStudy(c.slug);
+  const cs = getCaseStudy((await params).slug);
+  if (!cs) notFound();
+  const next = getNextCaseStudy(cs.slug);
 
   const ld = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
-    name: c.title,
-    headline: `${c.title} — UX case study`,
-    description: c.summary,
-    image: `${profile.siteUrl}${c.hero.src}`,
-    url: `${profile.siteUrl}/work/${c.slug}`,
+    name: cs.title,
+    headline: cs.headline,
+    description: cs.summary,
+    image: `${profile.siteUrl}${cs.hero.src}`,
+    url: `${profile.siteUrl}/work/${cs.slug}`,
     author: { "@id": `${profile.siteUrl}/#person` },
   };
 
@@ -53,17 +57,17 @@ export default async function CaseStudyPage({ params }: Props) {
             <span aria-hidden="true">←</span> All work
           </Link>
           <p className={s.hand} style={{ marginTop: "2rem" }}>
-            case study {c.index}
+            {cs.title.toLowerCase()} · case study
           </p>
           <h1 className={s.pageTitle}>
-            {c.title}
+            {cs.headline}
             <Scribble />
           </h1>
-          <p className={s.pageLead}>{c.headline}</p>
-          {c.intro && <p className={s.pageIntro}>{c.intro}</p>}
+          {cs.intro && <p className={s.pageIntro}>{cs.intro}</p>}
+          {cs.readTime && <p className={s.readTime}>{cs.readTime}</p>}
         </div>
         <dl className={s.meta} data-reveal>
-          {c.meta.map((m) => (
+          {cs.meta.map((m) => (
             <div key={m.label}>
               <dt>{m.label}</dt>
               <dd>{m.value}</dd>
@@ -74,7 +78,7 @@ export default async function CaseStudyPage({ params }: Props) {
 
       <div className={s.caseHero} data-reveal>
         <div className={s.caseHeroFrame}>
-          <Image src={c.hero.src} alt={c.hero.alt} width={c.hero.w} height={c.hero.h} sizes="(max-width: 600px) 90vw, 520px" priority />
+          <Image src={cs.hero.src} alt={cs.hero.alt} width={cs.hero.w} height={cs.hero.h} sizes="(max-width: 600px) 90vw, 520px" priority />
         </div>
       </div>
 
@@ -84,44 +88,59 @@ export default async function CaseStudyPage({ params }: Props) {
             in 20 seconds
           </h2>
           <ol data-reveal>
-            {c.tldr.map((t) => (
+            {cs.tldr.map((t) => (
               <li key={t}>{t}</li>
             ))}
           </ol>
         </div>
-        <ul className={s.metrics} style={{ marginTop: "clamp(2.5rem, 6vw, 4rem)" }}>
-          {c.metrics.map((m, i) => (
-            <li key={m.label} data-reveal style={{ ["--i" as string]: i }}>
-              <span className={s.metricValue}>{m.value}</span>
-              <span className={s.metricLabel}>{m.label}</span>
-            </li>
-          ))}
-        </ul>
+        <div style={{ marginTop: "clamp(2rem, 5vw, 3rem)" }}>
+          <EvidenceStrip items={cs.metrics} caption="Each number is tagged with what it proves. None of them is a business result unless it says so." />
+        </div>
       </section>
 
       <div className={`${s.container} ${s.caseBody}`}>
         <nav className={s.toc} aria-label="In this case study">
           <p className={s.hand}>contents</p>
           <ol>
-            {c.sections.map((sec) => (
+            {cs.sections.map((sec, i) => (
               <li key={sec.id}>
-                <a href={`#${sec.id}`}>{sec.kicker}</a>
+                <a href={`#${sec.id}`}>
+                  <span className={s.tocNo}>{two(i)}</span> {sec.kicker}
+                </a>
               </li>
             ))}
           </ol>
         </nav>
         <div>
-          {c.sections.map((sec) => (
+          {cs.sections.map((sec, i) => (
             <section key={sec.id} id={sec.id} className={s.section} aria-labelledby={`${sec.id}-title`}>
               <p className={s.hand} data-reveal>
-                {sec.kicker.toLowerCase()}
+                {two(i)} · {sec.kicker.toLowerCase()}
               </p>
               <h2 id={`${sec.id}-title`} data-reveal>
                 {sec.title}
               </h2>
-              {sec.blocks.map((b, i) => (
-                <RenderBlock key={i} b={b} />
+              {sec.lede && (
+                <p className={c.lede} data-reveal>
+                  {sec.lede}
+                </p>
+              )}
+              {sec.blocks.map((b, k) => (
+                <RenderBlock key={k} b={b} />
               ))}
+              {sec.deepDive && (
+                <details className={c.deep} data-wide>
+                  <summary>
+                    {sec.deepDive.title}
+                    <span className={c.deepHint}>deep dive</span>
+                  </summary>
+                  <div className={`${c.deepBody} deepBody`}>
+                    {sec.deepDive.blocks.map((b, k) => (
+                      <RenderBlock key={k} b={b} />
+                    ))}
+                  </div>
+                </details>
+              )}
             </section>
           ))}
         </div>

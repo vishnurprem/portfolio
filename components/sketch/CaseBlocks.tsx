@@ -1,13 +1,16 @@
 import Image from "next/image";
-import type { Block, Figure } from "@/content/sketch";
+import type { Block, Figure } from "@/content/types";
 import s from "./pages.module.css";
 import { LottieGrid } from "./LottieGrid";
 import l from "./lottie.module.css";
+import { CodeTrio, EvidenceStrip, Flow, Measures, Note, StatusList, ThresholdCurve, Tools } from "./CaseExtras";
+import { Clips, DriveVideo, YouTubeGallery, ZoomImage } from "./MediaClient";
+import { AudioDemo } from "./AudioDemo";
 
 export function Fig({ f, wide = false }: { f: Figure; wide?: boolean }) {
   return (
     <figure className={`${s.figure} ${wide ? s.figureWide : ""}`} data-reveal>
-      <Image src={f.src} alt={f.alt} width={f.w} height={f.h} sizes="(max-width: 1000px) 92vw, 64rem" />
+      <ZoomImage f={f} sizes="(max-width: 1000px) 92vw, 64rem" />
       {f.caption && <figcaption>{f.caption}</figcaption>}
     </figure>
   );
@@ -115,12 +118,6 @@ export function RenderBlock({ b }: { b: Block }) {
       );
     case "lottie":
       return <LottieGrid items={b.items} />;
-    case "placeholder":
-      return (
-        <p className={s.placeholder} data-reveal>
-          {b.text}
-        </p>
-      );
     case "decision":
       return (
         <dl className={s.decision} data-reveal>
@@ -140,5 +137,29 @@ export function RenderBlock({ b }: { b: Block }) {
           <dd>{b.why}</dd>
         </dl>
       );
+    case "evidence":
+      return <EvidenceStrip items={b.items} caption={b.caption} />;
+    case "status":
+      return <StatusList {...b} />;
+    case "flow":
+      return <Flow {...b} />;
+    case "note":
+      return <Note {...b} />;
+    case "code":
+      return <CodeTrio {...b} />;
+    case "tools":
+      return <Tools {...b} />;
+    case "measures":
+      return <Measures {...b} />;
+    case "threshold":
+      return <ThresholdCurve />;
+    case "clips":
+      return <Clips {...b} />;
+    case "drive":
+      return <DriveVideo {...b} />;
+    case "youtube":
+      return <YouTubeGallery {...b} />;
+    case "audioDemo":
+      return <AudioDemo />;
   }
 }
