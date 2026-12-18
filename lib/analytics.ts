@@ -63,12 +63,31 @@ const device = () => safe(() => {
   return /Mobi|Android/i.test(navigator.userAgent) && w < 768 ? "mobile" : w < 1024 ? "tablet" : "desktop";
 }, "unknown");
 
+/** events fired before the tag is ready (e.g. on page load) wait here; GoogleTag fires "vrp-gtag-ready" */
+let pending: [string, Record<string, unknown>][] | null = null;
+function send(event: string, params: Record<string, unknown>) {
+  if (typeof window.gtag === "function") {
+    window.gtag("event", event, params);
+    const li = LI_CONVERSIONS[event];
+    if (li && typeof window.lintrk === "function") window.lintrk("track", { conversion_id: Number(li) });
+    return;
+  }
+  if (!["vishnurprem.com", "www.vishnurprem.com"].includes(window.location.hostname)) return; // never off the live site
+  if (!pending) {
+    pending = [];
+    const flush = () => { const q = pending || []; pending = null; q.forEach(([e, p]) => safe(() => send(e, p), undefined)); };
+    window.addEventListener("vrp-gtag-ready", flush, { once: true });
+    window.setTimeout(() => { if (typeof window.gtag === "function") flush(); else pending = null; }, 15_000);
+  }
+  pending.push([event, params]);
+}
+
 let pageKey = "";
 const pageSent = new Set<string>();
 
 export function track(event: string, props: Props = {}, once?: Once) {
   safe(() => {
-    if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+    if (typeof window === "undefined") return;
     // dedupe: once per visit (sessionStorage) or once per page view (memory, reset on route change)
     const path = window.location.pathname;
     if (path !== pageKey) { pageKey = path; pageSent.clear(); }
@@ -80,12 +99,10 @@ export function track(event: string, props: Props = {}, once?: Once) {
       sent.add(key); sessionStorage.setItem(SENT_KEY, JSON.stringify([...sent]));
     }
     const a = attribution();
-    window.gtag("event", event, {
+    send(event, {
       campaign: a.campaign, source: a.source, medium: a.medium, content: a.content, term: a.term,
       landing_page: a.landing_page, page_path: path, device_category: device(),
       ...props,
     });
-    const li = LI_CONVERSIONS[event];
-    if (li && typeof window.lintrk === "function") window.lintrk("track", { conversion_id: Number(li) });
   }, undefined);
 }

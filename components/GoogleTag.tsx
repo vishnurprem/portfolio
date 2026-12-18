@@ -30,8 +30,11 @@ if(${JSON.stringify(LIVE_HOSTS)}.indexOf(location.hostname)<0)return;
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
 window.gtag=window.gtag||gtag;
+/* UK/EU/EEA/Swiss visitors: by IP (Google's region default) and by time zone (same rule as the cookie note) */
+var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+var consentZone=/^Europe\\//.test(tz)||/^(Atlantic\\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Arctic\\/Longyearbyen)$/.test(tz);
 gtag('consent','default',${JSON.stringify({ ...denied, region: CONSENT_REGIONS, wait_for_update: 500 })});
-gtag('consent','default',${JSON.stringify(granted)});
+gtag('consent','default',consentZone?${JSON.stringify({ ...denied, wait_for_update: 500 })}:${JSON.stringify(granted)});
 /* a choice made in the cookie notice (lib/consent.ts) */
 var choice=null;try{choice=localStorage.getItem('${CONSENT_KEY}');}catch(e){}
 if(choice==='granted')gtag('consent','update',${JSON.stringify(granted)});
@@ -46,9 +49,9 @@ window._linkedin_partner_id='${LI_ID}';
 window._linkedin_data_partner_ids=window._linkedin_data_partner_ids||[];window._linkedin_data_partner_ids.push('${LI_ID}');
 if(!window.lintrk){window.lintrk=function(a,b){window.lintrk.q.push([a,b])};window.lintrk.q=[];}
 window.vrpLoadLinkedIn=function(){if(window.vrpLiLoaded)return;window.vrpLiLoaded=1;var b=document.createElement('script');b.async=true;b.src='https://snap.licdn.com/li.lms-analytics/insight.min.js';document.head.appendChild(b);};
-var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
-var consentZone=/^Europe\\//.test(tz)||/^(Atlantic\\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Arctic\\/Longyearbyen)$/.test(tz);
 if(consentZone?choice==='granted':choice!=='denied')window.vrpLoadLinkedIn();` : ""}
+/* events fired before this ran (lib/analytics.ts) can go now */
+window.dispatchEvent(new Event('vrp-gtag-ready'));
 })();`;
   return <Script id="gtm" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: code }} />;
 }
