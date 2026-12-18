@@ -1904,10 +1904,18 @@
 }
 
 /* ---- Home: see-all link, metric tags, testimonials -------------------------------- */
+/* a dashed rule runs from the left edge into the button, so it closes the work list instead of floating */
 .seeAll {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
   margin-top: clamp(2rem, 5vw, 3rem);
+}
+.seeAll::before {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed var(--ink);
+  opacity: 0.35;
 }
 .workKind {
   display: inline-block;
