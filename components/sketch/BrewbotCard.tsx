@@ -23,7 +23,7 @@ export function BrewbotCard() {
           <li><span aria-hidden="true">▸</span> Takes about a minute. I confirm by email</li>
         </ul>
         <button type="button" className={s.cardButton} onClick={() => window.dispatchEvent(new Event("open-coffee"))}>
-          Chat with Brewbot <span aria-hidden="true">☕</span>
+          Talk with me <span aria-hidden="true">☕</span>
         </button>
       </div>
     </div>
@@ -31,7 +31,7 @@ export function BrewbotCard() {
 }
 
 /** A Brewbot call-to-action. When it scrolls into view, the walking Brewbot jumps up and dances on it. */
-export function BrewbotButton({ label = "Chat with Brewbot" }: { label?: string }) {
+export function BrewbotButton({ label = "Talk with me" }: { label?: string }) {
   return (
     <button type="button" className={s.perchButton} data-brewbot-perch onClick={() => window.dispatchEvent(new Event("open-coffee"))}>
       {label} <span aria-hidden="true">☕</span>

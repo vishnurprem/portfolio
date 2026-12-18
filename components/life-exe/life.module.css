@@ -34,12 +34,12 @@
 
 /* short editorial lines: no boxes, big type with a highlighter */
 .say {
-  position: absolute; z-index: 8; left: clamp(1.2rem, 6vw, 6rem); top: clamp(4.5rem, 12vh, 8rem); margin: 0; max-width: min(30rem, 84vw);
-  font-family: var(--serif); font-size: clamp(1.7rem, 3.2vw, 3rem); line-height: 1.02; color: var(--ink);
+  position: absolute; z-index: 8; left: clamp(1.2rem, 6vw, 6rem); top: clamp(4.5rem, 12vh, 8rem); margin: 0; max-width: min(24rem, 84vw);
+  font-family: var(--serif); font-size: clamp(1.4rem, 2.3vw, 2.25rem); line-height: 1.05; color: var(--ink);
 }
 .say { width: fit-content; padding: .3em .5em .35em; background: rgba(251, 246, 234, .95); rotate: -1.2deg; box-shadow: 6px 6px 0 var(--ink); }
 .say em { font-style: italic; background: linear-gradient(transparent 58%, var(--yellow) 58% 92%, transparent 92%); }
-.sayBig { font-size: clamp(2.2rem, 4.6vw, 4.4rem); max-width: min(40rem, 88vw); }
+.sayBig { font-size: clamp(1.8rem, 3.4vw, 3.3rem); max-width: min(32rem, 88vw); }
 .sayUni { color: var(--ink); }
 .sayUni em { color: var(--ink); }
 .hand { font-family: var(--hand); font-size: 1.6rem; margin: 0; }
@@ -52,8 +52,9 @@
 .intro { pointer-events: none; }
 .intro button, .intro a { pointer-events: auto; }
 .introText { position: absolute; left: clamp(1.2rem, 6vw, 6rem); bottom: clamp(5.5rem, 14vh, 9rem); z-index: 3; }
+.portalTitle span { display: block; }
 .portalTitle {
-  margin: .1rem 0 0; font-family: var(--pixel); font-size: clamp(2.4rem, 7.4vw, 6.4rem); letter-spacing: .01em; line-height: 1;
+  margin: .1rem 0 0; font-family: var(--pixel); font-size: clamp(2.4rem, min(7.4vw, 11vh), 6.6rem); letter-spacing: .01em; line-height: 1;
   color: var(--ink); text-shadow: 4px 4px 0 var(--yellow), 8px 8px 0 var(--pink);
 }
 .portalSub { margin: .9rem 0 1.4rem; font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1; }
@@ -122,7 +123,8 @@
   font-family: var(--hand); font-size: 1.25rem; line-height: 1; box-shadow: 3px 3px 0 var(--ink); white-space: nowrap;
 }
 .rideNote b { font-family: var(--pixel); font-size: .5rem; text-transform: uppercase; display: block; margin-bottom: .2rem; }
-.garage { position: absolute; z-index: 9; right: clamp(1rem, 4vw, 3rem); top: clamp(1rem, 3vh, 2rem); display: flex; gap: .35rem; }
+/* kept clear of the CRT's rounded top-right corner (bezel + corner radius) */
+.garage { position: absolute; z-index: 9; right: calc(clamp(10px, 1.4vw, 26px) + clamp(24px, 3.4vw, 64px)); top: calc(clamp(10px, 1.4vw, 26px) + clamp(.8rem, 2.4vh, 1.6rem)); display: flex; gap: .35rem; }
 .garage button {
   padding: .5rem .6rem .45rem; background: rgba(255,255,255,.85); border: 2px solid var(--ink); font-family: var(--pixel); font-size: .48rem; text-transform: uppercase; cursor: pointer;
 }
@@ -277,7 +279,8 @@
 
 /* ───────── arcade HUD ───────── */
 .controller {
-  position: fixed; z-index: 40; left: 50%; bottom: clamp(.5rem, 1.6vh, 1rem); translate: -50% 0;
+  /* sits just inside the CRT bezel (same size as the portfolio's --bz) */
+  position: fixed; z-index: 40; left: 50%; bottom: calc(clamp(10px, 1.4vw, 26px) + clamp(.4rem, 1.2vh, .8rem)); translate: -50% 0;
   display: flex; align-items: center; gap: .3rem; width: min(44rem, calc(100vw - 1rem)); padding: .3rem;
   background: rgba(20, 20, 20, .92); backdrop-filter: blur(6px); color: #fff; border-radius: 10px;
   box-shadow: 0 0 0 2px var(--yellow), 0 10px 30px rgba(0,0,0,.35);
@@ -338,11 +341,13 @@
 .readerInner h3 { margin: 2rem 0 .3rem; font-family: var(--serif); font-weight: 400; font-size: 1.7rem; }
 .readerClose { position: sticky; top: 1rem; float: right; padding: .5rem .8rem; background: var(--ink); color: #fff; border: 0; font-family: var(--pixel); font-size: .55rem; cursor: pointer; }
 
-/* ───────── mobile: recomposed for portrait ───────── */
-@media (max-width: 700px) {
-  .say { top: 4.2rem; left: 1rem; right: 1rem; font-size: 1.7rem; }
-  .sayBig { font-size: 2.1rem; }
-  .introText { left: 1.1rem; right: 1.1rem; top: 3.2rem; bottom: auto; }
+/* ───────── mobile and portrait tablets: recomposed for portrait (matches the 3D camera's portrait framing) ───────── */
+@media (max-width: 700px), (max-aspect-ratio: 9/10) {
+  .say { top: 4.2rem; left: 1rem; right: 1rem; font-size: 1.45rem; }
+  .sayBig { font-size: 1.75rem; }
+  .introText { left: calc(clamp(10px, 1.4vw, 26px) + 1rem); right: 1.1rem; top: 3.2rem; bottom: auto; }
+  /* the controller spans the screen here, so it lifts above Brewbot's walkway on the bezel */
+  .controller { bottom: calc(clamp(10px, 1.4vw, 26px) + 2.3rem); }
   .introText .portalSub { margin: .5rem 0 .9rem; }
   .startBtn { width: 6rem; height: 6rem; }
   .pol1 { display: none; }
@@ -351,7 +356,7 @@
   .tagP1 { left: auto; right: 6%; top: 12.5rem; }
   .rider { width: 82vw; translate: -50% 0; bottom: 16%; }
   .rideNote { right: 0; top: -30%; }
-  .garage { top: auto; bottom: 4.4rem; right: .5rem; left: .5rem; justify-content: center; }
+  .garage { top: auto; bottom: 7rem; right: .5rem; left: .5rem; justify-content: center; }
   .tvSet { width: 94vw; }
   .roomZoom { --deskW: 150vw; --deskB: 16vh; }
   .wall { inset: 0 0 calc(26% + 16vh); }
@@ -409,7 +414,7 @@
 .careerTrack { position: relative; height: 900vh; background: var(--cream); }
 .careerStage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   background: radial-gradient(rgba(0,0,0,.08) 1.1px, transparent 1.3px) 0 0 / 14px 14px, linear-gradient(#fbf6ea, #f3e6c8); }
-.careerHead { position: absolute; z-index: 3; left: clamp(1.2rem, 5vw, 4rem); top: clamp(1.2rem, 4vh, 2.4rem); }
+.careerHead { position: absolute; z-index: 3; left: calc(clamp(10px, 1.4vw, 26px) + clamp(1.2rem, 5vw, 4rem)); top: calc(clamp(10px, 1.4vw, 26px) + clamp(1.2rem, 4vh, 2.4rem)); }
 .careerHead h2 { margin: .3rem 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: .95; }
 .careerHead em { background: linear-gradient(transparent 58%, var(--yellow) 58% 92%, transparent 92%); }
 .careerRoad { position: absolute; left: 0; right: 0; bottom: 4.2rem; height: 3.6rem; background: linear-gradient(#5b4152, #2a1c2c); }

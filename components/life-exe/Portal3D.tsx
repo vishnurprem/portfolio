@@ -114,6 +114,11 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
+    // the drawing buffer is devicePixelRatio × larger; the canvas itself must stay the size of the frame,
+    // or on phones and hi-DPI screens the scene renders 1.5–2× too big and slides off the bottom-right
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.display = "block";
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -358,6 +363,33 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
     const wsCenter = new THREE.Vector3();
     const wsFront = new THREE.Vector3();
     const wsDeep = new THREE.Vector3();
+    /* Idle framing. The cabinet (≈0.8 wide in this 3/4 view, 1.79 tall, centre at y≈0.9) is fitted
+       into the view with margins, then the look target is shifted so the cabinet lands at a chosen
+       spot on screen. This replaces fixed camera offsets, which clipped the cabinet on phones and
+       let it drift to the middle on ultrawide screens. */
+    const CAB_C = new THREE.Vector3(0, 0.9, -0.24);
+    const VIEW_DIR = new THREE.Vector3(-0.7, 0.44, 3.7).normalize(); // from the cabinet towards the camera
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(32 / 2));
+    const _right = new THREE.Vector3();
+    const _up = new THREE.Vector3();
+    const idleFrame = (aspect: number, portrait: boolean) => {
+      const H = 2.0, Wd = 1.1; // apparent size, with a little room for perspective
+      // how much of the view the cabinet may take, and where its centre sits (NDC, −1…1)
+      const fillV = portrait ? 0.5 : 0.78;
+      const fillH = portrait ? 0.86 : 0.42;
+      const d = Math.max(H / 2 / (tanHalf * fillV), Wd / 2 / (tanHalf * aspect * fillH));
+      const halfH = d * tanHalf, halfW = halfH * aspect;
+      // landscape: right side, its right edge ~8% in from the frame; portrait: centred, under the title
+      const nx = portrait ? 0 : Math.min(0.5, 0.92 - Wd / 2 / halfW);
+      const ny = portrait ? -0.36 : -0.06;
+      const pos = CAB_C.clone().addScaledVector(VIEW_DIR, d);
+      _right.crossVectors(new THREE.Vector3(0, 1, 0), VIEW_DIR).normalize();
+      _up.crossVectors(VIEW_DIR, _right).normalize();
+      // move camera and target together, so the cabinet slides across the frame without turning
+      const shift = _right.multiplyScalar(-nx * halfW).addScaledVector(_up, -ny * halfH);
+      return { pos: pos.add(shift), look: CAB_C.clone().add(shift) };
+    };
+
     const aspectFit = () => {
       const w = el.clientWidth, h = el.clientHeight;
       renderer.setSize(w, h, false);
@@ -395,11 +427,13 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
       scrGroup.localToWorld(wsFront.set(0, 0, 0.62));
       scrGroup.localToWorld(wsDeep.set(0, 0, -LEN + 1));
 
-      // idle 3/4 view, cabinet sits right of centre (centre on portrait)
-      const idleLook = portrait ? new THREE.Vector3(0.3, 0.5, 0) : new THREE.Vector3(-0.85, 0.98, 0);
-      const idlePos = (portrait ? new THREE.Vector3(-0.9, 1.1, 4.2) : new THREE.Vector3(-1.55, 1.42, 3.7)).sub(idleLook).multiplyScalar(Math.max(1, (portrait ? 1.0 : 1.1) / camera.aspect)).add(idleLook);
+      // idle 3/4 view, framed for the actual screen shape so the cabinet never leaves the frame:
+      // landscape keeps it right of the title, portrait sets it below the title
+      const { pos: idlePos, look: idleLook } = idleFrame(camera.aspect, portrait);
       idlePos.x += look.x * 0.12 * (1 - approach);
       idlePos.y += look.y * 0.08 * (1 - approach);
+      // the zoom ends far enough back that the whole screen fits, however narrow the view
+      scrGroup.localToWorld(wsFront.set(0, 0, 0.62 * Math.max(1, 1.63 / camera.aspect)));
       camPos.lerpVectors(idlePos, wsFront, approach);
       camLook.lerpVectors(idleLook, wsCenter, approach);
       if (enter > 0) {

@@ -222,7 +222,7 @@ export function LifeExe() {
             </div>
             <div className={s.introText}>
               <p className={s.hand}>about me, the long version</p>
-              <h1 className={s.portalTitle}>Story Mode</h1>
+              <h1 className={s.portalTitle}><span>Story</span> <span>Mode</span></h1>
               <p className={s.portalSub}>The Curious Kid</p>
               <p className={s.scrollCue}><span className={s.mouse} aria-hidden="true"><i /></span> Scroll to begin</p>
             </div>
@@ -379,7 +379,7 @@ export function LifeExe() {
         <p className={s.closingSub}>The tools changed. The kid didn&apos;t. Thanks for scrolling all the way. Let&apos;s make something together.</p>
         <div className={s.actions}>
           <Link href="/work" className={s.btnPrimary}>Explore the work</Link>
-          <a href="/#play" className={s.btnGhost}>Play Don&apos;t Pull Me</a>
+          <button type="button" className={s.btnGhost} data-brewbot-perch onClick={() => window.dispatchEvent(new Event("open-coffee"))}>Talk with me ☕</button>
           <Link href="/" className={s.btnGhost}>Back to portfolio</Link>
           <button type="button" className={s.btnGhost} onClick={() => goTo(0)}>Replay ↺</button>
         </div>
