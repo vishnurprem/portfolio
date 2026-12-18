@@ -20,7 +20,7 @@ import s from "@/components/sketch/pages.module.css";
 export const metadata = {
   title: { absolute: "Vishnu R Prem — Product Design Lead, Kerala, India" },
   description:
-    "Vishnu R Prem is a product design lead from Kerala with 12+ years in product, brand and motion. He takes messy product problems, makes something the team can try, and helps it ship.",
+    "Product design lead from Kerala, India. 12+ years in product, brand and motion. I take messy problems, build something the team can try, and help it ship.",
   alternates: { canonical: "/" },
 };
 

@@ -14,8 +14,11 @@ const serif = Instrument_Serif({
 });
 const sans = Inter({ subsets: ["latin"], variable: "--ff-inter", display: "swap" });
 
+/** search results: Google shows about 155 characters */
 const description =
-  "Vishnu R Prem is a hands-on product design lead from Kerala, India, with 12+ years of multidisciplinary design experience. Case studies in social audio, enterprise logistics, construction software and B2B AI, plus UI, motion and branding work.";
+  "Product design lead from Kerala, India. 12+ years in product, brand and motion. I take messy problems, build something the team can try, and help it ship.";
+/** share cards: most platforms cut at about 125 characters; this is the LinkedIn cover's line */
+const shareDescription = "I design products from scratch to use. 12+ years in product, brand and motion, from Kerala, India.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
@@ -46,11 +49,11 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Vishnu R Prem",
     title: "Vishnu R Prem — Product Design Lead",
-    description,
+    description: shareDescription,
     locale: "en_IN",
     url: "/",
   },
-  twitter: { card: "summary_large_image", title: "Vishnu R Prem — Product Design Lead", description },
+  twitter: { card: "summary_large_image", title: "Vishnu R Prem — Product Design Lead", description: shareDescription },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   formatDetection: { telephone: false },
 };

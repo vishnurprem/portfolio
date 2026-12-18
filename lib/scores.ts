@@ -51,13 +51,26 @@ function shell(opts: { preheader: string; kicker: string; body: string; footer: 
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;">
   <tr><td style="background:${INK};border:4px solid ${Y};box-shadow:8px 8px 0 ${Y};">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-    <tr><td style="padding:18px 24px;border-bottom:4px solid ${Y};font-family:${PIXEL};font-size:11px;letter-spacing:1px;color:${Y};text-transform:uppercase;">
-      &#9654; ${opts.kicker}
+    <!-- header: my logo on the left, the game's name tag on the right -->
+    <tr><td style="padding:18px 24px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        <td valign="middle"><a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/images/brand/email-logo.png" width="96" height="71" alt="Vishnu R Prem" style="display:block;border:0;outline:none;width:96px;height:71px;"></a></td>
+        <td valign="middle" align="right">
+          <table role="presentation" cellpadding="0" cellspacing="0" style="margin-left:auto;">
+            <tr><td align="right"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${Y};padding:8px 10px;font-family:${PIXEL};font-size:10px;font-weight:bold;letter-spacing:1px;color:${INK};text-transform:uppercase;white-space:nowrap;">Don&rsquo;t Pull Me</td></tr></table></td></tr>
+            <tr><td align="right" style="padding-top:9px;font-family:${PIXEL};font-size:9px;letter-spacing:1px;color:${Y};text-transform:uppercase;white-space:nowrap;">${opts.kicker}</td></tr>
+          </table>
+        </td>
+      </tr></table>
+    </td></tr>
+    <!-- the arcade stripe -->
+    <tr><td style="font-size:0;line-height:0;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        <td height="6" style="height:6px;background:${Y};"></td><td height="6" style="height:6px;background:${PINK};"></td><td height="6" style="height:6px;background:${CYAN};"></td><td height="6" style="height:6px;background:#7b2cff;"></td>
+      </tr></table>
     </td></tr>
     <tr><td style="padding:28px 24px 8px;">${opts.body}</td></tr>
-    <tr><td style="padding:18px 24px 22px;border-top:2px dashed #333;font-family:${SANS};font-size:12px;line-height:1.6;color:#8a8a8a;">
-      ${opts.footer}
-    </td></tr>
+    <tr><td style="padding:20px 24px 22px;border-top:2px dashed #333;">${opts.footer}</td></tr>
     </table>
   </td></tr>
   </table>
@@ -69,8 +82,16 @@ const button = (label: string, href: string) =>
   <a href="${href}" style="display:inline-block;padding:14px 20px;font-family:${PIXEL};font-size:11px;letter-spacing:1px;color:${INK};text-decoration:none;text-transform:uppercase;">${label}</a>
   </td></tr></table>`;
 
-const footer = `Thanks for pulling my strings.<br><span style="color:#fdfdfb;">Vishnu R Prem</span> &middot; <a href="${SITE}" style="color:${Y};">vishnurprem.com</a><br>
-<span style="font-size:11px;">You got this because you saved a score in Don&rsquo;t Pull Me on my portfolio. Only your name is shown on the leaderboard.</span>`;
+/** sign-off: my sketched face, name and site, then why they got this */
+const footer = `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+  <td valign="middle" style="padding-right:14px;"><img src="${SITE}/images/brand/email-face.png" width="56" height="56" alt="" style="display:block;border:0;width:56px;height:56px;border-radius:50%;"></td>
+  <td valign="middle" style="font-family:${SANS};font-size:13px;line-height:1.5;color:#cfcfcf;">
+    Thanks for pulling my strings.<br>
+    <strong style="color:#fdfdfb;">Vishnu R Prem</strong> &middot; Product Design Lead<br>
+    <a href="${SITE}" style="color:${Y};text-decoration:underline;">vishnurprem.com</a>
+  </td>
+</tr></table>
+<p style="margin:16px 0 0;font-family:${SANS};font-size:11px;line-height:1.6;color:#7a7a7a;">You got this because you saved a score in Don&rsquo;t Pull Me on my portfolio. Only your name is shown on the leaderboard.</p>`;
 
 /** the verification code, before a score is saved */
 export function codeEmail(name: string, code: string) {
@@ -86,7 +107,7 @@ export function codeEmail(name: string, code: string) {
   return {
     subject: `${code} is your Don't Pull Me code`,
     text: `Hey ${name || "Player 1"},\n\nYour code is ${code}\n\nType it into the game to save your score. It works for 15 minutes. If you didn't ask for it, ignore this email.\n\nVishnu R Prem\n${SITE}\n`,
-    html: shell({ preheader: `Your code is ${code}`, kicker: "Don't Pull Me · verify", body, footer }),
+    html: shell({ preheader: `Your code is ${code}`, kicker: "Verify your email", body, footer }),
   };
 }
 
@@ -113,10 +134,10 @@ export function scoreEmail(name: string, score: number, best: number, rank: numb
         ? `You&rsquo;re in the top 10. Your name is up on the board now, for everyone who plays to see. ${rank === 1 ? "And you&rsquo;re number one. Defend it." : "Think you can climb higher?"}`
         : beatBest ? `That&rsquo;s your best yet. The top 10 isn&rsquo;t far off.` : `Your best is still ${b}. One more round?`
     }</p>
-    ${button("Play again &#9654;", `${SITE}/#play`)}`;
+    ${button("Play again &rarr;", `${SITE}/#play`)}`;
   return {
     subject,
     text: `Hey ${name},\n\n${top10 ? `New high score! You're #${rank} on the Don't Pull Me leaderboard.` : `You scored ${s} points in Don't Pull Me.`}\nScore: ${s} · Best: ${b} · Rank: #${rank}\n\nPlay again: ${SITE}/#play\n\nThanks for pulling my strings.\nVishnu R Prem\n${SITE}\n`,
-    html: shell({ preheader: top10 ? `You're #${rank} on the leaderboard with ${s}` : `You scored ${s}`, kicker: top10 ? "Don't Pull Me · high score" : "Don't Pull Me · game over", body, footer }),
+    html: shell({ preheader: top10 ? `You're #${rank} on the leaderboard with ${s}` : `You scored ${s}`, kicker: top10 ? "&#9733; High score &#9733;" : "Game over", body, footer }),
   };
 }
