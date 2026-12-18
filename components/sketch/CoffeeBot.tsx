@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import s from "./coffee.module.css";
+import { track } from "@/lib/analytics";
 
 /**
  * "Coffee with Vishnu": Brewbot, a floating pixel robot that sets up a 1:1.
@@ -288,6 +289,7 @@ export function CoffeeBot() {
   useEffect(() => {
     if (!open) return;
     try { sessionStorage.setItem("vrp-coffee-opened", "1"); } catch {}
+    track("coffee_open", {}, "once:page");
     if (!greeted.current) {
       greeted.current = true;
       ask("name", ["Hi! I'm Brewbot ☕", "I help people grab a coffee chat with Vishnu, online or in person. It takes about a minute."]);
@@ -458,6 +460,8 @@ export function CoffeeBot() {
         if (res.status === 400 && /email|inbox|mail server|placeholder|Did you mean/i.test(j.error ?? "")) { setError(j.error); ask("email", ["Let's fix the email."]); return; }
         setError(j.error || "Something went wrong. Could you try again?"); setStep("review"); return;
       }
+      // only after the server confirmed it (spam and failures never get here); no personal details sent
+      if (!j.skipped) track("coffee_request_sent", { meeting_type: a.mode, who: a.who, flexible: a.day === "flexible" });
       say([
         `Done! Your request is with Vishnu, ${first(a.name)}.`,
         a.mode === "email"

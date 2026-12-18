@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import s from "./pages.module.css";
+import { track } from "@/lib/analytics";
 
 type Status = { kind: "idle" | "sending" | "sent" | "error"; text?: string };
 
@@ -36,6 +37,8 @@ export function ContactForm() {
       });
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
+        // only after the server confirmed it; spam caught by the honeypot isn't counted, and no form data is sent
+        if (!out.skipped) track("contact_sent");
         form.reset();
         setStatus({ kind: "sent", text: "Got it, thank you! I'll get back to you soon." });
       } else {
@@ -48,7 +51,7 @@ export function ContactForm() {
   };
 
   return (
-    <form className={s.form} onSubmit={onSubmit} noValidate={false}>
+    <form className={s.form} onSubmit={onSubmit} noValidate={false} onInput={() => track("contact_form_start", {}, "once:page")}>
       <div className={s.formRow}>
         <label className={s.field}>
           <span>Name</span>

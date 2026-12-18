@@ -5,6 +5,7 @@ import { RevealObserver, SketchNav } from "@/components/sketch/SketchChrome";
 import { ServiceWorker } from "@/components/sketch/Offline";
 import { CoffeeBot } from "@/components/sketch/CoffeeBot";
 import { PortalShift } from "@/components/sketch/PortalLink";
+import { CookieSettingsLink } from "@/components/ConsentNotice";
 import styles from "@/components/sketch/shell.module.css";
 
 /* Handwriting is used only for small notes and kickers. */
@@ -64,6 +65,7 @@ export default function SketchLayout({ children }: { children: React.ReactNode }
           </ul>
           <p className={styles.colophon}>
             © {new Date().getFullYear()} Vishnu R Prem. Designed and developed at home.
+            <CookieSettingsLink />
           </p>
         </div>
       </footer>

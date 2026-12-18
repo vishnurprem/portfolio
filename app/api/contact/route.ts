@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 1. honeypot: pretend it worked
-  if (typeof body.website === "string" && body.website.trim() !== "") return NextResponse.json({ ok: true });
+  if (typeof body.website === "string" && body.website.trim() !== "") return NextResponse.json({ ok: true, skipped: true });
 
   // 2. time token
   const tokenProblem = tokenOk(body.token);

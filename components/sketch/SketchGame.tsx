@@ -7,6 +7,7 @@ import { SHAPES } from "./Doodles";
 import { SketchGameEngine, clamp, NAME_CHIPS, NAME_BONUS, DOODLE_POINTS, GOLD_POINTS, HEAD_POINTS, CHIP_POINTS } from "./game-engine";
 import { fetchBoard, Leaderboard, SaveScore, type Entry } from "./ScoreBoard";
 import s from "./game.module.css";
+import { track } from "@/lib/analytics";
 
 type Phase = "ready" | "countdown" | "playing" | "paused" | "over";
 const BEST_KEY = "vrp-dont-pull-me-best-v1";
@@ -104,6 +105,8 @@ function GameSession({ onExit }: { onExit: () => void }) {
     else onExit();
   };
   const resume = () => { sfx()?.unlock(); countdown.current = 3; setCount(3); sfx()?.beep(); changePhase("countdown"); canvas.current?.focus(); };
+  /** analytics: game_start once per run (not again after a pause) */
+  const runCounted = useRef(false);
   const begin = () => {
     const rect = stage.current?.getBoundingClientRect();
     if (!rect) return;
@@ -111,6 +114,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
     // development only: lets a test place doodles and heads directly
     if (process.env.NODE_ENV !== "production") (window as unknown as { __dpm?: SketchGameEngine }).__dpm = engine.current;
     setRunToken(""); setMyRank(undefined); loadBoard();
+    runCounted.current = false;
     clearInput(); setHud(EMPTY); resume();
   };
 
@@ -290,7 +294,10 @@ function GameSession({ onExit }: { onExit: () => void }) {
       if (phaseRef.current === "countdown") {
         const before = Math.ceil(countdown.current);
         countdown.current -= dt; setCount(Math.max(1, Math.ceil(countdown.current)));
-        if (countdown.current <= 0) changePhase("playing");
+        if (countdown.current <= 0) {
+          changePhase("playing");
+          if (!runCounted.current) { runCounted.current = true; track("game_start"); }
+        }
         else if (Math.ceil(countdown.current) < before) audio.current?.beep();
       } else if (phaseRef.current === "playing") {
         if (keys.current.size) {
@@ -308,6 +315,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
         }
         if (g.over) {
           clearInput(); changePhase("over"); a?.gameOver();
+          track("game_over", { score: g.score, level: g.level });
           setFinal({ score: g.score, hits: g.hits, chips: g.chips, golds: g.golds, heads: g.heads });
           setHud({ score: g.score, level: g.level, hits: g.hits + g.golds + g.heads, chips: g.chips, warmup: 0 });
           if (g.score > bestRef.current) {
@@ -428,7 +436,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
             <p className={s.small}>{storageAvailable ? `Best on this browser: ${best.toLocaleString()}` : "Browser storage is unavailable. This score lasts for this visit."}</p>
             {boardOn && final.score > 0 && runToken && (
               <SaveScore key={runToken} score={final.score} hits={final.hits} chips={final.chips} golds={final.golds} heads={final.heads} token={runToken}
-                onSaved={(t, rank) => { setTop(t); setMyRank(rank); audio.current?.coin(); }} />
+                onSaved={(t, rank) => { setTop(t); setMyRank(rank); audio.current?.coin(); track("score_saved", { score: final.score, rank }); }} />
             )}
             <button type="button" className={s.primary} onClick={begin}>One more round <span aria-hidden="true">↻</span></button>
             {boardOn && <div className={s.boardWrap}><p className={s.boardTitle}>Top pullers</p><Leaderboard top={top} highlight={myRank} /></div>}

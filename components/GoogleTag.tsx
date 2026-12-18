@@ -1,9 +1,10 @@
 import Script from "next/script";
+import { CONSENT_KEY, LIVE_HOSTS } from "@/lib/consent";
 
 /**
  * Google Tag Manager (GA4 is configured inside the GTM container) and the LinkedIn Insight Tag.
  * LinkedIn loads straight away outside the UK/EU; inside, only once window.vrpLoadLinkedIn() is called
- * (the consent banner will do that). Conversions: window.lintrk('track', { conversion_id: N }).
+ * or the visitor accepted before (ConsentNotice). Conversions: window.lintrk('track', { conversion_id: N }).
  *  - Container ID from NEXT_PUBLIC_GTM_ID; the public container ID is the fallback.
  *  - Only on the live site: production builds, and only on vishnurprem.com (not localhost, not Vercel previews).
  *  - Google Consent Mode v2: analytics and ads storage start "denied" for the UK, EEA and Switzerland,
@@ -15,7 +16,6 @@ import Script from "next/script";
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-MVPHSLMT";
 /** LinkedIn Insight Tag partner ID (NEXT_PUBLIC_LINKEDIN_PARTNER_ID overrides) */
 const LI_ID = (process.env.NEXT_PUBLIC_LINKEDIN_PARTNER_ID || "11584649").replace(/\D/g, "");
-const LIVE_HOSTS = ["vishnurprem.com", "www.vishnurprem.com"];
 const CONSENT_REGIONS = [
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
   "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH",
@@ -32,6 +32,10 @@ function gtag(){dataLayer.push(arguments);}
 window.gtag=window.gtag||gtag;
 gtag('consent','default',${JSON.stringify({ ...denied, region: CONSENT_REGIONS, wait_for_update: 500 })});
 gtag('consent','default',${JSON.stringify(granted)});
+/* a choice made in the cookie notice (lib/consent.ts) */
+var choice=null;try{choice=localStorage.getItem('${CONSENT_KEY}');}catch(e){}
+if(choice==='granted')gtag('consent','update',${JSON.stringify(granted)});
+if(choice==='denied')gtag('consent','update',${JSON.stringify(denied)});
 gtag('set','ads_data_redaction',true);
 gtag('set','url_passthrough',true);
 dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
@@ -44,7 +48,7 @@ if(!window.lintrk){window.lintrk=function(a,b){window.lintrk.q.push([a,b])};wind
 window.vrpLoadLinkedIn=function(){if(window.vrpLiLoaded)return;window.vrpLiLoaded=1;var b=document.createElement('script');b.async=true;b.src='https://snap.licdn.com/li.lms-analytics/insight.min.js';document.head.appendChild(b);};
 var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
 var consentZone=/^Europe\\//.test(tz)||/^(Atlantic\\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Arctic\\/Longyearbyen)$/.test(tz);
-if(!consentZone)window.vrpLoadLinkedIn();` : ""}
+if(consentZone?choice==='granted':choice!=='denied')window.vrpLoadLinkedIn();` : ""}
 })();`;
   return <Script id="gtm" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: code }} />;
 }

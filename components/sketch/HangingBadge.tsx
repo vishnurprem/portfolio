@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import s from "./pages.module.css";
+import { track } from "@/lib/analytics";
 
 /**
  * An ID card on a lanyard that hangs from the top of the screen.
@@ -155,9 +156,14 @@ export function HangingBadge() {
     tapIndex.current = (tapIndex.current + 1) % TAP_SEQUENCE.length;
     react(TAP_SEQUENCE[tapIndex.current]);
   };
+  const pullsSeen = useRef(new Set<number>());
   const pull = () => {
     pullIndex.current = (pullIndex.current + 1) % PULL_SEQUENCE.length;
     react(PULL_SEQUENCE[pullIndex.current]);
+    // analytics: the first pull, and finding all four pull reactions
+    pullsSeen.current.add(PULL_SEQUENCE[pullIndex.current].frame);
+    track("id_card_pull", { reactions_found: pullsSeen.current.size }, "once:page");
+    if (pullsSeen.current.size === PULL_SEQUENCE.length) track("id_card_all_reactions", {}, "once:session");
   };
   const dragged = useRef(false);
   const kickRef = useRef<(v: number) => void>(() => {});

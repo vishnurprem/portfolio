@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import styles from "./intro.module.css";
 import { INTRO_KEY } from "./introKey";
+import { track } from "@/lib/analytics";
 
 const LINES = ["Hey, welcome to my desk.", "Pull up a chair, I'll show you around."];
 const TYPE_MS = 40;
@@ -240,6 +241,7 @@ export function IntroGate({ logoSvg }: { logoSvg: string }) {
       try {
         sessionStorage.setItem(INTRO_KEY, "1");
       } catch {}
+      track("intro_complete", {}, "once:session");
       document.getElementById("main")?.focus({ preventScroll: true });
       if (reduced) {
         html.dataset.entered = "true";

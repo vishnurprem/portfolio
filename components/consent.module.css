@@ -1,0 +1,46 @@
+/* the cookie note: a small sketch-style card, bottom left, above Brewbot's frame */
+.card {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: calc(1.6rem + env(safe-area-inset-bottom));
+  z-index: 60;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1rem 1.1rem 1.05rem;
+  background: #fdfdfb;
+  color: #0b0b0b;
+  border: 2px solid #0b0b0b;
+  box-shadow: 6px 6px 0 #ffd43b;
+  animation: rise .35s cubic-bezier(.2, .8, .2, 1) both;
+}
+.kicker { margin: 0 0 .45rem; font-family: var(--ff-pixel), monospace; font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; }
+.text { margin: 0; font-size: .88rem; line-height: 1.5; color: #333; }
+.actions { display: flex; align-items: center; gap: 1rem; margin-top: .9rem; }
+.yes {
+  padding: .65rem .9rem .6rem;
+  border: 2px solid #0b0b0b;
+  background: #ffd43b;
+  color: #0b0b0b;
+  font-family: var(--ff-pixel), monospace;
+  font-size: .55rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 #0b0b0b;
+  cursor: pointer;
+}
+.yes:hover { background: #ffe066; }
+.yes:active { transform: translate(3px, 3px); box-shadow: none; }
+.no, .settings {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: .85rem;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  cursor: pointer;
+}
+.settings { font-size: inherit; }
+.yes:focus-visible, .no:focus-visible, .settings:focus-visible { outline: 2px solid #0b0b0b; outline-offset: 2px; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }

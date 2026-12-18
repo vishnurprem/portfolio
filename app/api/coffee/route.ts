@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return fail(400, "That didn't come through. Could you try once more?");
   }
-  if (typeof body.website === "string" && body.website.trim() !== "") return NextResponse.json({ ok: true });
+  if (typeof body.website === "string" && body.website.trim() !== "") return NextResponse.json({ ok: true, skipped: true });
 
   const problem = tokenOk(body.token);
   if (problem === "too-fast") return fail(429, "Oh, that was quick! Give it a second and press send again.");

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleTag } from "@/components/GoogleTag";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
+import { ConsentNotice } from "@/components/ConsentNotice";
 import { profile } from "@/content/profile";
 import { INTRO_KEY } from "@/components/sketch/introKey";
 import "./globals.css";
@@ -122,6 +124,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Analytics />
         <GoogleTag />
+        <AnalyticsTracker />
+        <ConsentNotice />
       </body>
     </html>
   );
