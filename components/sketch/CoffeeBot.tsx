@@ -152,7 +152,11 @@ export function CoffeeBot() {
     const checkPerch = () => {
       const btn = document.querySelector<HTMLElement>("[data-brewbot-perch]");
       const r = btn?.getBoundingClientRect();
-      const visible = !!btn && !!r && r.width > 0 && r.top > window.innerHeight * 0.12 && r.bottom < window.innerHeight * 0.92;
+      const inView = !!btn && !!r && r.width > 0 && r.top > window.innerHeight * 0.12 && r.bottom < window.innerHeight * 0.92;
+      // and nothing is covering it (a reader overlay or dialog opened on top): check the button's
+      // lower half, below where Brewbot stands
+      const top = inView ? document.elementFromPoint(r!.left + r!.width / 2, r!.top + r!.height * 0.75) : null;
+      const visible = inView && !!top && (top === btn || btn!.contains(top));
       if (visible && !perched && !openRef.current) {
         perched = btn!;
         delete el.dataset.walking;
