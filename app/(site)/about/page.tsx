@@ -8,7 +8,7 @@ import s from "@/components/sketch/pages.module.css";
 
 export const metadata = {
   title: "About", alternates: { canonical: "/about" },
-  description: "Vishnu R Prem: hands-on product design lead from Kerala, India, with 12+ years across product, brand and motion, from marketing and QA to leading design teams.",
+  description: "Vishnu R Prem, product design lead from Kerala, India. 12+ years in product, brand and motion, starting from marketing and QA and growing into leading design teams.",
 };
 
 /** Dates exactly as known: an unknown start is omitted, an unknown end shows the start only. */
@@ -39,18 +39,13 @@ export default function AboutPage() {
               and craft became leadership.
             </p>
             <p>
-              I lead product design from {profile.location}, with 12+ years across marketing, QA, product, brand and
-              motion. I like the ambiguous start of a problem best: working out what to build, making it testable fast,
-              and getting the team to agree on it. The work spans a logistics system used across 97 depots, a
-              digital-twin platform for construction, a B2B AI product, and now consumer audio at SpeedRadio.
+              I&apos;m a product design lead based in {profile.location}. In 12+ years I&apos;ve done marketing, QA, product, brand and motion. My favourite part is the messy beginning, when nobody is sure what to build yet. I like figuring that out, making something people can try quickly, and getting the team to agree. I&apos;ve worked on a logistics system used in 97 depots, a digital twin for construction, a B2B AI product, and most recently an audio app called SpeedRadio.
             </p>
             <p>
-              My QA background shapes how I design recovery paths, permissions and release readiness. At SpeedRadio I mapped how someone leaves onboarding and resumes with their answers intact. At Palletline I brought QA into acceptance criteria for saving data, offline states and search.
+              I started out partly in QA, and it still shows. I always think about what happens when things go wrong. At SpeedRadio I worked out how someone can leave onboarding halfway and come back without losing their answers. At Palletline I got QA involved early to agree how we test saving, offline mode and search.
             </p>
             <p>
-              Over the years I&apos;ve built and guided design teams, mentored young designers, and partnered with
-              developers, PMs and stakeholders to turn daunting problems into products people can use. I bring a
-              filmmaker&apos;s eye to it: every product is a story, and every screen is a frame in it.
+              Over the years I&apos;ve built design teams, mentored young designers, and worked closely with developers, PMs and stakeholders to turn big scary problems into products people can actually use. I also make films, so I see every product as a story and every screen as one frame of it.
             </p>
             <p>
               When I&apos;m not designing, I&apos;m usually on my motorcycle chasing horizons, or planning the next
@@ -86,7 +81,7 @@ export default function AboutPage() {
           <div>
             <p className={s.lifePixel}>insert coin · 1 player</p>
             <h2 id="life-title" className={s.h2}>Want the long version?</h2>
-            <p>School in Kerala, cartoons on TV, an IBM PC in 2004, and a lot of curiosity. I turned my life story into a scroll-through game called Story Mode. Walk through it, and keep an eye out for the hidden easter eggs.</p>
+            <p>School in Kerala, cartoons on TV, an IBM PC in 2004, and a lot of curiosity. I made my life story into a small game called Story Mode. Scroll through it, and look out for the hidden easter eggs.</p>
             <p className={s.ctaRow}>
               <StoryModeLink size="lg" />
             </p>
@@ -162,7 +157,7 @@ export default function AboutPage() {
         <header className={s.sectionHead} data-reveal>
           <p className={s.hand}>off the clock</p>
           <h2 id="off-title" className={s.h2}>
-            Exploration, on the road too.
+            On the road.
           </h2>
         </header>
         <div className={s.photoRow} data-reveal style={{ gridTemplateColumns: "1fr", maxWidth: "26rem" }}>

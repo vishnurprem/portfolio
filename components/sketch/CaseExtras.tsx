@@ -149,7 +149,7 @@ export function Measures({ items }: B<"measures">) {
           </div>
         ))}
       </dl>
-      <p>Proposed definitions, not observed results.</p>
+      <p>What I proposed we measure.</p>
     </div>
   );
 }
@@ -181,7 +181,7 @@ export function ThresholdCurve() {
     <figure className={c.evidence} data-reveal style={{ maxWidth: "46rem" }}>
       <span className={c.kind}>Engagement threshold</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="thr-title thr-desc" style={{ width: "100%", height: "auto", marginTop: "0.8rem" }}>
-        <title id="thr-title">How high the bar is before the product may interrupt someone</title>
+        <title id="thr-title">How good a reason the app needs before it disturbs someone</title>
         <desc id="thr-desc">
           The interrupt threshold by state, from my spec: Idle 95, Cooling 70, At risk 55, Dormant 65, Long gone 75. It falls as someone starts to drift, then rises again, so repeated silence makes the engine quieter, not louder.
         </desc>
@@ -213,7 +213,7 @@ export function ThresholdCurve() {
           rises again: silence is a signal
         </text>
       </svg>
-      <figcaption>How strong a reason must be to send, by where the listener is.</figcaption>
+      <figcaption>How strong the reason has to be before we send anything, based on where the listener is.</figcaption>
     </figure>
   );
 }

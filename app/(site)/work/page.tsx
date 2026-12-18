@@ -55,8 +55,7 @@ export default function WorkPage() {
           <Scribble />
         </h1>
         <p className={s.pageLead}>
-          Product case studies from the first sketch to developer handoff, plus UX &amp; UI, motion and branding projects. Pick a
-          category, or open anything that catches your eye.
+          Full case studies, from the first sketch to developer handoff, plus smaller UX &amp; UI, motion and branding work. Pick a category, or just open whatever looks interesting.
         </p>
       </header>
 

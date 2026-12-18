@@ -27,8 +27,7 @@ export default function ContactPage() {
           <Scribble />
         </h1>
         <p className={s.pageLead}>
-          Hiring for a product design role, or building something that needs one? Book a coffee chat with Brewbot,
-          or write to me. Either way, it lands straight in my inbox.
+          Hiring a product designer, or building something that needs one? Book a coffee chat through Brewbot, or just write to me. Both come straight to my inbox.
         </p>
       </header>
 

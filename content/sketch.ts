@@ -20,11 +20,11 @@ const palletline: CaseStudy = {
   index: "01",
   featured: 1,
   title: "Palletline",
-  headline: "From legacy logistics workflows to a clearer web experience.",
+  headline: "Taking a 15-year-old logistics app to the web, without stopping the trucks.",
   summary:
-    "I led the redesign of the system that runs a UK logistics network of 5 hubs and 97 depots, turning a 15-year-old desktop app into a web platform where each role can act on what's urgent.",
+    "I led the redesign of the system behind a UK logistics network of 5 hubs and 97 depots. It was a 15-year-old desktop app. We moved it to the web and made the dashboard show each person what needs their attention first.",
   intro:
-    "Depot operators, hub managers and gatehouse staff ran their day on a Windows desktop app that had been in use for over 15 years. My job was to move it to the web without stopping operations, and to make the dashboard a place to act, not just a place to look.",
+    "Depot operators, hub managers and gatehouse staff were running their whole day on a Windows app that was more than 15 years old. My job was to move it to the web while the network kept running, and to make the dashboard useful. People should be able to open it and actually get work done from there.",
   readTime: "5 min read",
   tags: ["Enterprise UX", "Research", "Web platform", "Design leadership"],
   meta: [
@@ -36,9 +36,9 @@ const palletline: CaseStudy = {
     { label: "Tools", value: "Figma · FigJam" },
   ],
   tldr: [
-    "Operators juggled several windows for one task, the dashboard had no sense of priority, and errors were barely surfaced.",
-    "Research and a client walkthrough turned my first dashboard, a table of consignments, into a role-specific place to act on urgent consignments without leaving the page.",
-    "A persistent action bar took the multi-window tasks we tested from six clicks to one. I onboarded and mentored a second designer and handed off by sprint.",
+    "One task meant opening several windows. The dashboard didn't show what was urgent, and when something failed, the app mostly stayed quiet.",
+    "My first dashboard was basically a table of consignments. After the research and a walkthrough with the client, I changed it so each role sees its urgent items and can act on them right there.",
+    "A fixed action bar brought the multi-window tasks we tested down from six clicks to one. I brought in a second designer, mentored them, and handed off sprint by sprint.",
   ],
   metrics: [
     { value: "6 → 1", label: "clicks for the multi-window tasks we tested with depot managers, hub managers and gatekeepers", kind: "Research" },
@@ -55,23 +55,23 @@ const palletline: CaseStudy = {
     {
       id: "when-i-joined",
       kicker: "When I joined",
-      title: "What the system looked like when I joined",
-      lede: "Six windows to do one job, and a dashboard that didn't say what mattered.",
+      title: "What I walked into",
+      lede: "Six windows for one job, and a dashboard that didn't tell you what to do next.",
       blocks: [
         {
           type: "p",
-          text: "The network ran on a Windows desktop app that had been in use for over 15 years. Completing a single workflow meant opening and closing several windows. The dashboard gave no sense of priority, and errors were barely surfaced: operators described silent failures that forced them to re-enter consignment data.",
+          text: "The whole network ran on a Windows app that had been around for more than 15 years. To finish one workflow you opened and closed several windows. Nothing on the dashboard told you what was urgent. Operators told me about errors that failed silently, so they had to type the consignment data all over again.",
         },
         {
           type: "p",
-          text: "The business goal was clear and hard: move to a modern web platform quickly, without halting daily operations. Requirements were only partly gathered when I joined mid-project, and the timeline was tight.",
+          text: "The goal was simple to say and hard to do: get to a modern web platform fast, without stopping daily operations. I joined in the middle of the project, the requirements were only half gathered, and the timeline was tight.",
         },
         {
           type: "figure",
           figure: {
             src: `${P}/legacy-dashboard.webp`,
             alt: "The legacy desktop app: a long nested menu over a grey dashboard of plain-text totals.",
-            caption: "The legacy dashboard: a long nested menu and plain totals, with no sense of what needed attention.",
+            caption: "The old dashboard: a long nested menu and plain totals. Nothing tells you what needs attention.",
             w: 1052,
             h: 606,
             label: "Before",
@@ -82,16 +82,16 @@ const palletline: CaseStudy = {
     {
       id: "role",
       kicker: "My role",
-      title: "The bridge between design, business and engineering",
+      title: "What I did",
       blocks: [
         {
           type: "list",
           items: [
-            "Ran the research: questionnaires, interviews and a heuristic review of the legacy app.",
-            "Set the UX direction, from low-fidelity wireframes to high-fidelity prototypes.",
-            "Onboarded and mentored a second designer, and worked day to day with 8+ developers.",
-            "Balanced speed, scope and user needs with the CTO, PM, business analysts and leadership.",
-            "Prepared annotated Figma libraries, led developer workshops and saw the handoff through.",
+            "Did the research: questionnaires, interviews and a heuristic review of the old app.",
+            "Set the UX direction, from rough wireframes to high-fidelity prototypes.",
+            "Brought in and mentored a second designer, and worked with 8+ developers every day.",
+            "Worked out speed, scope and user needs with the CTO, PM, business analysts and leadership.",
+            "Made annotated Figma libraries, ran workshops with the developers and stayed with the handoff till the end.",
           ],
         },
       ],
@@ -99,59 +99,59 @@ const palletline: CaseStudy = {
     {
       id: "discover",
       kicker: "Research",
-      title: "Seeing the system through three roles",
+      title: "Using the app as three different people",
       blocks: [
         {
           type: "p",
-          text: "I started with an all-hands with the CTO, PM, BA and Dev/QA leads to understand timelines and constraints. Then I got remote access to the legacy app and walked through it as a Depot Operator, a Hub Manager and Gatehouse Staff.",
+          text: "First I sat with the CTO, PM, BA and the Dev and QA leads to understand the timelines and limits. Then I got remote access to the old app and went through it myself as a Depot Operator, a Hub Manager and Gatehouse Staff.",
         },
         {
           type: "steps",
           items: [
-            { title: "Heuristic review", text: "Nielsen's 10 heuristics surfaced weak system feedback, inconsistent navigation and error-prone processes." },
-            { title: "Questionnaires", text: "One for stakeholders on goals and responsibilities, one for operators, managers and gatehouse staff on daily pain points." },
-            { title: "Synthesis", text: "Every comment went into a sheet, tagged as Enhancement, Bug, UX issue or Existing positive." },
+            { title: "Heuristic review", text: "I checked the app against Nielsen's 10 heuristics. Feedback was weak, navigation was inconsistent, and many steps invited mistakes." },
+            { title: "Questionnaires", text: "One for stakeholders about goals and responsibilities. One for operators, managers and gatehouse staff about what annoyed them every day." },
+            { title: "Synthesis", text: "Every comment went into one sheet, tagged as Enhancement, Bug, UX issue or Existing positive." },
           ],
         },
         {
           type: "quote",
-          text: "Switching between windows broke people's context many times a day. And one thing users loved and wanted kept: inline editing of table rows.",
-          by: "Key insight from the research",
+          text: "Jumping between windows made people lose track many times a day. And there was one thing they loved and wanted to keep: editing table rows inline.",
+          by: "What the research told me",
         },
         {
           type: "p",
-          text: "Two problem statements set the direction: users lose time and context moving through several windows for one task, and the dashboard doesn't tell them what to do next. With the PM and BA leads I prioritised with MoSCoW. Must: single-window workflows, real-time dashboard signals, clearer error handling. Won't, for now: AI-driven analytics. We also set targets for task time and errors; those were goals for the project, not results I can report.",
+          text: "It came down to two problems. People lose time and lose track going through several windows for one task. And the dashboard doesn't tell them what to do next. With the PM and BA leads I sorted everything using MoSCoW. Must have: one-window workflows, live signals on the dashboard, clearer errors. Not now: AI analytics.",
         },
       ],
     },
     {
       id: "turning-point",
       kicker: "Key decision",
-      title: "From a table of data to a place to act",
+      title: "The client asked one question, and the dashboard changed",
       blocks: [
         {
           type: "decision",
           situation:
-            "My first dashboard used KPI counters and a consignment table, modelled on familiar enterprise dashboards. In the walkthrough the client asked: “Why replicate the consignment table here? Can users take urgent actions directly from here instead?”",
-          options: ["Keep the table dashboard and add filters.", "Rethink the dashboard as the place where each role acts on what is urgent."],
+            "My first dashboard had KPI counters and a consignment table, like most enterprise dashboards. During the walkthrough the client asked me: “Why replicate the consignment table here? Can users take urgent actions directly from here instead?”",
+          options: ["Keep the table and add filters.", "Rethink the dashboard so each role can act on its urgent work from there."],
           decision:
-            "I went back to my journey maps and found the bottleneck actions for each role: approving flagged consignments before cutoff, escalating delays, adding instructions for delivery anomalies.",
-          why: "The PM and BA confirmed timers, labels and SLA windows were already tracked in the backend, so real-time, actionable alerts were feasible without new infrastructure.",
+            "I went back to my journey maps and pulled out the actions where each role got stuck: approving flagged consignments before cutoff, escalating delays, and adding instructions when a delivery went wrong.",
+          why: "The PM and BA confirmed the backend was already tracking timers, labels and SLA windows. So live alerts you can act on were possible without building anything new underneath.",
         },
         {
           type: "figures",
           figures: [
-            { src: `${P}/lofi-dashboard.webp`, alt: "Low-fidelity dashboard wireframe with KPI counters above a consignment table.", caption: "First pass: KPI counters and a table.", w: 1186, h: 695, label: "First pass" },
-            { src: `${P}/iterated-dashboard.webp`, alt: "Iterated wireframe: KPIs grouped by depot, a notifications panel, to-do tasks and consignment updates.", caption: "Iteration: notifications, tasks and updates come first.", w: 1186, h: 695, label: "Iteration" },
+            { src: `${P}/lofi-dashboard.webp`, alt: "Low-fidelity dashboard wireframe with KPI counters above a consignment table.", caption: "First try: KPI counters and a table.", w: 1186, h: 695, label: "First pass" },
+            { src: `${P}/iterated-dashboard.webp`, alt: "Iterated wireframe: KPIs grouped by depot, a notifications panel, to-do tasks and consignment updates.", caption: "Second try: notifications, tasks and updates come first.", w: 1186, h: 695, label: "Iteration" },
           ],
         },
         {
           type: "p",
-          text: "Each notification is role-specific and time-sensitive. Take Action opens the consignment in a side panel, so people act without leaving the dashboard. I tested it as a mid-fidelity Figma prototype before going further.",
+          text: "Each notification is for a specific role and has a time limit. Take Action opens the consignment in a side panel, so you never leave the dashboard. I tested this as a mid-fidelity Figma prototype before going further.",
         },
         {
           type: "figure",
-          figure: { src: `${P}/action-popup.webp`, alt: "Wireframe of the View Consignment panel opened over the dashboard.", caption: "Acting on an alert, in context.", w: 1186, h: 621 },
+          figure: { src: `${P}/action-popup.webp`, alt: "Wireframe of the View Consignment panel opened over the dashboard.", caption: "Acting on an alert without leaving the page.", w: 1186, h: 621 },
         },
         { type: "quote", text: "This feels like a control center. The dashboard now truly drives our day-to-day operations.", by: "Client, on the mid-fidelity prototype" },
       ],
@@ -159,15 +159,15 @@ const palletline: CaseStudy = {
     {
       id: "design",
       kicker: "High fidelity",
-      title: "Fewer clicks, clearer signals",
+      title: "Fewer clicks, and you can see what's urgent",
       blocks: [
         {
           type: "list",
           items: [
-            "Aligned colour and type with the existing brand guides, then added priority tags and driver ETA cards for key roles.",
-            "A persistent action bar took the multi-window tasks we tested from 6 clicks to 1 in user scenario sessions.",
-            "Kept inline editing, the one legacy behaviour users asked to keep.",
-            "Added messaging per consignment, so conversations between roles live with the shipment.",
+            "Matched colour and type to their brand guide, then added priority tags and driver ETA cards for the roles that needed them.",
+            "A fixed action bar brought the multi-window tasks we tested from 6 clicks down to 1.",
+            "Kept inline editing, because that was the one old thing users asked us not to touch.",
+            "Added messages on each consignment, so the conversation stays with the shipment.",
           ],
         },
         {
@@ -175,7 +175,7 @@ const palletline: CaseStudy = {
           figure: {
             src: `${P}/hifi-dashboard.webp`,
             alt: "High-fidelity dashboard with depot KPIs, a notifications column with accept and reject actions, and to-do tasks.",
-            caption: "The dashboard, high fidelity: urgent actions first.",
+            caption: "The final dashboard. Urgent work comes first.",
             w: 1186,
             h: 623,
             label: "After",
@@ -184,8 +184,8 @@ const palletline: CaseStudy = {
         {
           type: "figures",
           figures: [
-            { src: `${P}/side-pane.webp`, alt: "Consignment details opened in a side pane over the dashboard.", caption: "Consignment side pane: act without leaving the page.", w: 1186, h: 623 },
-            { src: `${P}/messaging.webp`, alt: "Messaging thread attached to a consignment, between different user types.", caption: "Messaging, per consignment.", w: 1186, h: 623 },
+            { src: `${P}/side-pane.webp`, alt: "Consignment details opened in a side pane over the dashboard.", caption: "The consignment side pane.", w: 1186, h: 623 },
+            { src: `${P}/messaging.webp`, alt: "Messaging thread attached to a consignment, between different user types.", caption: "Messages on a consignment.", w: 1186, h: 623 },
           ],
         },
       ],
@@ -193,29 +193,29 @@ const palletline: CaseStudy = {
     {
       id: "deliver",
       kicker: "Deliver",
-      title: "Tested with operators, handed off by sprint",
+      title: "Testing with operators, then handing off",
       blocks: [
-        { type: "p", text: "I ran usability sessions with Depot Operators and Hub Managers on real consignment and depot/hub setup workflows." },
+        { type: "p", text: "I ran usability sessions with Depot Operators and Hub Managers using their real consignment and depot and hub setup work." },
         { type: "quote", text: "I can finally see which shipments need attention first!", by: "Hub Manager, usability session" },
         { type: "quote", text: "The new search is a game changer — I can add multiple tags and get the exact results without reloading different filters.", by: "Depot Operator, usability session" },
         {
           type: "p",
-          text: "For handoff I set up a Figma page just for developers, split by sprint, with annotations linked to the requirements and acceptance criteria. Every component had usage guidelines for its states. QA joined early to agree acceptance criteria for data-saving checks, offline modes and the new multi-tag search.",
+          text: "For handoff I made a Figma page only for developers, split by sprint. Every annotation pointed back to a requirement and its acceptance criteria, and every component had notes on its states. I got QA in early so we agreed on how to test data saving, offline mode and the new multi-tag search.",
         },
       ],
     },
     {
       id: "reflection",
       kicker: "Reflection",
-      title: "What I'd keep, and what's next",
+      title: "Looking back",
       blocks: [
         {
           type: "list",
           items: [
-            "Frequent check-ins kept priorities clear and cut miscommunication.",
-            "We didn't build a full design system, but the component guidelines we set can scale with future updates.",
-            "Adding a designer let us split the work and still test properly. Onboarding showed how much clear documentation matters.",
-            "Next: broader testing of advanced cases, and deeper analytics and automation for Hub Managers.",
+            "Checking in often kept everyone on the same page.",
+            "We didn't have time for a full design system, but the component guidelines we wrote can grow into one.",
+            "Getting a second designer meant we could split the work and still test properly. Onboarding them showed me how much good documentation matters.",
+            "Next would be testing the trickier cases, and more analytics and automation for Hub Managers.",
           ],
         },
       ],
@@ -228,11 +228,11 @@ const protwin: CaseStudy = {
   index: "03",
   featured: 3,
   title: "ProTwin",
-  headline: "Making a game engine feel like a professional construction tool.",
+  headline: "Making a game engine feel like a serious construction tool.",
   summary:
-    "I led design for a construction digital-twin MVP that runs in the browser and in Unreal Engine 5, from the first workshops to a shared design system.",
+    "I led the design of a construction digital-twin MVP that runs in the browser and in Unreal Engine 5. I was there from the first workshops to the shared design system.",
   intro:
-    "A digital twin is a live 3D copy of a real site. ProTwin let construction teams look at the site as it is, play the build forward in time, and try out plans in a sandbox before anyone moves a crane. I led the design from a raw MVP concept, aimed at a first-round investor pitch.",
+    "A digital twin is a live 3D copy of a real site. With ProTwin, a construction team could see the site as it is today, play the build forward in time, and try out a plan in a sandbox before anyone moves a crane. It started as a raw MVP idea for a first-round investor pitch, and I led the design from there.",
   readTime: "4 min read · 11 min demo",
   tags: ["Spatial UX", "Design systems", "Unreal Engine 5", "MVP"],
   meta: [
@@ -244,9 +244,9 @@ const protwin: CaseStudy = {
     
   ],
   tldr: [
-    "Three modes in one product: Digital Twin (the site now), 4D Sequence (the build over time) and Sandbox (plans you can try).",
-    "Gaming-style UI didn't read as enterprise project controls, so I chose a structured, tool-like direction over a sleek spatial one, and built one dark-mode-first system for Unreal and the browser.",
-    "The MVP design was delivered in time for the investor pitch, on one design system that served both Unreal and the browser.",
+    "One product, three modes: Digital Twin (the site today), 4D Sequence (the build over time) and Sandbox (try out a plan).",
+    "Game-style UI didn't feel like project controls to construction people. So I picked a plain, tool-like direction over a flashy one, and built one dark-mode design system for both Unreal and the browser.",
+    "The MVP design was ready in time for the investor pitch.",
   ],
   metrics: [
     { value: "1 system", label: "of tokens and components shared by Unreal and the browser", kind: "System" },
@@ -263,23 +263,23 @@ const protwin: CaseStudy = {
     {
       id: "challenge",
       kicker: "The challenge",
-      title: "A game engine that had to feel like a professional tool",
-      lede: "Construction teams need project controls they can trust, inside an engine built for games.",
+      title: "The problem",
+      lede: "Construction teams need controls they can trust, and we were building inside an engine made for games.",
       blocks: [
         {
           type: "steps",
           items: [
-            { title: "Digital Twin", text: "See the site as it is, in 3D, with the data behind each part." },
-            { title: "4D Sequence", text: "Play the construction schedule forward and watch the site change over time." },
-            { title: "Sandbox", text: "Place assets and test a plan before committing to it on site." },
+            { title: "Digital Twin", text: "See the site as it is today, in 3D, with the data behind every part." },
+            { title: "4D Sequence", text: "Play the schedule forward and watch the site change." },
+            { title: "Sandbox", text: "Place things and test a plan before doing it for real." },
           ],
         },
         {
           type: "list",
           items: [
-            "Unreal versus web: game-style UI patterns didn't translate to enterprise project controls.",
-            "Two runtimes: the same buttons, cards and type had to work in the browser and inside Unreal Engine 5.",
-            "Time: the investor pitch was weeks away, with no room for wasted cycles.",
+            "Unreal is a game engine. Its usual UI patterns don't look like serious project controls.",
+            "The same buttons, cards and type had to work in the browser and inside Unreal Engine 5.",
+            "The investor pitch was only weeks away, so there was no time to waste.",
           ],
         },
       ],
@@ -287,24 +287,24 @@ const protwin: CaseStudy = {
     {
       id: "demo",
       kicker: "Working demo",
-      title: "The product, running",
+      title: "See it working",
       blocks: [
-        { type: "p", text: "An 11-minute recorded walkthrough of the working product. It loads only when you press play." },
+        { type: "p", text: "An 11-minute recording of the working product. It loads only when you press play." },
         { type: "drive", fileId: "1BNoz4-ByB3ufropLfsyBXYtAH7_AqLs8", title: "ProTwin product walkthrough", duration: "10:55", poster: `${T}/design-2.webp` },
       ],
     },
     {
       id: "role",
       kicker: "My role",
-      title: "Lead, from concept to MVP",
+      title: "What I did",
       blocks: [
         {
           type: "list",
           items: [
-            "Ran remote workshops with directors, PMs, engineers and Unreal developers, sketching and prototyping live to test feasibility in the room.",
-            "Designed wireframes and high-fidelity prototypes, and compared two directions for the landing experience.",
-            "Built one design system for both Unreal and browser contexts.",
-            "Onboarded and mentored a junior designer, who finalised production screens while I guided workflows, system direction and stakeholder reviews.",
+            "Ran remote workshops with directors, PMs, engineers and Unreal developers. I sketched and prototyped live, so we found out right there what was possible.",
+            "Designed the wireframes and high-fidelity prototypes, and tried two directions for the landing screen.",
+            "Built one design system that works in Unreal and in the browser.",
+            "Brought in and mentored a junior designer. They finished the production screens while I handled the flows, the system and the reviews with stakeholders.",
           ],
         },
       ],
@@ -312,20 +312,20 @@ const protwin: CaseStudy = {
     {
       id: "direction",
       kicker: "Key decision",
-      title: "Expressive, or tool-like?",
+      title: "Flashy, or plain and useful?",
       blocks: [
         {
           type: "decision",
-          situation: "After mid-fidelity wireframes for quick alignment, I designed two high-fidelity versions of the landing experience.",
-          options: ["A sleek, modern, expressive spatial UI: floating toolbars and translucent cards over the site.", "A structured, tool-like UI: a fixed top bar and docked navigation around the modes."],
-          decision: "The structured, tool-like UI became the final direction.",
-          why: "Gaming patterns don't read as project controls. The people using it needed the product to feel professional, not like a game, and docked controls behave predictably in both runtimes.",
+          situation: "Once everyone agreed on the mid-fidelity wireframes, I designed the landing screen two ways in high fidelity.",
+          options: ["Sleek and spatial: floating toolbars and see-through cards over the site.", "Plain and tool-like: a fixed top bar and docked navigation around the modes."],
+          decision: "We went with the plain, tool-like one.",
+          why: "The people using it wanted something that felt like a work tool. The game-style version looked nice, but it felt like a game. Docked controls also behave the same in Unreal and in the browser.",
         },
         {
           type: "figures",
           figures: [
-            { src: "/images/work/protwin/spatial-sleek.webp", alt: "Direction A: a floating rounded toolbar and translucent mode cards over the site map.", caption: "Direction A: spatial and sleek. Not chosen.", w: 1186, h: 695, label: "Direction A" },
-            { src: "/images/work/protwin/structured-ui.webp", alt: "Direction B: a fixed top bar and docked left navigation around the mode cards.", caption: "Direction B: structured and tool-like. Chosen.", w: 1186, h: 695, label: "Direction B · chosen" },
+            { src: "/images/work/protwin/spatial-sleek.webp", alt: "Direction A: a floating rounded toolbar and translucent mode cards over the site map.", caption: "Option A: sleek and spatial. We didn't pick this.", w: 1186, h: 695, label: "Direction A" },
+            { src: "/images/work/protwin/structured-ui.webp", alt: "Direction B: a fixed top bar and docked left navigation around the mode cards.", caption: "Option B: plain and tool-like. We picked this.", w: 1186, h: 695, label: "Direction B · chosen" },
           ],
         },
       ],
@@ -333,11 +333,11 @@ const protwin: CaseStudy = {
     {
       id: "system",
       kicker: "Design system",
-      title: "Dark-mode first, built for two runtimes",
+      title: "One dark-mode system for Unreal and the browser",
       blocks: [
         {
           type: "p",
-          text: "I built a dark-mode-first design system from scratch: typography, colour tokens and reusable components that hold up both in Unreal and in the browser. I defined the visual language once, then worked with engineers and Unreal developers to carry it into their interfaces.",
+          text: "I built the design system from scratch, dark mode first: type, colour tokens and reusable components that work in Unreal and in the browser. I set the look once, then sat with the engineers and Unreal developers to get it into their screens.",
         },
         { type: "figure", figure: { src: `${T}/colors.webp`, alt: "Colour tokens for the dark and light themes: primitive blue, greys, green and red.", caption: "Colour tokens, dark and light.", w: 1186, h: 695 } },
         { type: "figure", figure: { src: `${T}/components.webp`, alt: "Component sheet: mode cards with variants, a time-of-day toolbar and review list rows.", caption: "Components: mode cards, the time-of-day toolbar and review rows.", w: 1165, h: 1006 } },
@@ -353,18 +353,18 @@ const protwin: CaseStudy = {
     {
       id: "outcome",
       kicker: "Outcome",
-      title: "On time, with one system",
+      title: "How it ended",
       blocks: [
         {
           type: "p",
-          text: "The MVP design was delivered in time for the investor pitch. The shared design system kept Unreal and the browser consistent and supported ongoing development.",
+          text: "The MVP design was ready in time for the investor pitch. Because of the shared design system, Unreal and the browser looked like one product, and the team kept building on it after.",
         },
         { type: "quote", text: "Clarity and visual strength of the design language.", by: "What investor feedback highlighted, as relayed to the team" },
         {
           type: "list",
           items: [
-            "Live prototyping during workshops saves time and builds trust.",
-            "In an MVP, a small shared system is the best investment: it cut rework between the two runtimes.",
+            "Prototyping live in workshops saves time, and people trust what they've seen working.",
+            "For an MVP, a small shared system is worth it. It saved us a lot of redoing work between Unreal and the browser.",
           ],
         },
       ],
@@ -376,11 +376,11 @@ const aiStaffing: CaseStudy = {
   slug: "ai-staffing",
   index: "04",
   title: "B2B AI staffing platform",
-  headline: "Turning a staffing forecast into three steps a hospital administrator can follow.",
+  headline: "Making an AI staffing forecast simple enough for a hospital admin.",
   summary:
-    "I designed the scheduling experience for an AI staffing platform that forecasts patient demand and builds staff schedules, translating a machine-learning pipeline into a guided product flow.",
+    "I designed the scheduling part of an AI staffing platform. It predicts how many patients are coming and builds staff schedules for that. My job was to turn the machine learning behind it into steps a normal person can follow.",
   intro:
-    "The platform predicted patient demand up to eight weeks ahead, then optimised staff schedules to match. The people using it were hospital administrators, not data scientists.",
+    "The platform predicted patient demand up to eight weeks ahead, then made the best staff schedule for it. The people using it were hospital administrators, not data scientists, so it had to make sense to them.",
   readTime: "3 min read",
   tags: ["Healthcare", "AI product", "Enterprise UX", "Web app"],
   meta: [
@@ -391,9 +391,9 @@ const aiStaffing: CaseStudy = {
     { label: "Tools", value: "Figma · FigJam" },
   ],
   tldr: [
-    "Machine learning forecast patient demand up to eight weeks ahead; operations research turned it into an optimised schedule.",
-    "I turned that pipeline into three plain steps: set the date range and group, distribute shifts, create the schedule.",
-    "The flow exposes the eight-week forecast limit, a processing state, and a suggestion when staffing rules conflict.",
+    "Machine learning predicted patient demand up to eight weeks ahead. Then optimisation turned that into a schedule.",
+    "I turned all that into three simple steps: pick the dates and the group, spread the shifts, create the schedule.",
+    "The flow shows the eight-week limit, shows when it's working, and suggests a fix when the staffing rules clash.",
   ],
   metrics: [
     { value: "$5M", label: "funding the platform secured, with my interactive prototype in the pitch", kind: "Company milestone" }, { value: "3 steps", label: "from scheduling variables to a finished schedule", kind: "Delivery" },
@@ -410,18 +410,18 @@ const aiStaffing: CaseStudy = {
     {
       id: "problem",
       kicker: "The problem",
-      title: "Staffing a hospital is a forecasting problem",
+      title: "You have to staff for patients who haven't come yet",
       blocks: [
         {
           type: "p",
-          text: "Hospitals have to staff for patients who haven't arrived yet. The platform used machine learning to predict patient demand up to eight weeks ahead, and operations research to turn that prediction into an optimised schedule.",
+          text: "A hospital has to plan staff for patients who haven't arrived yet. The platform used machine learning to predict patient demand up to eight weeks ahead, and then optimisation to turn that into a schedule.",
         },
         {
           type: "steps",
           items: [
-            { title: "Predict demand", text: "Forecast how many patients each department will see, up to eight weeks out." },
-            { title: "Distribute resources", text: "Allocate staff across shifts to meet that demand." },
-            { title: "Optimise schedules", text: "Produce a schedule that respects shift rules and staffing ratios." },
+            { title: "Predict demand", text: "Guess how many patients each department will get, up to eight weeks ahead." },
+            { title: "Distribute resources", text: "Spread staff across shifts to cover that." },
+            { title: "Optimise schedules", text: "Make a schedule that follows the shift rules and staffing ratios." },
           ],
         },
       ],
@@ -429,33 +429,33 @@ const aiStaffing: CaseStudy = {
     {
       id: "create",
       kicker: "Core flow",
-      title: "Three steps to a schedule",
+      title: "Three steps and you have a schedule",
       blocks: [
         {
           type: "p",
-          text: "The forecast estimates demand; optimisation tries to satisfy staffing rules; the administrator chooses the variables and reviews the schedule. Creating a schedule became a guided three-step flow down the left of the screen.",
+          text: "The forecast guesses the demand. Optimisation tries to follow the staffing rules. The admin picks the settings and checks the result. I put this into a three-step flow down the left side of the screen.",
         },
         {
           type: "list",
           items: [
-            "Number of weeks is capped at 8, matching how far ahead the model can predict.",
-            "Pick a start date and the end date fills itself in.",
-            "Shift rules, like minimum and maximum shift duration, latest start time and the ratio scale, are sliders with their values shown.",
-            "Department and resource groups load from the modules where they're managed.",
+            "You can't pick more than 8 weeks, because that's as far as the model can predict.",
+            "Pick a start date and the end date fills in by itself.",
+            "Shift rules like minimum and maximum shift length, latest start time and the ratio scale are sliders, and you can see the value.",
+            "Departments and resource groups come in from where they're already managed.",
           ],
         },
         { type: "figure", figure: { src: `${AS}/create-variables.webp`, alt: "Add Variables step: scheduling group checklist and scheduling variables with sliders for weeks, transition scale, shift duration and ratio scale.", caption: "Step 1: scheduling group and variables.", w: 1440, h: 1024 } },
-        { type: "figure", figure: { src: `${AS}/suggestion.webp`, alt: "Popup with an illustration: 'We will help you schedule better!', a suggestion dropdown, and Cancel and Continue buttons.", caption: "When the rules can't all be met, the product suggests a fix instead of failing.", w: 702, h: 299 } },
+        { type: "figure", figure: { src: `${AS}/suggestion.webp`, alt: "Popup with an illustration: 'We will help you schedule better!', a suggestion dropdown, and Cancel and Continue buttons.", caption: "If the rules can't all be met, it suggests a fix instead of just failing.", w: 702, h: 299 } },
       ],
     },
     {
       id: "schedules",
       kicker: "Results",
-      title: "Schedules you can read at a glance",
+      title: "A schedule you can read quickly",
       blocks: [
         {
           type: "p",
-          text: "A saved schedule opens on its key numbers, then a day-by-day grid of demand against shifts. Resources are uploaded from a template, so administrators don't have to rebuild them by hand.",
+          text: "A saved schedule opens with its main numbers on top, then a day-by-day grid of demand and shifts. Staff lists come in from a template, so admins don't type them again.",
         },
         { type: "figure", figure: { src: `${AS}/saved-schedule.webp`, alt: "Saved Schedule: transition scale, shift duration and ratio summary above a grid of days, daily demand and shift slots.", caption: "A saved schedule. Names in the grid are sample data.", w: 1440, h: 1024 } },
         { type: "figure", figure: { src: `${AS}/resources.webp`, alt: "Resources screen with uploaded scheduling files and a download-template action.", caption: "Resources, uploaded from a template.", w: 1440, h: 1300 } },
@@ -464,9 +464,9 @@ const aiStaffing: CaseStudy = {
     {
       id: "sketches",
       kicker: "Sketches",
-      title: "Starting on paper",
+      title: "It started on paper",
       blocks: [
-        { type: "p", text: "I worked out the navigation and the create-schedule screens on paper first: what lives in settings, and how many steps a schedule should take." },
+        { type: "p", text: "I sketched the navigation and the create-schedule screens on paper first: what goes in settings, and how many steps making a schedule should take." },
         {
           type: "figures",
           figures: [
@@ -486,11 +486,11 @@ const aiStaffing: CaseStudy = {
     {
       id: "what-if",
       kicker: "Next version",
-      title: "Baselines and what-ifs",
+      title: "Next version: what-if plans",
       blocks: [
         {
           type: "p",
-          text: "For the next version I mapped scenario planning in FigJam. A Baseline is the agreed schedule. A What-if lets an administrator test a change against it, choosing Traditional, Hybrid or Optimal shift distribution.",
+          text: "For the next version I mapped out scenario planning in FigJam. A Baseline is the schedule everyone agreed on. A What-if lets an admin try a change against it, using Traditional, Hybrid or Optimal shift distribution.",
         },
         {
           type: "list",
@@ -498,7 +498,7 @@ const aiStaffing: CaseStudy = {
             "A Baseline can be private to its author or public to the whole organisation.",
             "A What-if that isn't linked to a Baseline doesn't show on the dashboard.",
             "Rules follow the department: the transition scale shows for the operating room but not for the emergency room.",
-            "Hybrid schedules can add non-traditional resources and pick people by name.",
+            "Hybrid schedules can add non-regular staff and pick people by name.",
           ],
         },
       ],
@@ -549,7 +549,7 @@ export const projects: Project[] = [
     title: "AirBnB Stocks",
     note: "What if AirBnB had stocks? A 3-day concept for host investments",
     summary:
-      "A hobby project: if AirBnB offered peer-to-peer financial services, how would hosts discover, start and track investments without leaving the hosting tools they already use?",
+      "A hobby project. If AirBnB offered investments to its hosts, how would a host find them, start one and keep track of it, all inside the hosting app they already use?",
     meta: [
       { label: "Type", value: "Hobby project · concept" },
       { label: "Duration", value: "3 days" },
@@ -560,11 +560,11 @@ export const projects: Project[] = [
     blocks: [
       {
         type: "p",
-        text: "The brief was open: design two or three screens for a marketing website that shows hosts a new investment feature. How simple or complex the investments are, and what the flows look like, was left to me. I treated it as a full proposal, with the choices and the reasons behind them.",
+        text: "The brief was open: design two or three screens that show hosts a new investment feature. How simple the investments are and how the flows work was up to me. I took it further and did a full proposal, with my choices and why I made them.",
       },
       {
         type: "p",
-        text: "Research pointed one way: hosts wanted more ways to diversify their income and build long-term security, but worried about how complicated investing is and wanted friendly tools and guidance. Two empathy maps captured that for two host personas.",
+        text: "The research was clear. Hosts wanted more ways to earn and feel secure in the long run, but investing felt complicated to them and they wanted simple tools and some guidance. I made two empathy maps for two kinds of host.",
       },
       {
         type: "figure",
@@ -577,10 +577,10 @@ export const projects: Project[] = [
       {
         type: "steps",
         items: [
-          { title: "Investment types", text: "Clear categories, such as stocks, real estate or mutual funds." },
-          { title: "Risk levels", text: "Low, moderate or high, stated plainly for every option." },
-          { title: "Earnings tracking", text: "Real-time returns, so performance is always visible." },
-          { title: "Withdrawals", text: "Fees, processing times and minimums spelled out up front." },
+          { title: "Investment types", text: "Simple categories like stocks, real estate or mutual funds." },
+          { title: "Risk levels", text: "Low, moderate or high, said plainly on every option." },
+          { title: "Earnings tracking", text: "Live returns, so you always know how it's doing." },
+          { title: "Withdrawals", text: "Fees, waiting time and minimums shown up front." },
         ],
       },
       {
@@ -590,9 +590,9 @@ export const projects: Project[] = [
       {
         type: "list",
         items: [
-          "One side menu on desktop and mobile, with Invest as a top-level item.",
-          "The host landing page reuses AirBnB's existing components, with a mini header for wallet balance and earnings that links to the investment page.",
-          "A first-time popup with a short video and an Invest Now button introduces the feature.",
+          "The same side menu on desktop and mobile, with Invest right at the top level.",
+          "The host page reuses AirBnB's own components, plus a small header with wallet balance and earnings that takes you to investments.",
+          "The first time, a popup with a short video and an Invest Now button explains the feature.",
         ],
       },
       {
@@ -604,8 +604,8 @@ export const projects: Project[] = [
       {
         type: "list",
         items: [
-          "Open questions: financial regulation and approvals, brokerage integration, and hosts' real risk tolerance.",
-          "With more time: deeper research and usability testing, more iterations, educational resources, and a wider range of investment types.",
+          "Things I couldn't answer in 3 days: financial rules and approvals, connecting to a broker, and how much risk hosts are really okay with.",
+          "With more time I'd do more research and usability testing, more rounds of design, some learning material, and more kinds of investments.",
         ],
       },
     ],
@@ -620,7 +620,7 @@ export const projects: Project[] = [
     title: "EMR Management",
     note: "A customisable assistant for nursing staff",
     summary:
-      "The objective was an immersive experience for an electronic medical records portal, built around a customisable assistant bot that helps automate clinical charting.",
+      "A medical records portal for nurses, built around an assistant bot you can customise. The bot helps fill in clinical charts so the nurse doesn't have to type everything.",
     meta: [
       { label: "Studio", value: "GDS (now iGDS)" },
       { label: "Scope", value: "Web portal · Patient app · Pre-screening" },
@@ -630,7 +630,7 @@ export const projects: Project[] = [
     blocks: [
       {
         type: "p",
-        text: "After the wireframes and the prototype were done in Figma, I drew the vector elements in Illustrator and animated them in After Effects.",
+        text: "Once the wireframes and prototype were done in Figma, I drew the illustrations in Illustrator and animated them in After Effects.",
       },
       { type: "figure", figure: img("emr-2", "Portal screens: choosing an assistant, the assistant greeting and a patient record with charting.", "The portal and the assistant.", 1600, 1331) },
       { type: "figure", figure: img("emr-3", "Patient app: three phone screens for appointments and a voice note.", "The patient app.", 1600, 1255) },
@@ -643,7 +643,7 @@ export const projects: Project[] = [
     group: "UX case studies",
     title: "Cab Management",
     note: "A cab booking app for employees",
-    summary: "The objective was an app that lets employees pre-book a cab, with an admin panel to manage the bookings.",
+    summary: "An app for employees to book a cab in advance, and an admin panel to manage all the bookings.",
     meta: [
       { label: "Studio", value: "GDS (now iGDS)" },
       { label: "Scope", value: "Mobile app · Admin panel" },
@@ -653,7 +653,7 @@ export const projects: Project[] = [
     blocks: [
       {
         type: "p",
-        text: "After the wireframes and the prototype were done in Figma, I drew the vector illustrations in Illustrator.",
+        text: "Once the wireframes and prototype were done in Figma, I drew the illustrations in Illustrator.",
       },
       { type: "figure", figure: img("cab-2", "Two phones showing booking a cab by date and time, with a confirmation card.", "Booking a cab.", 1600, 1842) },
       { type: "figure", figure: img("cab-3", "Admin panel: a welcome screen and the bookings table.", "The admin panel.", 1600, 774) },
@@ -665,7 +665,7 @@ export const projects: Project[] = [
     group: "Interaction & motion",
     title: "BenAtkinsonMethod",
     note: "Lottie coin animation",
-    summary: "A coin animation built as a Lottie, so it plays crisp at any size on the web.",
+    summary: "A coin animation made as a Lottie, so it stays sharp at any size on the web.",
     meta: [
       { label: "Type", value: "Motion · Lottie" },
     ],
@@ -689,7 +689,7 @@ export const projects: Project[] = [
     group: "Interaction & motion",
     title: "E-Learning",
     note: "Lottie animation for UI",
-    summary: "A Lottie animation designed for an e-learning interface.",
+    summary: "Lottie animations I made for an e-learning app.",
     meta: [{ label: "Type", value: "Motion · Lottie" }],
     blocks: [
       {
@@ -707,7 +707,7 @@ export const projects: Project[] = [
     group: "Interaction & motion",
     title: "NextGen Customs",
     note: "Lottie UI loader",
-    summary: "A loader animation for a customs platform's interface, built as a Lottie.",
+    summary: "Loader animations for a customs platform, made as Lotties.",
     meta: [{ label: "Type", value: "Motion · Lottie" }],
     blocks: [
       {
@@ -725,7 +725,7 @@ export const projects: Project[] = [
     group: "Interaction & motion",
     title: "SpeedRadio animations",
     note: "Lottie motion for the SpeedRadio app",
-    summary: "The Lottie animations used across SpeedRadio: the logo spinner, likes and follows, music and voice states, swipe hints and loaders.",
+    summary: "The Lottie animations I made for the SpeedRadio app: the logo spinner, likes and follows, music and voice states, swipe hints and loaders.",
     meta: [{ label: "Type", value: "Motion · Lottie · Video" }],
     blocks: [
       {
@@ -759,7 +759,7 @@ export const projects: Project[] = [
     title: "Motion films",
     note: "Product promo, splash animation and UI interaction, on video",
     summary:
-      "Three short motion pieces from my own channel: a product promo, a splash animation and a UI interaction study. Each plays here only when you press play.",
+      "Three short motion pieces from my YouTube channel: a product promo, a splash animation and a UI interaction. They load only when you press play.",
     meta: [
       { label: "Type", value: "Motion design · Video" },
       { label: "Tools", value: "After Effects · Illustrator" },
@@ -781,7 +781,7 @@ export const projects: Project[] = [
     title: "Elixr Labs",
     note: "Corporate identity and logo animation for a new software company",
     summary:
-      "Elixr Labs was a new corporate software company, starting from nothing: no name on a building, no history, just a line about who they wanted to be. I designed their corporate identity and animated the logo.",
+      "Elixr Labs was a brand new software company. No history, no name on a building, just one line about who they wanted to be. I designed their corporate identity and animated the logo.",
     meta: [
       { label: "Client", value: "Elixr Labs · corporate software, newly founded" },
       { label: "Type", value: "Corporate identity · Logo animation" },
@@ -791,32 +791,32 @@ export const projects: Project[] = [
     blocks: [
       {
         type: "p",
-        text: "A new company has no reputation to lean on, so the identity has to do that work. Elixr Labs gave me one sentence to build from: “Ingenuity and Perseverance is the DNA of the company with which it overcomes hurdles and delivers tailored solutions on time.” I took the word DNA literally.",
+        text: "A new company has no reputation yet, so the logo and colours have to make people trust it. Elixr Labs gave me one sentence to start from: “Ingenuity and Perseverance is the DNA of the company with which it overcomes hurdles and delivers tailored solutions on time.” I took the word DNA literally.",
       },
       {
         type: "steps",
         items: [
           {
             title: "The mark: a double helix that becomes an X",
-            text: "Two strands twist around each other, the way DNA does, and where they cross they form the X of Elixr. One strand is ingenuity, the other is perseverance; the mark only holds together because both are there. The X also reads as a crossing point, the moment a hurdle is cleared.",
+            text: "Two strands twist around each other like DNA, and where they cross they make the X of Elixr. One strand is ingenuity, the other is perseverance. Take one away and the mark falls apart. The X is also a crossing point, like the moment you get past a hurdle.",
           },
           {
             title: "Navy: the ground to stand on",
-            text: "Software companies sell trust before they sell anything else. Deep navy is the colour of that steadiness: calm, serious, the colour you'd sign a contract on. It carries the wordmark, the stationery and the large surfaces, so the brand always feels settled.",
+            text: "A software company has to be trusted before anyone buys from it. Deep navy feels calm and serious, the kind of colour you'd sign a contract on. I used it for the wordmark, the stationery and the big surfaces, so the brand always feels steady.",
           },
           {
             title: "Orange: the forward push",
-            text: "Orange is the energy in the system, and it only ever points forward. Used as a split against the navy, it gives every layout a sense of pace, like the brand is already moving to the next thing. That's the perseverance half of the line, and the on-time promise, in colour.",
+            text: "Orange is the energy. I only ever used it pointing forward. Cut against the navy, it makes every layout feel like it's moving, like the company is already on to the next thing. For me that's the perseverance part of their line, and the 'on time' promise, as a colour.",
           },
           {
             title: "Built on a grid, made to move",
-            text: "The strands sit on a construction grid, so the mark stays crisp from a favicon to the side of a building. Because it's made of two strands, it animates naturally: in the logo animation they draw in from either side, twist, and lock into the X.",
+            text: "The strands sit on a construction grid, so the mark stays sharp from a tiny favicon to the side of a building. And since it's made of two strands, it was easy to animate: they draw in from both sides, twist, and lock into the X.",
           },
         ],
       },
       {
         type: "p",
-        text: "From there it became a system: stationery, a presentation template, the website, merchandise and illuminated signage, all in the same navy and orange, all carrying the X.",
+        text: "Then I rolled it out everywhere: stationery, a presentation template, the website, merchandise and a lit-up sign, all in the same navy and orange, all with the X.",
       },      { type: "figures", figures: [img("elixr-2", "Logo construction: the Zina and Alphabet X marks combined on a grid.", "The construction grid.", 1400, 1266), img("elixr-3", "The logo in white and navy on an orange and navy split.", "Colour versions.", 1600, 1446)] },
       { type: "figure", figure: img("elixr-4", "Letterhead and stationery in orange and navy.", "Stationery.", 1600, 1138) },
       { type: "figure", figure: img("elixr-5", "Healthcare website mock-ups using the identity.", "Web.", 1600, 774) },
@@ -831,7 +831,7 @@ export const projects: Project[] = [
     title: "LG Middle East",
     note: "Marketing campaign",
     summary:
-      "A campaign with bold, clear visuals to help Middle East customers identify the EQM mark, avoid counterfeit or second-quality products, and trust in genuine quality.",
+      "A campaign for LG in the Middle East. The idea was to help people spot the EQM mark, so they stay away from fake or second-quality products and buy the real thing.",
     meta: [
       { label: "Type", value: "Marketing campaign" },
       { label: "Disciplines", value: "Graphic design · Illustration · Advertising" },
@@ -849,7 +849,7 @@ export const projects: Project[] = [
     title: "Oldskool Cafe & Diner",
     note: "FMCG branding",
     summary:
-      "At Oldskool Café & Diner, nostalgia blends with creativity: every shake, sticker and design is crafted with playful character and a bold identity, bringing the charm of a retro café.",
+      "Branding for Oldskool Café & Diner, a retro café. I did the logos, the shakes branding, stickers and festive posters, all fun and a bit old-school.",
     meta: [
       { label: "Type", value: "FMCG identity" },
       { label: "Disciplines", value: "Graphic design · Illustration · Advertising" },
@@ -866,7 +866,7 @@ export const projects: Project[] = [
     group: "Branding & marketing",
     title: "Primavera",
     note: "Branding and website",
-    summary: "Branding and a corporate website for Primavera.",
+    summary: "Branding and a company website for Primavera.",
     meta: [{ label: "Scope", value: "Branding · Website UI" }],
     cover: img("primavera-1", "Primavera website hero: 'World of Possibilities' over a city at dusk.", "Home.", 1600, 1027),
     blocks: [
@@ -886,8 +886,8 @@ export const getProject = (slug: string) => projects.find((p) => p.slug === slug
 
 /** How I work: each line is drawn from the case studies above. */
 export const principles = [
-  { title: "Find the real problem", text: "At Palletline, research and a client walkthrough turned my first dashboard, a table of consignments, into a place where each role acts on what's urgent." },
-  { title: "Prototype what stills can't show", text: "At SpeedRadio, the founder approved full-screen Stories after hearing the audio rules play out in a browser prototype. A static file couldn't carry the sound." },
-  { title: "Systems before screens", text: "At SpeedRadio I turned inherited screens into one token set for Swift, Kotlin and CSS. At ProTwin, one design system served Unreal Engine and the browser." },
-  { title: "Lead by making", text: "I hire, brief and mentor designers while staying hands-on. AI speeds up exploration and prototyping; the decisions about what ships stay with people." },
+  { title: "Find the real problem first", text: "At Palletline my first dashboard was just a table. After the research and one good question from the client, it became a place where each person sees and fixes what's urgent." },
+  { title: "If a screenshot can't show it, build it", text: "At SpeedRadio the founder said yes to full-screen Stories only after hearing the audio work in a browser prototype. A Figma screen can't play sound." },
+  { title: "Set up the system, then the screens", text: "At SpeedRadio I turned the screens I got into one set of tokens for Swift, Kotlin and CSS. At ProTwin, one design system worked for both Unreal and the browser." },
+  { title: "Lead, but keep designing", text: "I hire, brief and mentor designers, and I still design myself. I use AI to explore and prototype faster, but people decide what ships." },
 ];

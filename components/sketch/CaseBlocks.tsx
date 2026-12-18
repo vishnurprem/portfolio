@@ -120,9 +120,9 @@ export function RenderBlock({ b }: { b: Block }) {
     case "decision":
       return (
         <dl className={s.decision} data-reveal>
-          <dt>The situation</dt>
+          <dt>What was going on</dt>
           <dd>{b.situation}</dd>
-          <dt>Options on the table</dt>
+          <dt>The options</dt>
           <dd>
             <ol>
               {b.options.map((o) => (

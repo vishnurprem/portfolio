@@ -20,11 +20,11 @@ export const speedradio: CaseStudy = {
   index: "02",
   featured: 2,
   title: "SpeedRadio",
-  headline: "Designing a social audio product you can actually hear.",
+  headline: "Designing an audio app, where you have to hear the design to judge it.",
   summary:
-    "Product design, design systems, functional prototyping, growth and team enablement across mobile and web, for a social network of spoken clips under a minute long.",
+    "SpeedRadio is a social app for short spoken clips, a minute or less. I did the product design, the design system, working prototypes, growth work and helped the team grow, across mobile and web.",
   intro:
-    "SpeedRadio is a feed of spoken clips, each a minute or less, with captions that move with the voice. I joined in October 2025 as Product Design Lead. The brand and the first app screens already existed; a design system did not. This is how I turned inherited screens into a delivery system, then used it to work on listening, discovery, acquisition and engagement with the founder and engineering.",
+    "SpeedRadio is a feed of spoken clips, each a minute or less, with captions that follow the voice. I joined in October 2025 as Product Design Lead. The brand and the first screens were already there, but there was no design system. Here's how I cleaned that up so engineering could build from it, and then worked with the founder and the engineers on listening, discovery, getting new users and bringing them back.",
   readTime: "7 min read · deep dives optional",
   tags: ["Consumer audio", "Design systems", "Functional prototypes", "AI pipelines"],
   meta: [
@@ -36,15 +36,15 @@ export const speedradio: CaseStudy = {
     { label: "Tools", value: "Figma · Claude Code + Figma MCP · HTML/React prototypes · Lottie · Whisper" },
   ],
   tldr: [
-    "Inherited screens became a delivery system from 0 to 1: one token set shared by Swift, Kotlin and CSS, a complete handoff for every platform, and a review loop that turned each founder call into a change list.",
-    "Where Figma couldn't show a decision, I built a working prototype. The founder approved full-screen Stories after hearing the audio rules play out in the browser.",
-    "I built AI into the process, not beside it: a call-to-spec pipeline and a ten-gate Ad Engine, each with a person approving every step, plus a bot that turned Slack bug reports into OpenProject tickets.",
-    "I carried the same approach into acquisition and re-engagement, and hired and trained a designer so the team could move faster than I could alone.",
+    "I took the screens I got and built the system from 0 to 1: one set of tokens for Swift, Kotlin and CSS, a full handoff for every platform, and a simple routine where every call with the founder ended in a clear list of changes.",
+    "When Figma couldn't show something, I built a working prototype. The founder said yes to full-screen Stories after hearing the audio actually work in the browser.",
+    "I used AI inside the daily work. Founder calls went through a pipeline that turned them into specs, and I built an Ad Engine with ten steps where I approved each one. We also had a Slack bot that turned bug reports into OpenProject tickets.",
+    "I did the same kind of work for getting new users and bringing old ones back, and I hired and trained a designer so we could move faster than I could alone.",
   ],
   metrics: [
-    { value: "0 → 1", label: "one product system for iOS, Android and web, built from inherited screens and shared tokens", kind: "System" },
-    { value: "21/21", label: "device and browser renders passing design QA, up from 15", kind: "QA" },
-    { value: "2", label: "AI pipelines I built and ran, with a person at every approval gate", kind: "Process" },
+    { value: "0 → 1", label: "one design system for iOS, Android and web, built from the screens I got", kind: "System" },
+    { value: "21/21", label: "phone and browser sizes passing design QA, up from 15", kind: "QA" },
+    { value: "2", label: "AI pipelines I built and ran, with a person approving each step", kind: "Process" },
   ],
   hero: {
     src: `${SR}/hero-v2.webp`,
@@ -58,28 +58,28 @@ export const speedradio: CaseStudy = {
     {
       id: "delivery-system",
       kicker: "Delivery system",
-      title: "From inherited screens to a delivery system",
-      lede: "My first job wasn't a new screen. It was making sure engineering built the right one.",
+      title: "First, getting everyone to build the same thing",
+      lede: "My first job wasn't designing a new screen. It was making sure engineering built the right one.",
       blocks: [
         {
           type: "p",
-          text: "When I joined, the brand and the first screens already existed, made before my time by an external brand team and freelancers. What didn't exist was a single source of truth. The brand red appeared in several slightly different values, text styles had drifted, and iOS, Android and web engineers were each reading the file their own way.",
+          text: "When I joined, the brand and the first screens were already done, by an outside brand team and some freelancers. But there was no single source of truth. The brand red was in the file in a few slightly different shades, the text styles didn't match, and the iOS, Android and web engineers were each reading the file their own way.",
         },
         {
           type: "p",
-          text: "I audited the file, decided the ground truth, fixed the designs myself and turned the result into tokens with the same names on every platform. The handoff became one self-contained document: every screen, its tokens, links back to the production Figma frames, and answers to developers' open questions.",
+          text: "I went through the whole file, decided what the correct values were, fixed the designs myself, and turned it all into tokens with the same names on every platform. The handoff became one document with everything in it: every screen, its tokens, links to the Figma frames, and answers to the developers' questions.",
         },
         {
           type: "evidence",
           items: [
-            { value: "3", label: "platforms, iOS, Android and web, building from one handoff", kind: "Delivery" },
-            { value: "20 + 33", label: "type and colour tokens, named identically in Swift, Kotlin and CSS", kind: "System" },
-            { value: "17", label: "developer feedback items resolved in handoff v3.2", kind: "Delivery" },
+            { value: "3", label: "platforms, iOS, Android and web, building from the same handoff", kind: "Delivery" },
+            { value: "20 + 33", label: "type and colour tokens, with the same names in Swift, Kotlin and CSS", kind: "System" },
+            { value: "17", label: "developer questions sorted out in handoff v3.2", kind: "Delivery" },
           ],
         },
         {
           type: "code",
-          caption: "One token, three platforms. Excerpts from the generated token files; the names match one to one.",
+          caption: "Same token on three platforms. These are bits of the generated files, and the names match exactly.",
           items: [
             { lang: "swift", title: "iOS · SwiftUI", code: "enum DSColor {\n  enum Brand {\n    static let primary = Color(hex: 0xEA1C25)\n    static let ink     = Color(hex: 0x242424)\n    static let teal    = Color(hex: 0x09D1C7)\n  }\n}" },
             { lang: "kotlin", title: "Android · Compose", code: "object DSColor {\n  object Brand {\n    val primary = Color(0xFFEA1C25)\n    val ink     = Color(0xFF242424)\n    val teal    = Color(0xFF09D1C7)\n  }\n}" },
@@ -88,36 +88,36 @@ export const speedradio: CaseStudy = {
         },
         {
           type: "p",
-          text: "Over time, design moved from trailing engineering to leading it. At its best the design was up to two sprints ahead of the build.",
+          text: "Slowly, design stopped running behind engineering and started leading. At our best, design was up to two sprints ahead of the build.",
         },
         {
           type: "figure",
           figure: {
             src: `${SR}/v2-onboarding-board.webp`,
             alt: "The onboarding board: the full flow on Android and iOS, the back, leave and resume paths on both, and the mobile web version.",
-            caption: "What a handoff looked like: onboarding drawn for Android, iOS and mobile web, with back, leave and resume paths next to the happy path.",
+            caption: "A real handoff: onboarding for Android, iOS and mobile web, with the back, leave and resume paths drawn next to the normal path.",
             w: 2000,
             h: 1451,
           },
         },
       ],
       deepDive: {
-        title: "Design QA: 21 renders and a contrast fix",
+        title: "Design QA: 21 screen sizes and a contrast fix",
         blocks: [
           {
             type: "p",
-            text: "Before the feed redesign went to engineering, I checked it at 21 device and browser sizes in Figma. Fifteen fit. On six short screens the action rail broke. A tiered compact rule fixed them in order: fold the Station into the Talk back bar, tighten the rail gap, switch to a two-up rail, then hide hashtags. All 21 then fit.",
+            text: "Before the feed redesign went to engineering, I checked it at 21 phone and browser sizes in Figma. Fifteen were fine. On six short screens the action buttons broke. So I wrote a rule for small screens, step by step: move the Station into the Talk back bar, reduce the gap between buttons, put the buttons two in a row, and finally hide the hashtags. After that, all 21 fit.",
           },
           {
             type: "evidence",
             items: [
-              { value: "15 → 21 / 21", label: "renders fitting the feed layout", kind: "QA" },
+              { value: "15 → 21 / 21", label: "screen sizes where the feed fits", kind: "QA" },
               { value: "3.62 → 4.95 : 1", label: "contrast for text on the toned brand red, black to #EDEDED", kind: "Accessibility" },
             ],
           },
           {
             type: "p",
-            text: "I also read the PM's requirement documents against the call records and the handoff, and flagged discrepancies before they turned into tickets: missing caption fallbacks, features outside the phase, and definitions like mute versus block.",
+            text: "I also read the PM's requirement documents side by side with the call notes and the handoff, and pointed out where they didn't match before they became tickets. Things like missing caption fallbacks, features that weren't in this phase, and what exactly mute means versus block.",
           },
         ],
       },
@@ -127,66 +127,66 @@ export const speedradio: CaseStudy = {
     {
       id: "pipelines",
       kicker: "AI pipelines",
-      title: "Two AI pipelines and one automation, with a person at every gate",
-      lede: "AI wasn't a chat window on the side. It was built into how the work moved, and every pipeline stopped where a human decision belonged.",
+      title: "How I used AI in the day-to-day work",
+      lede: "I didn't just chat with AI on the side. I set up proper pipelines, and each one stopped and waited for a person wherever a decision had to be made.",
       blocks: [
         {
           type: "p",
-          text: "I ran three pipelines at SpeedRadio. Each one automates the repetitive part of a job, keeps the judgement with people, and leaves a trail, so any decision can be traced back to where it came from.",
+          text: "There were three of them. Two used AI, and one was a simple automation. In all three, the machine did the boring, repeated part and people made the calls. Everything was written down, so you could always go back and see where a decision came from.",
         },
         {
           type: "steps",
           items: [
-            { title: "Call to spec", text: "Founder calls become requirements, design directions, a reviewed prototype and a handoff spec. AI transcribes, drafts and explores; I decide what the requirement is; the founder approves." },
-            { title: "Ad Engine", text: "A shared clip becomes a finished vertical ad in ten stages. Ingest, UI rendering, compositing and encoding are automated; script, casting, voice, music and every cut stop for approval." },
-            { title: "Bug intake", text: "A bug said in Slack becomes an OpenProject ticket with the report, the reporter and the screenshot, then a person triages it." },
+            { title: "Call to spec", text: "A call with the founder turns into requirements, a few design options, a prototype and finally a handoff spec. AI does the transcript, the first drafts and the explorations. I decide what the requirement actually is, and the founder approves." },
+            { title: "Ad Engine", text: "You give it a clip and it makes a vertical ad in ten steps. The technical parts run on their own: pulling in the clip, drawing our app screen, putting it on the phone, exporting. The creative parts, like script, casting, voice, music and every cut, wait for my OK." },
+            { title: "Bug intake", text: "Someone posts a bug in Slack, and a bot files it in OpenProject with the message, who reported it and the screenshot. Then a person looks at it and decides what to do." },
           ],
         },
         {
           type: "evidence",
           items: [
-            { value: "2 + 1", label: "AI pipelines for design and marketing, plus a bug-intake automation for QA", kind: "Process" },
-            { value: "10", label: "approval gates in the Ad Engine, one per creative stage", kind: "Process" },
-            { value: "9.4×", label: "faster encoding after moving the final render to the GPU", kind: "Benchmark" },
+            { value: "2 + 1", label: "AI pipelines for design and marketing, plus a bug bot for QA", kind: "Process" },
+            { value: "10", label: "steps in the Ad Engine, each one waiting for my approval", kind: "Process" },
+            { value: "9.4×", label: "faster export after moving the final render to the GPU", kind: "Benchmark" },
           ],
         },
         {
           type: "flow",
-          title: "Pipeline 1 · Call to spec",
-          mode: "AI does the transcription, drafting and exploration. I own the requirements; the founder approves.",
+          title: "Pipeline 1 · From a founder call to a spec",
+          mode: "AI helps with the transcript, drafts and options. I decide the requirements, the founder approves.",
           stages: [
-            { label: "Founder discussion", actor: "lead", detail: "Recorded, then transcribed on my own machine" },
-            { label: "Requirements written down", actor: "me", detail: "Each change traced to what was said" },
-            { label: "3–4 Figma directions", actor: "me", detail: "Where the problem had more than one answer; AI-assisted explorations inside my constraints" },
-            { label: "Functional prototype", actor: "ai", detail: "Only when stills couldn't show the behaviour, built under my direction from approved frames" },
-            { label: "Founder review", actor: "gate", detail: "Approve, reshape or reject" },
-            { label: "PRD check and handoff spec", actor: "me", detail: "Discrepancies sent back before they became tickets" },
+            { label: "Founder discussion", actor: "lead", detail: "Recorded, then transcribed on my own laptop" },
+            { label: "Requirements written down", actor: "me", detail: "Every change linked to what was said on the call" },
+            { label: "3–4 Figma directions", actor: "me", detail: "When there was more than one good answer. AI helped me explore, inside the limits I set" },
+            { label: "Functional prototype", actor: "ai", detail: "Only when a still screen couldn't show how it behaves. Built from the approved frames, with me directing" },
+            { label: "Founder review", actor: "gate", detail: "Yes, change it, or no" },
+            { label: "PRD check and handoff spec", actor: "me", detail: "Anything that didn't match went back before it became a ticket" },
             { label: "PM tickets", actor: "team" },
-            { label: "Engineering and QA", actor: "team", detail: "QA used the same prototypes to understand intent" },
+            { label: "Engineering and QA", actor: "team", detail: "QA used the same prototypes to understand what we meant" },
           ],
-          loop: "Rejected directions stay in the file as their own section. Nothing is overwritten, so any decision can be traced back.",
+          loop: "Options that got rejected stay in the file in their own section. I never overwrite, so anyone can go back and see why we decided something.",
         },
         {
           type: "p",
-          text: "Pipeline 2, the Ad Engine, gets its own chapter below: ten stages, ten approvals, and the four ads it produced.",
+          text: "Pipeline 2 is the Ad Engine. It has its own chapter further down, with the four ads it made.",
         },
         {
           type: "flow",
-          title: "Pipeline 3 · Bug intake",
-          mode: "Automated. A bot does the logging; people do the judging.",
+          title: "Pipeline 3 · The Slack bug bot",
+          mode: "A bot files the bug. A person decides what to do with it.",
           stages: [
-            { label: "Bug posted in the Slack channel", actor: "team", detail: "QA, engineers or the founder, in plain words, with a screenshot" },
-            { label: "Slack bot picks it up", actor: "auto", detail: "Reads the message and its attachments from the channel" },
-            { label: "Ticket created in OpenProject", actor: "auto", detail: "Logged with the report, the reporter and the screenshot, no copy-paste" },
-            { label: "Design or engineering triage", actor: "gate", detail: "A person decides: design fix, build fix, or not a bug" },
-            { label: "Fix and verify", actor: "team", detail: "Closed against the same ticket" },
+            { label: "Bug posted in the Slack channel", actor: "team", detail: "By QA, an engineer or the founder, in normal words, with a screenshot" },
+            { label: "Slack bot picks it up", actor: "auto", detail: "Reads the message and the attachments" },
+            { label: "Ticket created in OpenProject", actor: "auto", detail: "With the message, the reporter and the screenshot. Nobody copy-pastes anything" },
+            { label: "Design or engineering triage", actor: "gate", detail: "Someone decides: design fix, code fix, or not a bug" },
+            { label: "Fix and verify", actor: "team", detail: "Closed on the same ticket" },
           ],
-          loop: "Nobody had to remember to file a bug: if it was said in the channel, it was in the tracker.",
+          loop: "Nobody had to remember to log a bug. If you said it in the channel, it was in the tracker.",
         },
         {
           type: "note",
-          label: "The rule behind all three",
-          text: "Automate what repeats, gate what matters. AI widened the options and did the repetitive work; a person decided what shipped, and the trail shows who decided and why."
+          label: "What all three have in common",
+          text: "Let the machine do the repeated work, and make it stop wherever a real decision comes up. AI gave me more options and saved a lot of time, but a person always decided what shipped, and you can see who decided and why."
         },
       ],
     },
@@ -195,25 +195,25 @@ export const speedradio: CaseStudy = {
     {
       id: "listening",
       kicker: "Listening",
-      title: "You cannot review a listening experience in silence",
-      lede: "“One audio source at a time” sounds like an engineering rule. It's really a promise to the listener: what I was hearing keeps going.",
+      title: "You can't review sound on a silent screen",
+      lede: "“One audio source at a time” sounds like a technical rule. For the listener it just means: what I was listening to doesn't suddenly stop.",
       blocks: [
         {
           type: "p",
-          text: "New listeners arrived with no one to follow, and most people won't share their contacts. Social discovery had to happen in the feed, the one surface people actually look at. But tapping a person in the feed opens their profile, and the profile wants to play something too.",
+          text: "New listeners came in with nobody to follow, and most people don't want to share their contacts. So finding people had to happen in the feed, because that's the one place people actually look. But when you tap someone in the feed, their profile opens, and the profile also wants to play something.",
         },
         {
           type: "p",
-          text: "The first idea was a sheet with its own player. It would layer two voices and cost a second player to build, and the founder ruled it out. I wrote the rules for what happens instead:",
+          text: "The first idea was a sheet with its own player. That meant two voices playing over each other, and engineering would have to build a second player. The founder said no. So I wrote down what should happen instead:",
         },
         {
           type: "steps",
           items: [
             { title: "Home, full screen", text: "The feed clip loops until you swipe to the next one." },
-            { title: "Open a profile", text: "The clip you were hearing moves into the mini player. Nothing new starts over it." },
-            { title: "In the mini player", text: "When a clip ends, the next one in its list plays. Looping only happens full screen." },
+            { title: "Open a profile", text: "The clip you were hearing goes into the mini player. Nothing new starts on top of it." },
+            { title: "In the mini player", text: "When a clip ends, the next one in the list plays. It only loops when it's full screen." },
             { title: "Back to Home", text: "The feed clip picks up where it stopped." },
-            { title: "Paused stays paused", text: "If you paused, nothing starts by itself." },
+            { title: "Paused stays paused", text: "If you paused it, nothing starts on its own." },
           ],
         },
         {
@@ -221,54 +221,54 @@ export const speedradio: CaseStudy = {
           src: "/prototypes/speedradio/audio/index.html?embed=1&opt=2",
           title: "SpeedRadio audio prototype: feed, Stories, profile and mini player",
           caption:
-            "The prototype the founder reviewed, with the shipped screens. Tap to start, open a bubble, then a profile: the sound carries on.",
+            "The same prototype the founder reviewed, with the real shipped screens. Tap to start, open a bubble, then a profile. The sound keeps going.",
           height: 820,
         },
         {
           type: "p",
-          text: "In our workflow, Figma prototypes restarted sound on every frame, so they couldn't show any of this. I rebuilt the approved frames as a browser prototype, with real clips and captions timed to the audio, so reviewers listened instead of imagining. The founder approved full-screen Stories on 27 November after reviewing them in that prototype.",
+          text: "Our Figma prototypes restarted the sound on every frame, so they couldn't show any of this. So I rebuilt the approved screens as a browser prototype, with real clips and captions that follow the audio. People could actually listen instead of imagining it. The founder approved full-screen Stories on 27 November after trying them in this prototype.",
         },
         {
           type: "phones",
           figures: [
             phone("v2-home", "Home with story bubbles: Find people, then Stations and people mixed together, each with a ring when there is something new.", "People-first bubbles on Home."),
-            phone("v2-find-people", "Find people: a search field, optional contacts, and suggestions mixing Stations and people with Follow buttons.", "Find people, no contacts needed."),
-            phone("v2-more-like", "More like Travel Diaries: suggestions shown after following, with a mini player still playing at the bottom.", "Suggestions open; the clip keeps playing."),
+            phone("v2-find-people", "Find people: a search field, optional contacts, and suggestions mixing Stations and people with Follow buttons.", "Find people, without sharing contacts."),
+            phone("v2-more-like", "More like Travel Diaries: suggestions shown after following, with a mini player still playing at the bottom.", "Suggestions open, and the clip keeps playing."),
           ],
         },
         {
           type: "decision",
           situation:
-            "Social discovery had to work without a social graph. My first answer was a full discovery hub: 31 screens across six journeys, including contact sync. In review, it was clear that was too much surface for a product where people mostly listen.",
+            "People had to find each other without already being connected. My first answer was a whole discovery section: 31 screens across six journeys, with contact sync. In the review it was obvious that was too much for an app where people mostly just listen.",
           options: [
             "A dedicated discovery hub with contact sync.",
-            "Four lighter placements, built side by side without a favourite: a fixed tray, a bottom sheet, a one-time panel, and a prompt at clip end.",
+            "Four lighter options, designed side by side without me pushing one: a fixed tray, a bottom sheet, a one-time panel, and a prompt at the end of a clip.",
           ],
           decision:
-            "Stakeholders combined two of the four. I narrowed that further: bubbles on Home, where there's room, and a quiet suggestion on profiles, where there isn't. The flow went to engineering after a stakeholder review with no objections.",
-          why: "The screens changed many times; the rules didn't. A Station is not a creator. “People you may know” never mixes with “people to explore”. No dating-app swipe decks, and no new tab: discovery shows up where people already are.",
+            "The stakeholders picked two of the four and mixed them. I cut it down further: bubbles on Home, where there's space, and a small suggestion on profiles, where there isn't. It went to engineering after a review where nobody objected.",
+          why: "The screens changed many times, but a few rules never did. A Station is not a creator. “People you may know” never gets mixed with “people to explore”. No dating-app style swiping, and no new tab. You find people where you already are.",
         },
         {
           type: "decision",
-          situation: "Talk back, a voice reply to a clip, needed a gesture. Swiping up already moves to the next clip.",
-          options: ["Swipe up, like most feeds.", "Swipe right, so the two gestures can't collide."],
-          decision: "Talk back swiped right. The working prototype below maps drag distance to the animation frame and commits past 60%.",
-          why: "The gesture was sound. Later the founder removed Talk back from the feed to free space and move toward private conversations. Good interaction design still has to fit the strategy.",
+          situation: "Talk back, which is replying to a clip with your voice, needed a gesture. But swiping up was already taken for the next clip.",
+          options: ["Swipe up, like most feeds.", "Swipe right, so the two gestures never clash."],
+          decision: "Talk back became swipe right. In the prototype below, the animation follows your finger, and it goes through once you pass 60%.",
+          why: "The gesture worked well. Later the founder took Talk back out of the feed to make space and move towards private conversations. Fair enough: even a good interaction has to fit where the product is going.",
         },
         {
           type: "prototype",
           src: "/prototypes/speedradio/talkback/index.html",
           title: "Talk back swipe prototype",
-          caption: "Drag the pill. Travel maps to the Lottie frame, and 60% commits. Later removed from the feed.",
+          caption: "Drag the pill. The animation follows your finger and goes through at 60%. This was later taken out of the feed.",
           height: 560,
         },
       ],
       deepDive: {
-        title: "Platform constraints: the lock screen and the car",
+        title: "The lock screen and the car",
         blocks: [
           {
             type: "p",
-            text: "Audio keeps playing when the phone is locked, and clips travel through links, so I designed the lock-screen player and the share preview.",
+            text: "Audio keeps playing when the phone is locked, and people share clips as links, so I designed the lock-screen player and the share preview too.",
           },
           {
             type: "phones",
@@ -279,14 +279,14 @@ export const speedradio: CaseStudy = {
           },
           {
             type: "p",
-            text: "In the car, the head unit draws the UI from data, not from the app, so I designed within the CarPlay and Android Auto templates. Now Playing has six custom actions, with Reply later placed between Upvote and Downvote so the two opposites are never next to each other. Brand red is left out because the car chooses light or dark from ambient light. The audit also showed the largest artwork in the file was 48pt, so I flagged the larger artwork the car needs as a backend change.",
+            text: "In the car, the car's screen draws the UI itself from data, not from our app, so I had to work inside the CarPlay and Android Auto templates. Now Playing has six custom buttons. Later I put Reply between Upvote and Downvote so the two opposites never sit side by side. I left out the brand red, because the car switches light and dark by itself depending on the light outside. I also found the biggest artwork in our file was only 48pt, so I told the backend team the car needs bigger artwork.",
           },
           {
             type: "figure",
             figure: {
               src: `${SR}/car-nowplaying.webp`,
               alt: "Template diagram of the in-car Now Playing screen: artwork slot, title, progress, system transport controls and six custom actions.",
-              caption: "Now Playing in the car, as a template diagram.",
+              caption: "Now Playing in the car, as a template layout.",
               w: 800,
               h: 480,
             },
@@ -299,16 +299,16 @@ export const speedradio: CaseStudy = {
     {
       id: "acquisition",
       kicker: "Acquisition",
-      title: "From an ad to a first meaningful listen",
-      lede: "A shared clip or a paid ad brings someone who has never heard of us. The first screen has one job: let them hear something good.",
+      title: "From an ad to the first good listen",
+      lede: "A shared clip or an ad brings in someone who has never heard of us. The first screen has one job: let them hear something good.",
       blocks: [
         {
           type: "p",
-          text: "On the staging web app I watched what happened when someone opened a shared clip. A sign-in modal paused the audio they had come for, then came back on every clip, because the counter driving it never reset. The shared link also dropped who had sent it.",
+          text: "On the test version of the web app, I checked what happens when someone opens a shared clip. A sign-in popup stopped the audio they came for. Then it came back on every single clip, because the counter behind it never reset. And the link didn't even remember who shared it.",
         },
         {
           type: "p",
-          text: "My proposal: a welcome card that says who shared the clip, prompts that never stop the audio, and the app download prompt only after someone signs up. The exact thresholds changed several times with the founder and the web team, so I show them as versions rather than one tidy journey:",
+          text: "What I proposed: a welcome card that says who shared the clip, prompts that never stop the audio, and the app download prompt only after someone signs up. The exact numbers changed a few times with the founder and the web team, so here they are, version by version:",
         },
         {
           type: "status",
@@ -330,44 +330,44 @@ export const speedradio: CaseStudy = {
         },
         {
           type: "p",
-          text: "These are interactive design prototypes. Names and counts in them are illustrative; a production version should show social proof only when the activity behind it is real.",
+          text: "Names and numbers in these prototypes are sample data.",
         },
         {
           type: "p",
-          text: "For paid ads, the founder set the principle: the landing must continue the story the ad started. Part one of a clip plays in the Instagram Reel, and the landing picks up part two where you stopped. I moved the landing away from a creator headshot and made the episode itself the artwork.",
+          text: "For paid ads, the founder's idea was simple: the landing page should continue the story the ad started. Part one of a clip plays in the Instagram Reel, and the landing page starts part two right where you stopped. I also changed the landing from a creator photo to the episode itself as the main picture.",
         },
         {
           type: "note",
-          label: "A constraint caught at design time",
-          text: "Google is SpeedRadio's only sign-in, and Google blocks sign-in inside Instagram's in-app browser, where paid clicks land. So the flow hands off to Chrome with a one-time token that carries the listener's picks across.",
+          label: "A problem I caught early",
+          text: "Google is SpeedRadio's only sign-in, and Google doesn't allow sign-in inside Instagram's built-in browser, which is exactly where ad clicks open. So the flow moves you to Chrome with a one-time token, and your picks come along with you.",
         },
       ],
       deepDive: {
-        title: "Welcome directions and the welcome email",
+        title: "Welcome screen options and the welcome email",
         blocks: [
           {
             type: "p",
-            text: "Before settling on the welcome, I explored directions from live voices typing in to a giant 60 orbited by real clips. In every one, the play button is visible and tappable from the first frame. Leadership pushed for smaller and calmer, and the final direction is a light card that says who shared the clip.",
+            text: "Before we picked the welcome screen, I tried a lot of directions, from live voices typing in to a giant 60 with real clips going around it. In every one, you can see and tap the play button from the very first frame. Leadership wanted something smaller and calmer, so the final one is a light card that says who shared the clip.",
           },
           {
             type: "figure",
             figure: {
               src: `${SR}/v2-welcome-board.webp`,
               alt: "Board of welcome modal directions: the original card and six new directions, D1 to D6, plus the motion beats of D5 and D6.",
-              caption: "Welcome directions D1 to D6, with the first two seconds of D5 and D6.",
+              caption: "Welcome options D1 to D6, and the first two seconds of D5 and D6.",
               w: 2000,
               h: 1406,
             },
           },
           {
             type: "p",
-            text: "After sign-up, the welcome email has one job: get you to the first clip. It says hello, shows the clip already lined up from the topics you picked, and gives you one button.",
+            text: "After you sign up, the welcome email has one job: get you to your first clip. It says hi, shows a clip already picked from your topics, and has just one button.",
           },
           {
             type: "prototype",
             src: "/prototypes/speedradio/welcome-email/index.html",
             title: "SpeedRadio welcome email",
-            caption: "Welcome email prototype: one action, to reach the first clip.",
+            caption: "The welcome email. One button, straight to the first clip.",
             height: 940,
           },
         ],
@@ -378,29 +378,29 @@ export const speedradio: CaseStudy = {
     {
       id: "engagement",
       kicker: "Engagement",
-      title: "Engagement is about relevance, not volume",
-      lede: "The brief was notification templates. The useful first question was: who can actually receive this?",
+      title: "Sending the right message, not more messages",
+      lede: "I was asked for notification templates. The first thing I asked was: who will actually get these?",
       blocks: [
         {
           type: "p",
-          text: "Before writing a single template, I audited what already existed. There was an engagement engine in the backend, with a large catalogue of triggers and messages, that had never sent a message. Opens weren't instrumented. Many triggers had no addressable audience: they depended on people following each other, and new listeners had no way to find anyone.",
+          text: "Before writing any template, I checked what was already there. The backend had a whole notification engine with lots of triggers and messages, and it had never sent a single message. Nobody was tracking opens. And many triggers could never reach anyone, because they needed people to follow each other, and new listeners had no way to find anyone yet.",
         },
         {
           type: "p",
-          text: "So I designed around the person's state, not the segment. Every message needs a reason to return, scored against a threshold that depends on where the person is. “You've been away” scores zero. The bar drops as someone starts to drift, then rises again once they're long gone, so the engine stops by itself. Silence is a designed outcome, and it's logged.",
+          text: "So I designed it around where each person is, instead of big user segments. Every message needs a real reason for the person to come back, and the reason has to be strong enough for where they are. “You've been away” counts for nothing. The bar comes down when someone starts drifting away, and goes back up once they've been gone a long time, so the engine stops by itself. Sending nothing is also a decision, and it gets logged.",
         },
         { type: "threshold" },
         {
           type: "decision",
           situation:
-            "I had a reactivation plan (Plan A) and a social re-engagement layer (Plan B). In the October review, founder and engineering critique landed on the same point: most of it depended on a social graph that new listeners didn't have yet.",
+            "I had a plan to bring back inactive users (Plan A) and a social one (Plan B). In the October review, the founder and engineering both said the same thing: most of it needed people to be following each other, and new listeners weren't following anyone yet.",
           options: [
-            "Keep building the social loop, because the backend could already support it.",
-            "Re-aim something that every listener can receive from day one.",
+            "Keep building the social part, since the backend could already do it.",
+            "Change direction to something every listener can get from day one.",
           ],
           decision:
-            "A daily digest built on the topics people choose at sign-up, using a trigger that already existed. A re-aim, not a rebuild.",
-          why: "Day-one users can't be classified by behaviour they haven't had yet. The topics they pick at sign-up are the one signal everyone has. I had sequenced the work by what the plumbing could do; I should have sequenced it by who could receive it.",
+            "A daily digest based on the topics people pick when they sign up, using a trigger that was already there. So we changed direction without rebuilding anything.",
+          why: "You can't sort day-one users by what they did, because they haven't done anything yet. The topics they pick at sign-up are the one thing everyone has. My mistake was planning around what the backend could do. I should have planned around who could actually receive it.",
         },
         {
           type: "status",
@@ -415,27 +415,27 @@ export const speedradio: CaseStudy = {
         blocks: [
           {
             type: "flow",
-            title: "Engagement: from recordings to a digest spec",
-            mode: "Manual, AI-assisted. Proposed production AI copy checks are a separate, unbuilt idea.",
+            title: "Engagement: from call recordings to a digest spec",
+            mode: "Done by hand, with AI helping.",
             stages: [
               { label: "Briefing recordings + read-only dashboard snapshot", actor: "me" },
-              { label: "Python audit of triggers and segments", actor: "ai", detail: "Counting and cross-checking, under my direction" },
-              { label: "Ground-truth check", actor: "gate", detail: "I corrected product facts and flagged the dataset as test data, so no number became a baseline" },
+              { label: "Python audit of triggers and segments", actor: "ai", detail: "Counting and cross-checking, with me directing" },
+              { label: "Ground-truth check", actor: "gate", detail: "I fixed product facts, and marked the data as test data so nobody used it as a real number" },
               { label: "Human-state rules", actor: "me" },
-              { label: "Template library in Figma and HTML", actor: "ai", detail: "Built from my rules and references" },
+              { label: "Template library in Figma and HTML", actor: "ai", detail: "Made from my rules and references" },
               { label: "Stakeholder critique", actor: "gate" },
-              { label: "Addressability audit", actor: "me", detail: "Does each trigger fire on something that actually happens?" },
+              { label: "Addressability audit", actor: "me", detail: "Does each trigger fire on something that really happens?" },
               { label: "Digest spec and decision brief", actor: "me" },
             ],
-            loop: "The critique sent the work back to the addressability audit, and the same day produced a spec and a one-page decision brief.",
+            loop: "The feedback sent me back to check who each message can reach, and the same day I had a spec and a one-page decision brief.",
           },
           {
             type: "p",
-            text: "Two instructions conflicted: always send push plus email, and don't over-message. I didn't quietly override either. I set them side by side, proposed email as a fallback rather than a duplicate, showed the extra volume it would create, and offered to ship the literal version with opt-outs tracked as a named risk.",
+            text: "I got two instructions that fought each other: always send push and email, and don't send too many messages. I didn't secretly pick one. I put them side by side, suggested email only as a backup when push doesn't work, showed how many extra messages the other way would mean, and said I could still do it exactly as asked if we kept an eye on unsubscribes.",
           },
           {
             type: "p",
-            text: "I also changed what counted as success. Opens became diagnostic only. Success meant a meaningful listen, a second clip, and a return within a week.",
+            text: "I also changed how we measure success. Opens were only for checking things. Success meant someone actually listening to a clip, playing a second one, and coming back within a week.",
           },
         ],
       },
@@ -445,89 +445,89 @@ export const speedradio: CaseStudy = {
     {
       id: "ad-engine",
       kicker: "Creative tools",
-      title: "Turning creative production into a repeatable tool",
-      lede: "After approving roughly the same sequence of creative decisions four times, I turned it into a local tool with a person at every gate.",
+      title: "Making ads, then making a tool that makes ads",
+      lede: "After going through almost the same creative steps for four ads, I turned them into a tool on my laptop that stops and waits for my approval at each step.",
       blocks: [
         {
           type: "p",
-          text: "Advertising an audio app means getting through a silent, scrolling video feed. Over two weeks I directed four ads to final masters, and learned where generative models may improvise (faces, light, weather) and where they never may: our screens, logos and text.",
+          text: "Advertising an audio app is tricky, because most people scroll video feeds with the sound off. In two weeks I directed four ads to the final version. I learned where AI is allowed to make things up (faces, light, weather) and where it never is: our screens, our logo and our text.",
         },
         {
           type: "clips",
-          caption: "Final masters. Tap to play, with sound.",
+          caption: "The final ads. Tap to play, with sound.",
           items: [
-            { src: `${AD}/ad-are-men-allowed.mp4`, poster: `${AD}/ad-are-men-allowed.jpg`, title: "Are Men Allowed", note: "The first ad made end to end in the engine", w: 480, h: 854 },
-            { src: `${AD}/ad-more-than-five.mp4`, poster: `${AD}/ad-more-than-five.jpg`, title: "More Than Five", note: "Static-plate phone shot, voice-first mix", w: 480, h: 854 },
-            { src: `${AD}/ad-its-a-myth.mp4`, poster: `${AD}/ad-its-a-myth.jpg`, title: "It's a Myth", note: "He posts, she Talkbacks: the mechanic without explaining it", w: 480, h: 854 },
+            { src: `${AD}/ad-are-men-allowed.mp4`, poster: `${AD}/ad-are-men-allowed.jpg`, title: "Are Men Allowed", note: "The first ad made fully in the engine", w: 480, h: 854 },
+            { src: `${AD}/ad-more-than-five.mp4`, poster: `${AD}/ad-more-than-five.jpg`, title: "More Than Five", note: "Still phone shot, voice mixed on top", w: 480, h: 854 },
+            { src: `${AD}/ad-its-a-myth.mp4`, poster: `${AD}/ad-its-a-myth.jpg`, title: "It's a Myth", note: "He posts, she Talkbacks. It shows the feature without explaining it", w: 480, h: 854 },
           ],
         },
         {
           type: "p",
-          text: "In one ad, the phone in the hand drifted against our UI, which had been tracked onto the screen frame by frame. It looked like a sticker sliding across glass. Rather than another tracking pass, I changed the rule: the product shot starts as a still of a hand and a blank phone. Our real UI is placed on it once, the background is animated separately, and the only camera move is a slow push.",
+          text: "In one ad, the phone in the hand kept sliding against our app screen, which had been tracked on frame by frame. It looked like a sticker moving on glass. Instead of tracking it again, I changed how we shoot it: start with a still image of a hand holding a blank phone, place our real screen on it once, animate only the background, and the only camera move is a slow push in.",
         },
         {
           type: "figures",
           figures: [
-            { src: `${SR}/ad-static-plate.webp`, alt: "Two frames of a hand holding a phone with a blank white screen against a rainy train window at night, before and after the background is animated.", caption: "The static plate: the hand and phone never move, so the UI can't drift.", w: 1080, h: 960 },
+            { src: `${SR}/ad-static-plate.webp`, alt: "Two frames of a hand holding a phone with a blank white screen against a rainy train window at night, before and after the background is animated.", caption: "The hand and phone never move, so the screen can't slide.", w: 1080, h: 960 },
             { src: `${SR}/ad-figma-vs-rebuild.webp`, alt: "Side-by-side comparison of the SpeedRadio red feed: the Figma source on the left, the rebuilt ad screen on the right.", caption: "The ad uses our real feed, rebuilt from Figma and checked side by side.", w: 790, h: 844 },
           ],
         },
         {
           type: "flow",
-          title: "The Ad Engine: ten stages, ten approvals",
-          mode: "A local web app. Ingest, UI rendering, phone compositing and encoding are automated. Creative generation is agent-assisted and approved by me at every gate.",
+          title: "The Ad Engine: ten steps, and I approve each one",
+          mode: "A web app that runs on my laptop. The technical parts run on their own. The creative parts are made with AI help, and I approve each one.",
           stages: [
-            { label: "Clip", actor: "auto", detail: "Paste a share link or upload: audio, captions and metadata are pulled in" },
+            { label: "Clip", actor: "auto", detail: "Paste a share link or upload a file. It pulls in the audio, captions and details" },
             { label: "Script", actor: "gate" },
-            { label: "App UI", actor: "gate", detail: "Our real feed, rendered with the clip's own data" },
+            { label: "App UI", actor: "gate", detail: "Our real feed, drawn with this clip's data" },
             { label: "Storyboard", actor: "gate" },
             { label: "Casting", actor: "gate" },
             { label: "Voice", actor: "gate" },
             { label: "Music", actor: "gate" },
             { label: "Shots", actor: "gate" },
             { label: "Rough cut", actor: "gate" },
-            { label: "Finals", actor: "gate", detail: "GPU encoding with a CPU fallback" },
+            { label: "Finals", actor: "gate", detail: "Exported on the GPU, or the CPU if there's no GPU" },
           ],
-          loop: "Request changes at any gate sends that stage back with my notes saved to the job, so every creative decision stays human.",
+          loop: "If I ask for changes at any step, it goes back with my notes saved on the job. Every creative call is mine.",
         },
         {
           type: "figures",
           figures: [
-            { src: `${SR}/adengine-new-ad.webp`, alt: "Ad Engine new-ad form: a SpeedRadio link field, an upload area, a Whisper toggle, a prompt box and style choices.", caption: "Start: a link, a prompt and a style. Every stage stops for approval.", w: 800, h: 600 },
-            { src: `${SR}/adengine-finals.webp`, alt: "Ad Engine finals stage: the stage tabs from Clip to Shots, an Approved tag, and the finished vertical video with captions.", caption: "The finals gate of the first complete run.", w: 800, h: 600 },
+            { src: `${SR}/adengine-new-ad.webp`, alt: "Ad Engine new-ad form: a SpeedRadio link field, an upload area, a Whisper toggle, a prompt box and style choices.", caption: "You start with a link, a prompt and a style.", w: 800, h: 600 },
+            { src: `${SR}/adengine-finals.webp`, alt: "Ad Engine finals stage: the stage tabs from Clip to Shots, an Approved tag, and the finished vertical video with captions.", caption: "The last step of the first full run.", w: 800, h: 600 },
           ],
         },
         {
           type: "evidence",
           items: [
-            { value: "4", label: "final ad masters in a 14-day production window", kind: "Production", note: "25 Sep – 8 Oct 2026" },
-            { value: "10 · 1", label: "approval gates, and one complete end-to-end engine run", kind: "Process" },
-            { value: "47.7s → 5.1s", label: "same-file re-encode on the GPU, about 9.4× faster", kind: "Benchmark" },
+            { value: "4", label: "finished ads in 14 days", kind: "Production", note: "25 Sep – 8 Oct 2026" },
+            { value: "10 · 1", label: "approval steps, and one full run of the engine from start to end", kind: "Process" },
+            { value: "47.7s → 5.1s", label: "exporting the same file on the GPU, about 9.4× faster", kind: "Benchmark" },
           ],
         },
       ],
       deepDive: {
-        title: "Rules that became code, and what I left out",
+        title: "Rules I turned into code, and what I dropped",
         blocks: [
           {
             type: "list",
             items: [
-              "Ask for less at the end: one line, “Hear how it unfolded”, replaced a four-line call to record a Talkback. A stranger won't record their voice, but they might listen to how it ends.",
-              "Theme comes from the clip: a science clip doesn't get the romance template. Keep the pipeline; take the tone from the content.",
-              "Voice first: narration rebuilt phrase by phrase with natural gaps, music pushed down, and speech recognition used to check that sound effects never bury a word.",
-              "Build the UI first: we know the content as soon as we know the clip, so the real screen informs the keyframe, and the final pixels are always our render.",
+              "Ask for less at the end. One line, “Hear how it unfolded”, replaced four lines asking people to record a Talkback. A stranger won't record their voice for you, but they might want to hear how it ends.",
+              "The mood comes from the clip. A science clip doesn't get the romance template. The steps stay the same, the tone changes.",
+              "Voice comes first. I rebuilt the narration phrase by phrase with natural pauses, kept the music low, and used speech recognition to check that no sound effect covers a word.",
+              "Make the app screen first. Once we know the clip, we know what the screen shows, so the real screen guides the shot, and the final pixels are always our own render.",
             ],
           },
           {
             type: "p",
-            text: "Stakeholder feedback asked for no faces, no lip-sync and low compute. That removed the most fragile and expensive step entirely, so I dropped the dialogue format rather than defending it.",
+            text: "The stakeholders asked for no faces, no lip-sync and low compute. That took away the most fragile and expensive step, so I just dropped the dialogue format instead of fighting for it.",
           },
           {
             type: "figure",
             figure: {
               src: `${SR}/ad-caption-sheet.webp`,
               alt: "Contact sheet of eight frames from the More Than Five ad, each with its caption, ending on the SpeedRadio feed screen.",
-              caption: "Caption QC sheet: every caption checked against its frame, ending on our real feed.",
+              caption: "Caption check: every caption checked against its frame, ending on our real feed.",
               w: 2000,
               h: 444,
             },
@@ -540,37 +540,37 @@ export const speedradio: CaseStudy = {
     {
       id: "team",
       kicker: "Team",
-      title: "Building the team alongside the product",
-      lede: "Leading design at a start-up means making the work move faster than I can alone.",
+      title: "Growing the team while building the product",
+      lede: "At a start-up, leading design means getting more done than I could alone.",
       blocks: [
         {
           type: "p",
-          text: "I hired a designer to the team and trained them. By late November I could brief them in the morning on the paid-ad landing and they'd build the screens that day, while I owned the founder sign-off and the handoff to web engineering.",
+          text: "I hired a designer and trained them. By late November I could brief them in the morning on the ad landing page and they'd have the screens done the same day, while I handled the founder sign-off and the handoff to the web engineers.",
         },
         {
           type: "p",
-          text: "When the founder made them the owner of public copy, I built a single-source messaging framework so their decisions could reach every store listing and link preview from one file. The content team now makes ads with the ad system I built for them.",
+          text: "When the founder made them responsible for all public copy, I built a messaging setup where one file feeds every store listing and link preview. The content team now makes ads with the ad system I built for them.",
         },
         {
           type: "tools",
           items: [
             {
               title: "Email builder",
-              text: "Paste a plain email, get the on-brand version back, ready for Gmail. A deterministic parser in the browser: no AI at runtime, no backend, nothing leaves the page.",
-              facts: ["v1 passed its own checks in about 17 minutes", "The first real email broke it; v1.1, 36 minutes in, fixed the paste layer"],
+              text: "Paste a plain email and you get the branded version back, ready for Gmail. It runs in the browser with plain code, no AI and no server, so nothing leaves the page.",
+              facts: ["The first version passed its checks in about 17 minutes", "The first real email broke it. Version 1.1, 36 minutes in, fixed the pasting"],
               state: "Built",
-              stateNote: "Runs entirely in the browser",
+              stateNote: "Runs fully in the browser",
             },
             {
               title: "Messaging framework",
-              text: "One source file for product copy, with platform limits, that generates store metadata, link-preview tags and an ads sheet for review.",
+              text: "One file for all product copy, with each platform's character limits. From it you get the store listings, the link previews and a sheet of ad copy to review.",
               facts: ["Built for the designer who owns public copy"],
               state: "Built",
               stateNote: "One file, every listing",
             },
             {
               title: "Signature generator",
-              text: "A separate small tool for consistent email signatures across the team.",
+              text: "A small tool so everyone on the team has the same email signature.",
               facts: [],
               state: "Built",
               stateNote: "One look for every teammate",
@@ -600,7 +600,7 @@ export const speedradio: CaseStudy = {
         },
         {
           type: "quote",
-          text: "AI let me make ten options in an hour. It didn't decide which one deserved to ship. Evidence, feasibility and judgement did.",
+          text: "AI helps me make a lot of options quickly. But it can't tell me which one should ship. For that I still need proof, a check with engineering, and my own judgement.",
           by: "What I'd tell another designer",
         },
       ],

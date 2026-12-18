@@ -20,7 +20,7 @@ import s from "@/components/sketch/pages.module.css";
 export const metadata = {
   title: { absolute: "Vishnu R Prem — Product Design Lead, Kerala, India" },
   description:
-    "Vishnu R Prem is a hands-on product design lead who turns ambiguous product problems into testable experiences, aligns teams and builds repeatable systems with design, code and AI.",
+    "Vishnu R Prem is a product design lead from Kerala with 12+ years in product, brand and motion. He takes messy product problems, makes something the team can try, and helps it ship.",
   alternates: { canonical: "/" },
 };
 
@@ -55,8 +55,9 @@ export default function SketchHome() {
             Product Design Lead <span aria-hidden="true">·</span> {profile.location}
           </p>
           <p className={`${s.heroLead} ${s.enter}`} style={{ ["--e" as string]: 3 }}>
-            I turn ambiguous product problems into experiences teams can test, get people aligned on the decision, and build the systems that let it
-            ship, with design, code and AI. Hands-on, with 12+ years across product, brand and motion.
+            I&apos;m a product designer with 12+ years in product, brand and motion. Give me a messy problem and I&apos;ll make something the team
+            can actually try, get everyone to agree on it, and help it ship. I still design every day, I build my own prototypes, and I use AI where
+            it saves time.
           </p>
           <p className={`${s.ctaRow} ${s.enter}`} style={{ ["--e" as string]: 4 }}>
             <Link href="#work" className={s.btn}>
@@ -99,7 +100,7 @@ export default function SketchHome() {
         <header className={s.sectionHead} data-reveal>
           <p className={s.hand}>selected work</p>
           <h2 id="work-title" className={s.h2}>
-            Selected work, real challenges.
+            Some work I&apos;m proud of.
           </h2>
         </header>
 
@@ -143,7 +144,7 @@ export default function SketchHome() {
         <header className={s.sectionHead} data-reveal>
           <p className={s.hand}>how I work</p>
           <h2 id="how-title" className={s.h2}>
-            Calm process, faster hands.
+            How I like to work.
           </h2>
         </header>
         <ol className={s.principles}>
@@ -177,8 +178,8 @@ export default function SketchHome() {
           Let&apos;s have a coffee.
         </h2>
         <p className={s.coffeeLead}>
-          Looking for a design lead who can take an ambiguous problem to a tested, shippable product, and bring a team along? I&apos;d love to hear
-          what you&apos;re building.
+          If you need a design lead who can take a messy problem, test it, ship it and bring the team along, I&apos;d love to hear what
+          you&apos;re building.
         </p>
         <p className={s.ctaRow}>
           <BrewbotButton />
