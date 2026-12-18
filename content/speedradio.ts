@@ -26,6 +26,7 @@ export const speedradio: CaseStudy = {
   intro:
     "SpeedRadio is a feed of spoken clips, each a minute or less, with captions that follow the voice. I joined in October 2025 as Product Design Lead. The brand and the first screens were already there, but there was no design system. Here's how I cleaned that up so engineering could build from it, and then worked with the founder and the engineers on listening, discovery, getting new users and bringing them back.",
   readTime: "7 min read · deep dives optional",
+  live: { label: "Try it live at SpeedRadio.com", href: "https://speedradio.com" },
   tags: ["Consumer audio", "Design systems", "Functional prototypes", "AI pipelines"],
   meta: [
     { label: "Role", value: "Product Design Lead" },

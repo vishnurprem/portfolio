@@ -88,6 +88,8 @@ export type CaseStudy = {
   sections: Section[];
   /** e.g. "6 min read · deep dives optional" */
   readTime?: string;
+  /** the shipped product, when it's public */
+  live?: { label: string; href: string };
   /** show on the home page, in this order */
   featured?: number;
 };
