@@ -218,7 +218,6 @@
 /* doubled class: the site shell's `.root :where(a) { color: inherit }` has the same weight and loads
    after this file in production, which turned the text black on black */
 .arcadeDark.arcadeDark, .arcadeDark.arcadeDark:hover, .arcadeDark.arcadeDark:visited { color: #fff; }
-.perchButton.perchButton { color: #0b0b0b; }
 
 /* ---- arrival: hidden below, behind the black frame, until the screen frame is in ---- */
 .launcher:not([data-arrived]) { z-index: 99; translate: 0 calc(100% + var(--bz, 16px) + .5rem); pointer-events: none; }
