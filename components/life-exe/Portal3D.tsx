@@ -432,13 +432,18 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
       const { pos: idlePos, look: idleLook } = idleFrame(camera.aspect, portrait);
       idlePos.x += look.x * 0.12 * (1 - approach);
       idlePos.y += look.y * 0.08 * (1 - approach);
-      // the zoom ends far enough back that the whole screen fits, however narrow the view
-      scrGroup.localToWorld(wsFront.set(0, 0, 0.62 * Math.max(1, 1.63 / camera.aspect)));
+      // the zoom ends where the screen fills the view: further back on narrow views so it all fits,
+      // closer on wide ones so the cabinet's sides don't show around it
+      const frontDist = camera.aspect < 1.63 ? (0.62 * 1.63) / camera.aspect : Math.min(0.62, 1.05 / camera.aspect);
+      scrGroup.localToWorld(wsFront.set(0, 0, frontDist));
       camPos.lerpVectors(idlePos, wsFront, approach);
       camLook.lerpVectors(idleLook, wsCenter, approach);
       if (enter > 0) {
         const inside = scrGroup.localToWorld(new THREE.Vector3(0, 0, -0.08));
         camPos.lerp(inside, enter);
+        // the target goes in ahead of the camera; aimed at the screen centre, the camera passed
+        // through its own target and flipped round to face empty space for a moment
+        camLook.lerp(scrGroup.localToWorld(new THREE.Vector3(0, 0, -1.08)), enter);
       }
       if (travel > 0) {
         const z = -0.08 - travel * (LEN - 2.2);
