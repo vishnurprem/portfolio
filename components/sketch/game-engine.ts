@@ -204,6 +204,11 @@ export class SketchGameEngine {
     const survivors: Target[] = [];
     for (const d of this.doodles) {
       if (d.warning > 0) { d.warning -= dt; survivors.push(d); continue; }
+      // a cracked head stops wandering and goes straight for the string
+      if (d.hp === 1) {
+        const tx = protectedPivot.x + (anchor.x - protectedPivot.x) * .6, ty = protectedPivot.y + (anchor.y - protectedPivot.y) * .6;
+        d.vx = tx - d.x; d.vy = ty - d.y;
+      }
       const length = Math.hypot(d.vx, d.vy) || 1;
       d.x += d.vx / length * this.speed * dt;
       d.y += d.vy / length * this.speed * dt;
@@ -211,11 +216,11 @@ export class SketchGameEngine {
       if (d.immune) d.immune = Math.max(0, d.immune - dt);
       if (!d.immune && cardHits(d, d.r * .8, c, this.cardWidth, this.cardHeight, this.angle)) {
         if (d.hp && d.hp > 1) {
-          // first hit on a head: it cracks, pulls a face, and bounces off the card
+          // first hit on a head: it cracks, pulls a face, gets knocked back a little,
+          // then (above) heads straight for the string; the next hit breaks it
           d.hp--; d.face = HEAD_CRACKED_FACE; d.immune = .45; this.faceUntil = this.elapsed + .65;
           const ax = d.x - c.x, ay = d.y - c.y, al = Math.hypot(ax, ay) || 1;
-          d.vx = ax / al; d.vy = ay / al;
-          d.x += d.vx * d.r * .6; d.y += d.vy * d.r * .6;
+          d.x += ax / al * d.r * .9; d.y += ay / al * d.r * .9;
           this.particles.push({ x: d.x, y: d.y - d.r, vx: 0, vy: -30, life: 1, text: "Hit me again!" });
           survivors.push(d); continue;
         }
