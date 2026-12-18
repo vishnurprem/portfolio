@@ -149,7 +149,7 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
       const sg = g.createLinearGradient(0, 0, 0, 1024); sg.addColorStop(0, "#3a0f6b"); sg.addColorStop(1, "#14052e"); g.fillStyle = sg; g.fillRect(0, 0, 1024, 1024);
       const bands = PAL;
       void bands; ["#ffb300", "#ff6a3d", "#ff2fb3"].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 34; g.beginPath(); for (let x = 0; x <= 1024; x += 16) { const y = 560 + i * 60 + Math.sin(x / 90 + i) * 40; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); });
-      g.fillStyle = "#00e5ff"; g.font = "bold 120px monospace"; g.save(); g.translate(120, 930); g.rotate(-0.3); g.fillText("LIFE.EXE", 0, 0); g.restore();
+      g.fillStyle = "#00e5ff"; g.font = "bold 96px monospace"; g.save(); g.translate(120, 930); g.rotate(-0.3); g.fillText("STORY MODE", 0, 0); g.restore();
       g.fillStyle = "rgba(255,255,255,.06)"; for (let y = 0; y < 1024; y += 6) g.fillRect(0, y, 1024, 2);
     });
     sideArt.wrapS = sideArt.wrapT = THREE.RepeatWrapping;
@@ -178,7 +178,7 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
       const gr = g.createLinearGradient(0, 70, 0, 210); gr.addColorStop(0, "#ffe14d"); gr.addColorStop(1, "#ff6a1f");
       g.font = "900 118px 'Arial Black', Impact, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
       g.lineWidth = 14; g.strokeStyle = "#5a0f8a"; g.strokeText("TIME MACHINE", 512, 140); g.fillStyle = gr; g.fillText("TIME MACHINE", 512, 140);
-      g.font = "bold 34px monospace"; g.fillStyle = "#00e5ff"; g.fillText("LIFE.EXE · THE CURIOUS KID · 1P", 512, 255);
+      g.font = "bold 34px monospace"; g.fillStyle = "#00e5ff"; g.fillText("STORY MODE · THE CURIOUS KID · 1P", 512, 255);
     });
     const marquee = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.04, 0.23), new THREE.MeshBasicMaterial({ map: marqueeTex, toneMapped: false }));
     marquee.position.set(0, 1.66, 0.047);
@@ -196,7 +196,7 @@ export default function Portal3D({ progress, active, onStart, onReady }: Props) 
     scrGroup.add(bezel);
     const attract = canvasTex(512, 400, (g) => {
       g.fillStyle = "#000"; g.fillRect(0, 0, 512, 400);
-      g.textAlign = "center"; g.font = "bold 54px monospace"; g.fillStyle = "#ffd43b"; g.fillText("LIFE.EXE", 256, 170);
+      g.textAlign = "center"; g.font = "bold 44px monospace"; g.fillStyle = "#ffd43b"; g.fillText("STORY MODE", 256, 170);
       g.font = "bold 22px monospace"; g.fillStyle = "#ff4fa3"; g.fillText("INSERT CURIOSITY", 256, 230); g.fillStyle = "#00e5ff"; g.fillText("PRESS START", 256, 275);
       g.fillStyle = "#4ade80"; for (let i = 0; i < 14; i++) g.fillRect(40 + i * 31, 330, 18, 8);
     });

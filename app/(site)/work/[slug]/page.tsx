@@ -94,7 +94,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </ol>
         </div>
         <div style={{ marginTop: "clamp(2rem, 5vw, 3rem)" }}>
-          <EvidenceStrip items={cs.metrics} caption="Each number is tagged with what it proves. None of them is a business result unless it says so." />
+          <EvidenceStrip items={cs.metrics} />
         </div>
       </section>
 

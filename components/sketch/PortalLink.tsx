@@ -19,7 +19,7 @@ export function PortalShift() {
       o.className = "portal-shift";
       o.style.setProperty("--x", `${r.left + r.width / 2}px`);
       o.style.setProperty("--y", `${r.top + r.height / 2}px`);
-      o.innerHTML = '<i></i><i></i><i></i><b>LOADING LIFE.EXE</b>';
+      o.innerHTML = '<i></i><i></i><i></i><b>LOADING STORY MODE</b>';
       document.body.appendChild(o);
       document.documentElement.classList.add("portal-out");
       sessionStorage.setItem("portal-in", "1");
@@ -31,7 +31,7 @@ export function PortalShift() {
   return null;
 }
 
-/** On LIFE.EXE: if we came through the portal, open out of it. */
+/** On STORY MODE: if we came through the portal, open out of it. */
 export function PortalArrive() {
   useEffect(() => {
     document.documentElement.classList.remove("portal-out");

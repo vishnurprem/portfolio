@@ -746,3 +746,24 @@
   font-size: 0.9rem;
   color: var(--ink-2);
 }
+
+/* ---- arcade style for media controls ---- */
+.zoomHint {
+  border: 2px solid var(--ink); border-radius: 0; background: var(--accent); color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink); font-family: var(--ff-pixel), monospace; font-size: .5rem;
+  letter-spacing: .04em; text-transform: uppercase; padding: .4rem .55rem .35rem;
+}
+.dialogClose {
+  border: 2px solid var(--ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--ff-pixel), monospace; font-size: .55rem; letter-spacing: .04em; text-transform: uppercase;
+}
+.dialogClose:hover { background: var(--accent); }
+.dialogClose:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.deep > summary::before {
+  border: 2px solid var(--ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--ff-pixel), monospace; font-size: .7rem;
+}
+.play {
+  border: 2px solid var(--ink) !important; border-radius: 0 !important; background: var(--accent) !important;
+  color: var(--ink) !important; box-shadow: 4px 4px 0 var(--ink) !important;
+}

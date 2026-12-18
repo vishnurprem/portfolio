@@ -56,8 +56,6 @@ export type Block =
   | { type: "youtube"; items: { id: string; title: string; kind: string; caption: string }[] }
   /** a Google Drive video, loaded only when the visitor presses play */
   | { type: "drive"; fileId: string; title: string; duration: string; poster: string }
-  /** interactive: SpeedRadio audio continuity rules with synthetic audio */
-  | { type: "audioDemo" }
   /** explanatory diagram: the engagement interrupt threshold */
   | { type: "threshold" }
   /** what to measure next, with definitions */

@@ -5,7 +5,6 @@ import { LottieGrid } from "./LottieGrid";
 import l from "./lottie.module.css";
 import { CodeTrio, EvidenceStrip, Flow, Measures, Note, StatusList, ThresholdCurve, Tools } from "./CaseExtras";
 import { Clips, DriveVideo, YouTubeGallery, ZoomImage } from "./MediaClient";
-import { AudioDemo } from "./AudioDemo";
 
 export function Fig({ f, wide = false }: { f: Figure; wide?: boolean }) {
   return (
@@ -159,7 +158,5 @@ export function RenderBlock({ b }: { b: Block }) {
       return <DriveVideo {...b} />;
     case "youtube":
       return <YouTubeGallery {...b} />;
-    case "audioDemo":
-      return <AudioDemo />;
   }
 }

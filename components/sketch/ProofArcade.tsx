@@ -12,7 +12,7 @@ type Stat = { tag: string; prefix?: string; count?: number; value: string; suffi
 
 const STATS: Stat[] = [
   { tag: "Veteran", count: 12, value: "12", suffix: "+ yrs", label: "Designing across product, brand and motion", xp: 92, icon: "trophy" },
-  { tag: "Combo", count: 3, value: "3", suffix: " platforms", label: "One design token system for iOS, Android and web at SpeedRadio", xp: 88, icon: "coin" },
+  { tag: "Jackpot", prefix: "$", count: 5, value: "5", suffix: "M", label: "Funding a B2B AI startup secured, with my interactive prototype in the pitch", xp: 100, icon: "coin" },
   { tag: "Power-up", value: "Code + AI", label: "Working prototypes that engineering and QA build from", xp: 80, icon: "bolt" },
   { tag: "New game", value: "0 → 1", label: "Built a product design team from scratch, and hire and mentor designers", xp: 85, icon: "flag" },
 ];

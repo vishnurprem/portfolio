@@ -67,7 +67,7 @@ export default function SketchLayout({ children }: { children: React.ReactNode }
           </p>
         </div>
       </footer>
-      <div className={styles.crt} aria-hidden="true">
+      <div className={styles.crt} aria-hidden="true" data-crt>
         <i className={styles.scan} />
         <i className={styles.glass} />
         <i className={styles.tube} />

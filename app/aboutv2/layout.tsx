@@ -1,7 +1,7 @@
 import { PortalArrive } from "@/components/sketch/PortalLink";
 import { Caveat, IBM_Plex_Mono, Press_Start_2P } from "next/font/google";
 
-/* LIFE.EXE has its own world: no portfolio nav, footer, CRT bezel or Brewbot.
+/* Story Mode has its own world: no portfolio nav, footer, CRT bezel or Brewbot.
    Instrument Serif and Inter come from the root layout. */
 const hand = Caveat({ subsets: ["latin"], weight: ["400", "600"], variable: "--ff-caveat", display: "swap" });
 const pixel = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--ff-pixel", display: "swap" });

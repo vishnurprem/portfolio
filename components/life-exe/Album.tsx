@@ -5,7 +5,7 @@ import s from "./life.module.css";
 
 /** Vishnu collected stamps as a kid, so discovered memories become stamps in an album. Optional, never blocks the story. */
 export const STAMPS = [
-  { id: "arcade", no: 1, title: "LIFE.EXE", img: "/images/life-exe/polaroid-03.webp", period: "now", memory: "Press start.", chapter: "00", value: "1P" },
+  { id: "arcade", no: 1, title: "Story Mode", img: "/images/life-exe/polaroid-03.webp", period: "now", memory: "Press start.", chapter: "00", value: "1P" },
   { id: "bsa", no: 2, title: "BSA Mongoose", img: "/images/life-exe/bike-bsa-mongoose.webp", period: "childhood", memory: "My first BMX.", chapter: "02", value: "₹2" },
   { id: "herc", no: 3, title: "Hercules", img: "/images/life-exe/bike-hercules.webp", period: "c. 2005", memory: "The bigger bike.", chapter: "02", value: "₹3" },
   { id: "kin", no: 4, title: "Kinetic Honda", img: "/images/life-exe/scooter-kinetic-honda.webp", period: "to confirm", memory: "First motor.", chapter: "02", value: "₹5" },

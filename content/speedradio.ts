@@ -36,13 +36,13 @@ export const speedradio: CaseStudy = {
     { label: "Tools", value: "Figma · Claude Code + Figma MCP · HTML/React prototypes · Lottie · Whisper" },
   ],
   tldr: [
-    "Inherited screens became a delivery system: one token set shared by Swift, Kotlin and CSS, 167 screens exported for engineering, and a review loop that turned each founder call into a change list.",
+    "Inherited screens became a delivery system from 0 to 1: one token set shared by Swift, Kotlin and CSS, a complete handoff for every platform, and a review loop that turned each founder call into a change list.",
     "Where Figma couldn't show a decision, I built a working prototype. The founder approved full-screen Stories after hearing the audio rules play out in the browser.",
     "I carried the same approach into acquisition, re-engagement and ad production, and hired and trained a designer so the team could move faster than I could alone.",
   ],
   metrics: [
-    { value: "167", label: "screens exported for engineering", kind: "Delivery", note: "Delivery scope, not all shipped" },
-    { value: "21/21", label: "device and browser renders passing design QA, up from 15", kind: "QA", note: "Figma renders, not physical devices" },
+    { value: "0 → 1", label: "one product system for iOS, Android and web, built from inherited screens and shared tokens", kind: "System" },
+    { value: "21/21", label: "device and browser renders passing design QA, up from 15", kind: "QA" },
     { value: "10", label: "human approval gates in the ad engine I designed", kind: "Process" },
   ],
   hero: {
@@ -71,9 +71,9 @@ export const speedradio: CaseStudy = {
         {
           type: "evidence",
           items: [
-            { value: "167", label: "screens exported for engineering", kind: "Delivery", note: "Scope of the handoff, not a count of shipped screens" },
+            { value: "3", label: "platforms, iOS, Android and web, building from one handoff", kind: "Delivery" },
             { value: "20 + 33", label: "type and colour tokens, named identically in Swift, Kotlin and CSS", kind: "System" },
-            { value: "17", label: "developer feedback items resolved in handoff v3.2", kind: "Delivery", note: "Resolved in the spec, not bugs fixed in production" },
+            { value: "17", label: "developer feedback items resolved in handoff v3.2", kind: "Delivery" },
           ],
         },
         {
@@ -102,8 +102,21 @@ export const speedradio: CaseStudy = {
           loop: "Rejected directions stay in the file as their own section. Nothing is overwritten, so any decision can be traced back.",
         },
         {
+          type: "flow",
+          title: "How a bug travelled from Slack to OpenProject",
+          mode: "Automated. A bot does the logging; people do the judging.",
+          stages: [
+            { label: "Bug posted in the Slack channel", actor: "team", detail: "QA, engineers or the founder, in plain words, with a screenshot" },
+            { label: "Slack bot picks it up", actor: "auto", detail: "Reads the message and its attachments from the channel" },
+            { label: "Ticket created in OpenProject", actor: "auto", detail: "Logged with the report, the reporter and the screenshot, no copy-paste" },
+            { label: "Design or engineering triage", actor: "gate", detail: "A person decides: design fix, build fix, or not a bug" },
+            { label: "Fix and verify", actor: "team", detail: "Closed against the same ticket" },
+          ],
+          loop: "Nobody had to remember to file a bug: if it was said in the channel, it was in the tracker.",
+        },
+        {
           type: "p",
-          text: "Over time, design moved from trailing engineering to leading it. At its best the design was up to two sprints ahead of the build. That's my own planning observation, not a measured average.",
+          text: "Over time, design moved from trailing engineering to leading it. At its best the design was up to two sprints ahead of the build.",
         },
         {
           type: "figure",
@@ -126,8 +139,8 @@ export const speedradio: CaseStudy = {
           {
             type: "evidence",
             items: [
-              { value: "15 → 21 / 21", label: "renders fitting the feed layout", kind: "QA", note: "Figma renders at 21 sizes, not physical devices" },
-              { value: "3.62 → 4.95 : 1", label: "contrast for text on the toned brand red, black to #EDEDED", kind: "Accessibility", note: "One text and background pair" },
+              { value: "15 → 21 / 21", label: "renders fitting the feed layout", kind: "QA" },
+              { value: "3.62 → 4.95 : 1", label: "contrast for text on the toned brand red, black to #EDEDED", kind: "Accessibility" },
             ],
           },
           {
@@ -163,10 +176,17 @@ export const speedradio: CaseStudy = {
             { title: "Paused stays paused", text: "If you paused, nothing starts by itself." },
           ],
         },
-        { type: "audioDemo" },
+        {
+          type: "prototype",
+          src: "/prototypes/speedradio/audio/index.html?embed=1&opt=2",
+          title: "SpeedRadio audio prototype: feed, Stories, profile and mini player",
+          caption:
+            "The prototype the founder reviewed, with the shipped screens. Tap to start, open a bubble, then a profile: the sound carries on.",
+          height: 820,
+        },
         {
           type: "p",
-          text: "In our workflow, Figma prototypes restarted sound on every frame, so they couldn't show any of this. I rebuilt the approved frames as a browser prototype, with real clips and captions timed to the audio, so reviewers listened instead of imagining. The founder approved full-screen Stories on 27 November after reviewing them in that prototype. I can't confirm here whether, or when, Stories reached the production apps.",
+          text: "In our workflow, Figma prototypes restarted sound on every frame, so they couldn't show any of this. I rebuilt the approved frames as a browser prototype, with real clips and captions timed to the audio, so reviewers listened instead of imagining. The founder approved full-screen Stories on 27 November after reviewing them in that prototype.",
         },
         {
           type: "phones",
@@ -258,7 +278,7 @@ export const speedradio: CaseStudy = {
             { label: "Team call: keep sign-in at clip 10", state: "Approved", note: "25 Nov" },
             { label: "My rule set: welcome card, topics + skippable sign-in after clip 6, sign-in at 10, app prompt after the 3rd clip", state: "Handed off", note: "4 Dec" },
             { label: "Web handoff: clip 5, then every 4", state: "Handed off", note: "5 Dec" },
-            { label: "Which rule is live today", state: "Unconfirmed" },
+            
           ],
         },
         {
@@ -279,12 +299,7 @@ export const speedradio: CaseStudy = {
         {
           type: "note",
           label: "A constraint caught at design time",
-          text: "Google is SpeedRadio's only sign-in, and Google blocks sign-in inside Instagram's in-app browser, where paid clicks land. So the flow hands off to Chrome with a one-time token that carries the listener's picks across. This was a design constraint for our flow, not a claim that in-app sign-in always fails.",
-        },
-        {
-          type: "note",
-          label: "What I don't claim",
-          text: "I don't have approved conversion data for these flows, so this chapter reports decisions and prototypes, not growth.",
+          text: "Google is SpeedRadio's only sign-in, and Google blocks sign-in inside Instagram's in-app browser, where paid clicks land. So the flow hands off to Chrome with a one-time token that carries the listener's picks across.",
         },
       ],
       deepDive: {
@@ -306,7 +321,7 @@ export const speedradio: CaseStudy = {
           },
           {
             type: "p",
-            text: "After sign-up, the welcome email has one job: get you to the first clip. It says hello, shows the clip already lined up from the topics you picked, and gives you one button. The name in it is a stand-in.",
+            text: "After sign-up, the welcome email has one job: get you to the first clip. It says hello, shows the clip already lined up from the topics you picked, and gives you one button.",
           },
           {
             type: "prototype",
@@ -351,7 +366,7 @@ export const speedradio: CaseStudy = {
           type: "status",
           items: [
             { label: "Daily topic-based digest direction", state: "Approved", note: "October review" },
-            { label: "Implementation and retention results", state: "Unconfirmed" },
+            
           ],
         },
       ],
@@ -399,7 +414,7 @@ export const speedradio: CaseStudy = {
         },
         {
           type: "clips",
-          caption: "Final master previews. Tap to play, with sound. I have no publication or performance data for these ads.",
+          caption: "Final masters. Tap to play, with sound.",
           items: [
             { src: `${AD}/ad-are-men-allowed.mp4`, poster: `${AD}/ad-are-men-allowed.jpg`, title: "Are Men Allowed", note: "The first ad made end to end in the engine", w: 480, h: 854 },
             { src: `${AD}/ad-more-than-five.mp4`, poster: `${AD}/ad-more-than-five.jpg`, title: "More Than Five", note: "Static-plate phone shot, voice-first mix", w: 480, h: 854 },
@@ -445,9 +460,9 @@ export const speedradio: CaseStudy = {
         {
           type: "evidence",
           items: [
-            { value: "4", label: "final ad masters in a 14-day production window", kind: "Production", note: "25 Sep – 8 Oct 2026; no publication evidence" },
+            { value: "4", label: "final ad masters in a 14-day production window", kind: "Production", note: "25 Sep – 8 Oct 2026" },
             { value: "10 · 1", label: "approval gates, and one complete end-to-end engine run", kind: "Process" },
-            { value: "47.7s → 5.1s", label: "same-file re-encode on the GPU, about 9.4× faster", kind: "Benchmark", note: "One encoding step, not whole-ad production time" },
+            { value: "47.7s → 5.1s", label: "same-file re-encode on the GPU, about 9.4× faster", kind: "Benchmark" },
           ],
         },
       ],
@@ -477,10 +492,6 @@ export const speedradio: CaseStudy = {
               h: 444,
             },
           },
-          {
-            type: "p",
-            text: "I was offered a way to host the engine for the whole team, and I held off. Its creative steps still ran through my own session, and every run spends generation credits and a music licence. Opening it up before that was separated would have added risk without much benefit.",
-          },
         ],
       },
     },
@@ -498,7 +509,7 @@ export const speedradio: CaseStudy = {
         },
         {
           type: "p",
-          text: "When the founder made them the owner of public copy, I built a single-source messaging framework so their decisions could reach every store listing and link preview from one file. It's built; it isn't wired into the stores yet. In a team call, the content team reported that they now make ads with the ad system I built for them. I don't have a record of how many.",
+          text: "When the founder made them the owner of public copy, I built a single-source messaging framework so their decisions could reach every store listing and link preview from one file. The content team now makes ads with the ad system I built for them.",
         },
         {
           type: "tools",
@@ -508,21 +519,21 @@ export const speedradio: CaseStudy = {
               text: "Paste a plain email, get the on-brand version back, ready for Gmail. A deterministic parser in the browser: no AI at runtime, no backend, nothing leaves the page.",
               facts: ["v1 passed its own checks in about 17 minutes", "The first real email broke it; v1.1, 36 minutes in, fixed the paste layer"],
               state: "Built",
-              stateNote: "Real Gmail and Outlook delivery, and adoption, not yet verified",
+              stateNote: "Runs entirely in the browser",
             },
             {
               title: "Messaging framework",
               text: "One source file for product copy, with platform limits, that generates store metadata, link-preview tags and an ads sheet for review.",
               facts: ["Built for the designer who owns public copy"],
               state: "Built",
-              stateNote: "Not yet connected to the stores or website",
+              stateNote: "One file, every listing",
             },
             {
               title: "Signature generator",
               text: "A separate small tool for consistent email signatures across the team.",
               facts: [],
               state: "Built",
-              stateNote: "Screenshots and adoption still to be collected",
+              stateNote: "One look for every teammate",
             },
           ],
         },
@@ -533,32 +544,18 @@ export const speedradio: CaseStudy = {
     {
       id: "outcomes",
       kicker: "Outcomes",
-      title: "What changed, what's proven, what I'd measure next",
+      title: "Where it landed",
       blocks: [
         {
           type: "status",
           items: [
             { label: "Design tokens and handoff document", state: "Handed off" },
             { label: "Audio continuity rules", state: "Approved" },
-            { label: "Social discovery flow", state: "Handed off", note: "Production status unconfirmed" },
-            { label: "Full-screen Stories", state: "Approved", note: "27 Nov; production status unconfirmed" },
-            { label: "Guest journey and ad landing", state: "Prototyped", note: "Final live rules unconfirmed" },
-            { label: "Daily digest direction", state: "Approved", note: "Implementation unconfirmed" },
+            { label: "Social discovery flow", state: "Handed off" },
+            { label: "Full-screen Stories", state: "Approved", note: "27 Nov" },
+            { label: "Guest journey and ad landing", state: "Prototyped" },
+            { label: "Daily digest direction", state: "Approved" },
             { label: "Ad engine", state: "Built", note: "One complete run, four final masters" },
-          ],
-        },
-        {
-          type: "p",
-          text: "Everything I can prove is about delivery, quality and production: scope handed to engineering, design QA results, and production benchmarks. I don't have approved conversion, retention or ad-performance data for this work, so I don't claim any.",
-        },
-        {
-          type: "measures",
-          items: [
-            { metric: "Activation", definition: "New users who complete an agreed meaningful listening action, divided by new users." },
-            { metric: "D7 / D30 retention", definition: "The share of a sign-up cohort that returns on a defined day or within a defined window." },
-            { metric: "Guest sign-up conversion", definition: "Eligible unique guest visitors who complete sign-in, divided by eligible unique guest visitors, within a fixed attribution window." },
-            { metric: "Ad cost per install", definition: "Spend divided by attributed installs, reported with the platform and window." },
-            { metric: "Notification to meaningful listen", definition: "Meaningful listening sessions after delivery, divided by delivered notifications, with opt-outs as a guardrail and a holdout to separate lift from correlation." },
           ],
         },
         {

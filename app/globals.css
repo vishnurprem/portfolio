@@ -301,7 +301,7 @@ a {
   filter: invert(1);
 }
 
-/* ---- portal shift into LIFE.EXE ---- */
+/* ---- portal shift into Story Mode ---- */
 html.portal-out body > * { transition: transform .9s cubic-bezier(.6,0,.9,.4), filter .9s; }
 html.portal-out main, html.portal-out header { transform: scale(.82) rotate(-4deg); filter: blur(3px) hue-rotate(60deg) saturate(2); }
 .portal-shift { position: fixed; inset: 0; z-index: 2147483000; pointer-events: all; display: grid; place-items: center;

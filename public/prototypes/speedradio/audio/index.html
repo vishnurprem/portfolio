@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeedRadio Audio Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e10; --panel:#17171a; --panel2:#1f1f23; --line:#2a2a30; --text:#ececef; --muted:#9a9aa3; --dim:#6b6b74;
+  --red:#EA1C25; --yellow:#fedd01; --ok:#3ecf8e; --blue:#4c8dff;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){ --bg:#f3f3f5; --panel:#ffffff; --panel2:#f6f6f8; --line:#e2e2e7; --text:#151518; --muted:#5d5d66; --dim:#8a8a93; }
+}
+:root[data-theme="dark"]{ --bg:#0e0e10; --panel:#17171a; --panel2:#1f1f23; --line:#2a2a30; --text:#ececef; --muted:#9a9aa3; --dim:#6b6b74; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:300px 1fr 340px;gap:20px;height:100vh;padding:20px;max-width:1500px;margin:0 auto}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;overflow:auto;min-height:0}
+.side h1{font-size:16px;margin:0 0 2px;font-weight:700;letter-spacing:-.01em}
+.side h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:20px 0 8px;font-weight:600}
+.sub{color:var(--muted);font-size:12.5px;margin:0}
+.flow{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+.flow b{display:block;font-size:13.5px;font-weight:600}
+.flow span{display:block;color:var(--muted);font-size:12px}
+.flow.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:10px;padding:7px 0;color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps li i{flex:0 0 18px;height:18px;border-radius:50%;border:1.5px solid var(--dim);font-style:normal;font-size:11px;display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--muted)} .steps li.done i{background:var(--ok);border-color:var(--ok);color:#000}
+.steps li.cur{color:var(--text)} .steps li.cur i{border-color:var(--red);color:var(--red)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.row label{font-size:13px}
+.row small{display:block;color:var(--dim);font-size:11.5px}
+.sw{position:relative;width:38px;height:22px;flex:0 0 38px}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:22px;cursor:pointer;transition:.2s}
+.sw span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--red)} .sw input:checked+span:before{transform:translateX(16px)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;font-size:12.5px}
+.btn:hover{border-color:var(--dim)}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{white-space:nowrap;border:0;background:none;padding:5px 12px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:var(--text);color:var(--bg)}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;min-width:0}
+.topbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.pwrap{position:relative}
+.phone{position:absolute;left:0;top:0;transform-origin:0 0;padding:12px;border-radius:64px;background:#08080a;box-shadow:0 0 0 2px #2b2b30,0 30px 80px rgba(0,0,0,.5)}
+.phone.android{padding:9px;border-radius:40px}
+.screen{position:relative;width:390px;height:844px;border-radius:52px;overflow:hidden;background:#000;isolation:isolate}
+.phone.android .screen{border-radius:32px}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:35px;background:#000;border-radius:20px;z-index:60;pointer-events:none}
+.phone.android .island{width:12px;height:12px;top:14px;border-radius:50%}
+#stage{position:absolute;inset:0}
+.layer{position:absolute;inset:0;background:#141414;overflow:hidden}
+.layer .content{position:absolute;inset:0;transition:transform .35s cubic-bezier(.32,.72,0,1)}
+.layer .shot,.layer .ghost{position:absolute;left:0;top:0;width:390px;height:844px;user-select:none;-webkit-user-drag:none}
+.layer .ghost{transition:opacity .3s ease;pointer-events:none}
+.layer .sbar{position:absolute;left:0;top:0;width:390px;height:46px;background-size:390px 844px;background-position:0 0;pointer-events:none;opacity:0;transition:opacity .2s}
+.layer.pushed .content{transform:translateY(74px)}
+.layer.pushed .sbar{opacity:1}
+.hot{position:absolute;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.showhot .hot{background:rgba(76,141,255,.18);outline:1.5px solid rgba(76,141,255,.7)}
+.hot.pulse::after,.pill.pulse::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:2px solid #4c8dff;animation:pulse 1.4s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{opacity:1;transform:scale(.96)}100%{opacity:0;transform:scale(1.08)}}
+.pills{position:absolute;left:0;top:0;width:390px;height:752px;overflow:hidden;pointer-events:none}
+.pills .pill{pointer-events:auto}
+.pill{position:absolute;width:80px;height:34px;border-radius:100px;border:0;background:var(--yellow);color:#000;display:flex;align-items:center;gap:8px;padding:0 0 0 16px;font:600 12px/18px Inter,sans-serif;cursor:pointer}
+.pill svg{width:13px;height:16px}
+.pill.cur{background:var(--red);color:#fff}
+/* feed card */
+.feedcard{position:absolute;inset:0;pointer-events:none;color:#ebebeb}
+.fc-anim{position:absolute;inset:0}
+.fc-anim.swap{animation:swap .42s cubic-bezier(.32,.72,0,1)}
+@keyframes swap{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.fc-title{position:absolute;left:21px;top:175px;width:292px;font:700 16px/20px Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fc-tags{position:absolute;left:21px;top:219px;width:292px;font:400 14px/18px Inter,sans-serif;color:rgba(235,235,235,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-cap{position:absolute;left:21px;top:243px;width:295px;height:383px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.fc-ind{position:relative;width:28px;height:28px;overflow:hidden;flex:0 0 28px;transition:opacity .2s}
+.fc-ind img,.fc-ind canvas{position:absolute;height:126.32%;width:110.53%;left:-10.63%;top:-36.84%}
+.fc-ind canvas{opacity:0}
+.fc-ind.paused img{opacity:0}
+.fc-ind.paused canvas{opacity:1}
+.fc-win{position:relative;width:100%;height:132px;overflow:hidden;flex:0 0 132px;font-weight:700;word-break:break-word}
+.fc-win.dissolve{animation:dissolve .45s cubic-bezier(.42,0,.58,1)}
+@keyframes dissolve{from{opacity:0}to{opacity:1}}
+.ln{position:absolute;left:0;top:0;width:100%;margin:0;transition:transform .45s cubic-bezier(.42,0,.58,1),font-size .45s cubic-bezier(.42,0,.58,1),line-height .45s cubic-bezier(.42,0,.58,1),color .45s,opacity .45s;will-change:transform,opacity}
+.fc-by{position:absolute;left:21px;top:622px;width:295px;font:400 12px/16px Inter,sans-serif}
+.fc-by i{display:block;width:21px;height:1px;background:#ebebeb;margin-bottom:4px}
+.fc-by span{color:rgba(235,235,235,.72)}
+.fc-prog{position:absolute;left:21px;top:665px;width:286px;height:6px;border-radius:6px;overflow:hidden}
+.fc-prog i{display:block;height:100%;width:0;background:#ebebeb;border-radius:6px}
+.fc-stname{position:absolute;left:21px;top:710px;width:288px;font:700 14px/18px Inter,sans-serif}
+.fc-stdesc{position:absolute;left:21px;top:731px;width:288px;font:400 12.5px/16px Inter,sans-serif;color:rgba(235,235,235,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-stimg{position:absolute;left:325px;top:703px;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#333}
+.fc-plus{position:absolute;left:337px;top:735px;width:20px;height:20px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font:600 16px/1 Inter,sans-serif;box-shadow:0 0 0 2px #000}
+.fc-touch{position:absolute;left:8px;top:162px;width:310px;height:484px;pointer-events:auto;cursor:grab;touch-action:none}
+.fc-hint{position:absolute;left:0;right:0;top:640px;text-align:center;font:500 11px Inter,sans-serif;color:rgba(255,255,255,.45);pointer-events:none}
+/* mini player */
+#mini{position:absolute;left:0;top:750px;width:390px;height:87px;z-index:30;transform:translateY(140px);transition:transform .38s cubic-bezier(.32,.72,0,1)}
+#mini.on{transform:none}
+.mp{position:absolute;left:14px;top:7px;width:362px;height:73px;border-radius:5px;background:#2a2a2a;box-shadow:0 0 20px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);overflow:hidden}
+.mp-txt{position:absolute;left:8px;top:8px;width:262px}
+.mp-now{display:flex;align-items:center;gap:4px;font:500 12px/14px Inter,sans-serif;color:rgba(255,255,255,.75);height:19px}
+.mp-now .fc-ind{width:18px;height:18px;flex-basis:18px}
+.mp-title{margin-top:4px;font:600 12px/16px Inter,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-by{margin-top:4px;font:500 12px/14px Inter,sans-serif;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp button{position:absolute;top:21px;width:32px;height:32px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
+.mp-pp{left:282px;background:var(--red)}
+.mp-next{left:322px;background:#242424}
+.mp-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+.mp-bar i{display:block;height:100%;width:0;background:rgba(207,67,57,.95)}
+.mp.swap .mp-txt{animation:swap .35s cubic-bezier(.32,.72,0,1)}
+/* toast */
+#toast{position:absolute;left:8px;top:52px;width:374px;height:66px;background:#242424;border-radius:12px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateY(-140px);transition:transform .38s cubic-bezier(.32,.72,0,1);cursor:pointer}
+#toast.on{transform:none}
+.ta{position:absolute;top:15px;width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 2px #242424;background-repeat:no-repeat}
+.ta.tile{border-radius:8px;display:grid;place-items:center}
+.tt{position:absolute;left:96px;top:14px;width:220px;font:700 14px/19px Inter,sans-serif;color:#fff}
+.ts{position:absolute;left:96px;top:34px;width:236px;font:400 11px/15px Inter,sans-serif;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx{position:absolute;left:336px;top:15px;width:36px;height:36px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.tbar{position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:rgba(255,255,255,.35);transform-origin:0 0}
+/* lock screen */
+#lock{position:absolute;inset:0;z-index:50;background:radial-gradient(120% 70% at 50% 0%,#5a1216 0%,#1a0a0b 55%,#050505 100%);color:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#lock.on{opacity:1;pointer-events:auto}
+.lk-date{position:absolute;top:92px;width:100%;text-align:center;font:600 19px Inter,sans-serif;opacity:.85}
+.lk-time{position:absolute;top:112px;width:100%;text-align:center;font:700 92px/1 Inter,sans-serif;letter-spacing:-2px}
+.lk-np{position:absolute;left:14px;right:14px;top:300px;border-radius:24px;background:rgba(40,40,44,.72);backdrop-filter:blur(20px);padding:16px}
+.lk-row{display:flex;gap:12px;align-items:center}
+.lk-art{width:52px;height:52px;border-radius:10px;background:#333 center/cover no-repeat;flex:0 0 52px}
+.lk-t{font:600 15px/19px Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lk-b{font:400 13px Inter,sans-serif;opacity:.6}
+.lk-app{margin-left:auto;align-self:flex-start;font:600 11px Inter,sans-serif;opacity:.5}
+.lk-bar{margin-top:16px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
+.lk-bar i{display:block;height:100%;width:0;background:#fff}
+.lk-times{display:flex;justify-content:space-between;font:500 11px Inter,sans-serif;opacity:.55;margin-top:6px}
+.lk-ctl{display:flex;justify-content:center;gap:44px;margin-top:6px}
+.lk-ctl button{background:none;border:0;cursor:pointer;padding:6px;display:grid;place-items:center}
+.lk-note{position:absolute;bottom:60px;width:100%;text-align:center;font:500 12px Inter,sans-serif;opacity:.55}
+/* start + hint */
+#start{position:absolute;inset:0;z-index:70;background:rgba(0,0,0,.72);display:grid;place-items:center;text-align:center;color:#fff;cursor:pointer;backdrop-filter:blur(3px)}
+#start .pl{width:84px;height:84px;border-radius:50%;background:var(--red);display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 0 0 10px rgba(234,28,37,.25)}
+#start b{font:700 18px Inter,sans-serif;display:block}
+#start span{font:400 13px Inter,sans-serif;opacity:.7}
+#hint{position:absolute;left:50%;bottom:110px;transform:translate(-50%,20px);background:rgba(20,20,22,.94);color:#fff;font:500 12.5px Inter,sans-serif;padding:9px 14px;border-radius:20px;z-index:65;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+#hint.on{opacity:1;transform:translate(-50%,0)}
+/* right panel */
+.np{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.np .src{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);font-weight:700}
+.np .t{font-weight:600;margin:3px 0 2px;font-size:14px}
+.np .meta{color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between}
+.np .bar{height:4px;border-radius:4px;background:var(--line);margin:10px 0 4px;overflow:hidden}
+.np .bar i{display:block;height:100%;width:0;background:var(--red)}
+.rule{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.rule b{color:var(--text);font-weight:600}
+.timer{margin-top:8px;font-size:12px;color:var(--yellow);min-height:16px}
+.log{list-style:none;margin:0;padding:0;font-size:12.5px}
+.log li{padding:7px 0;border-top:1px solid var(--line);color:var(--muted);display:flex;gap:8px}
+.log li:first-child{border-top:0;color:var(--text)}
+.log time{color:var(--dim);font-variant-numeric:tabular-nums;flex:0 0 34px}
+.rules{margin:0;padding-left:16px;color:var(--muted);font-size:12.5px}
+.rules li{margin:3px 0}
+/* ───── Option 2 · full-screen Stories ───── */
+.st{position:absolute;inset:0;z-index:45;background:#000;color:#fff;overflow:hidden;font-family:Inter,system-ui,sans-serif;--amp:0}
+.st[hidden]{display:none}
+.st-bg{position:absolute;inset:0;overflow:hidden}
+.st-cover{position:absolute;left:-255px;top:-40px;width:900px;height:900px;filter:blur(34px) saturate(1.25) brightness(.72);opacity:0;background-repeat:no-repeat}
+.st.photo .st-cover{opacity:1}
+/* Figma F1 (438:64251): BG gradient + Glow A (left, 320, blur 110, 45%) + Glow B (top right, 260, blur 110, 30%) */
+.st{background:linear-gradient(180deg,#1f2224 0%,#000 50%,#0a0a0d 100%)}
+.st-tint{position:absolute;left:0;top:0;width:390px;height:430px;opacity:.16;transition:background-color 1.2s ease;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)}
+.st-glows{position:absolute;inset:-120px;transform-origin:35% 45%;transform:scale(calc(1 + var(--amp)*.18));filter:brightness(calc(.85 + var(--amp)*.6))}
+.st-glows i{position:absolute;border-radius:50%;filter:blur(90px);transition:background-color 1.2s ease;animation:stDriftA 14s ease-in-out infinite alternate}
+.st-glows .ga{width:320px;height:320px;left:10px;top:380px;opacity:.5}
+.st-glows .gb{width:260px;height:260px;left:350px;top:80px;opacity:.34;animation-name:stDriftB;animation-duration:18s}
+.st.photo .st-glows .ga{opacity:.32}.st.photo .st-glows .gb{opacity:.24}
+@keyframes stDriftA{0%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,-50px) scale(1.15)}100%{transform:translate(20px,40px) scale(.95)}}
+@keyframes stDriftB{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-50px,40px) scale(1.12)}100%{transform:translate(-20px,-20px) scale(1)}}
+.st.still .st-glows i{animation-play-state:paused}
+.st-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 58%,rgba(0,0,0,.75) 82%,#000 100%)}
+.st:not(.photo) .st-shade{background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.6) 85%,#000 100%)}
+.st-sbar{position:absolute;top:0;left:0;right:0;height:50px;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 46px;font:600 16px Inter,sans-serif;pointer-events:none}
+.st-segs{position:absolute;left:16px;right:16px;top:54px;display:flex;gap:4px;z-index:5;pointer-events:none}
+.st-segs i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.st-segs b{display:block;height:100%;width:0;background:#fff}
+.st-chrome{position:absolute;inset:0;z-index:4;pointer-events:none;transition:opacity .2s}
+.st.holding .st-chrome{opacity:0}
+.st-head{position:absolute;left:14px;right:12px;top:66px;height:44px}
+.st-av{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;padding:3px;background:conic-gradient(#FEDD01,#EA1C25,#09D1C7,#FEDD01)}
+.st-av i{display:block;width:38px;height:38px;border-radius:50%;border:2px solid #000;background-color:#333;background-repeat:no-repeat}
+.st-name{position:absolute;left:54px;top:2px;font:700 15px/20px Inter,sans-serif}
+.st-sub{position:absolute;left:54px;top:22px;font:400 12px/16px Inter,sans-serif;color:rgba(255,255,255,.75)}
+.st-x{position:absolute;top:7px;width:30px;height:30px;border:0;background:none;display:grid;place-items:center;cursor:pointer;pointer-events:auto;padding:0;border-radius:50%}
+.st-x{right:4px}
+.st-reason{position:absolute;left:16px;top:122px;display:inline-flex;gap:6px;align-items:center;padding:7px 12px 7px 10px;border-radius:15px;background:rgba(255,255,255,.14);font:600 11px/16px Inter,sans-serif;backdrop-filter:blur(8px)}
+.st-cap{left:20px;top:270px;height:281px;z-index:2;pointer-events:none;color:#ebebeb}
+.st-lyrics{position:absolute;left:20px;top:190px;width:350px;height:320px;z-index:2;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%)}
+.st-ln{position:absolute;left:0;top:0;width:100%;margin:0;font-weight:700;letter-spacing:-.01em;transition:transform .55s cubic-bezier(.32,.72,0,1),font-size .45s cubic-bezier(.32,.72,0,1),line-height .45s cubic-bezier(.32,.72,0,1),opacity .45s;will-change:transform,opacity}
+.st-ln span{transition:opacity .2s linear,text-shadow .3s}
+.st-ln.on span{opacity:.3}
+.st-ln.on span.lit{opacity:1;text-shadow:0 0 calc(10px + var(--amp)*22px) rgba(255,255,255,calc(.15 + var(--amp)*.4))}
+.st-viz{position:absolute;left:20px;top:524px;width:350px;height:46px;display:flex;align-items:center;justify-content:space-between;z-index:2;pointer-events:none}
+.st-viz i{width:4px;border-radius:2px;background:rgba(255,255,255,.32);height:5px}
+.st-viz i.p{background:#fff}
+.st-info{position:absolute;left:20px;top:588px;width:354px}
+.st-rank{display:inline-block;padding:5px 10px;border-radius:11px;background:var(--red);font:700 10px/12px Inter,sans-serif;letter-spacing:.02em}
+.st-title{margin-top:4px;width:330px;font:700 22px/27px Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st-meta{margin-top:4px;font:400 12px/15px Inter,sans-serif;color:rgba(255,255,255,.7)}
+/* seek bar: same as the feed card's progress bar (track #313131, fill #ebebeb, 6pt) */
+.st-seek{position:relative;width:354px;height:22px;margin-top:-4px;cursor:pointer;pointer-events:auto;touch-action:none}
+.st-track{position:absolute;left:0;top:8px;width:334px;height:6px;border-radius:6px;background:#313131;overflow:visible}
+.st-track b{position:absolute;left:0;top:0;height:6px;width:0;border-radius:6px;background:#ebebeb}
+.st-track b::after{content:"";position:absolute;right:-6px;top:-3px;width:12px;height:12px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .15s}
+.st-seek:hover .st-track b::after,.st-seek.drag .st-track b::after{transform:scale(1)}
+.st-follow,.st-view{position:absolute;top:748px;height:52px;border-radius:26px;border:0;cursor:pointer;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,color .2s,transform .15s}
+.st-follow{left:20px;width:214px;background:#fff;color:#242424;font:700 15px Inter,sans-serif}
+.st-follow.on{background:rgba(255,255,255,.14);color:#fff}
+.st-view{left:246px;width:124px;background:rgba(255,255,255,.14);color:#fff;font:600 14px Inter,sans-serif;backdrop-filter:blur(8px)}
+.st-follow:active,.st-view:active{transform:scale(.97)}
+.st-coach{position:absolute;left:0;right:0;top:812px;text-align:center;font:400 11px Inter,sans-serif;color:rgba(255,255,255,.5);transition:opacity .5s}
+.st-tap{position:absolute;left:0;right:0;top:150px;bottom:110px;z-index:3;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.showhot .st-tap{background:linear-gradient(90deg,rgba(255,180,0,.14) 0 33.3%,rgba(76,141,255,.14) 33.3% 100%);outline:1.5px solid rgba(76,141,255,.7)}
+.st-paused{position:absolute;left:163px;top:640px;width:64px;height:64px;z-index:6;opacity:0;transform:scale(.8);transition:.18s;pointer-events:none}
+.st.holding .st-paused{opacity:1;transform:none}
+.st-toast{position:absolute;left:50%;top:690px;transform:translate(-50%,12px);opacity:0;transition:.25s;background:#1c1c1c;border-radius:20px;padding:10px 16px 10px 14px;font:600 13px Inter,sans-serif;z-index:6;display:flex;gap:8px;align-items:center;white-space:nowrap;pointer-events:none}
+.st-toast.on{opacity:1;transform:translate(-50%,0)}
+.st .pulse::after{content:"";position:absolute;inset:-4px;border-radius:30px;border:2px solid #4c8dff;animation:pulse 1.4s ease-out infinite;pointer-events:none}
+.st-tap.pulse::after{left:auto;right:12px;width:56%;border-radius:20px}
+/* live bubble tray (Option 2): horizontally scrollable, gradient story rings */
+.tray{position:absolute;left:0;top:46px;width:390px;height:114px;display:none;pointer-events:auto;z-index:3}
+body.opt2 .tray{display:block}
+.tray-scroll{display:flex;gap:4px;padding:12px 8px 0;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;scroll-behavior:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tray-scroll::-webkit-scrollbar{display:none}
+.tray-scroll.drag{cursor:grabbing}
+.bub{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:12px;position:relative}
+.bub-ring{width:72px;height:72px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#FEDD01 0%,#FF9F0A 22%,#EA1C25 50%,#FF9F0A 76%,#FEDD01 100%);box-shadow:0 0 0 1px rgba(0,0,0,.18);transition:background .4s;position:relative}
+.bub-ring::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:inherit;filter:blur(6px);opacity:.35;z-index:-1}
+.bub.seen .bub-ring{background:#5a5a5a}.bub.seen .bub-ring::before{opacity:0}
+.bub.find .bub-ring{background:none;padding:0}.bub.find .bub-ring::before{display:none}
+.bub-gap{width:100%;height:100%;border-radius:50%;padding:2px;background:#1b0a0b}
+.bub-av{width:100%;height:100%;border-radius:50%;background-color:#333;background-repeat:no-repeat;display:grid;place-items:center}
+.bub.find .bub-gap{padding:0;background:none}.bub.find .bub-av{background:#000}
+.bub b{font:400 11.5px/14px Inter,sans-serif;color:#000;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bub:active .bub-ring{transform:scale(.95)}
+.bub.pulse::after{content:"";position:absolute;left:2px;top:-4px;width:80px;height:80px;border-radius:50%;border:2px solid #4c8dff;animation:pulse 1.4s ease-out infinite;pointer-events:none}
+/* centre play / pause button (black + white) */
+.pp{position:absolute;width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,.72);box-shadow:0 0 0 1.5px rgba(255,255,255,.92),0 10px 30px rgba(0,0,0,.45);display:grid;place-items:center;opacity:0;transform:scale(.7);transition:opacity .18s ease,transform .25s cubic-bezier(.32,.72,0,1);pointer-events:none;z-index:7}
+.pp.on{opacity:1;transform:none}
+.pp.tappable.on{pointer-events:auto;cursor:pointer}
+.feedcard .pp{left:159px;top:368px}
+.st .pp{left:159px;top:386px}
+/* Find people (live, Option 2) */
+.ff{position:absolute;inset:0;background:#1a1a1a;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+.ff-sbar{height:46px;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0 22px;font:600 16px Inter,sans-serif}
+.ff-head{display:flex;align-items:center;gap:14px;padding:8px 16px 0;height:52px}
+.ff-back{width:36px;height:36px;border:0;background:none;display:grid;place-items:center;cursor:pointer;margin-left:-6px;border-radius:10px}
+.ff-head h3{margin:0;font:700 24px/30px Inter,sans-serif}
+.ff-search{margin:12px 16px 0;height:37px;border-radius:10px;background:#2a2a2a;display:flex;align-items:center;gap:10px;padding:0 14px;color:#8d8d8d;font:400 14.5px Inter,sans-serif;cursor:pointer}
+.ff-card{margin:13px 16px 0;border-radius:10px;background:#232323;display:flex;align-items:center;gap:14px;padding:11px 14px;cursor:pointer}
+.ff-card b{display:block;font:600 14px/18px Inter,sans-serif}.ff-card span{display:block;font:400 12px/16px Inter,sans-serif;color:#a8a8a8}
+.ff-label{margin:22px 16px 8px;font:600 11px Inter,sans-serif;letter-spacing:.04em;color:#9a9a9a;text-transform:uppercase}
+.ff-row{display:flex;align-items:center;gap:12px;padding:8px 16px;transition:opacity .25s,transform .25s,max-height .3s;max-height:80px;overflow:hidden}
+.ff-row.gone{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0}
+.ff-who{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer;border-radius:10px}
+.ff-av{position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;background-repeat:no-repeat}
+.ff-av.story::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #EA1C25}
+.ff-av.viewed::after{border-color:#5a5a5a}
+.ff-txt{min-width:0}.ff-txt b{display:block;font:700 15px/19px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ff-txt span{display:block;font:400 12.5px/17px Inter,sans-serif;color:#bdbdbd}.ff-txt i{display:block;font:400 12px/16px Inter,sans-serif;font-style:normal;color:#8a8a8a}
+.ff-fol{width:84px;height:34px;border-radius:6px;border:0;background:#EA1C25;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer;flex:0 0 84px;transition:background .2s}
+.ff-fol.on{background:#333}
+.ff-x{width:24px;height:24px;border:0;background:none;display:grid;place-items:center;cursor:pointer;flex:0 0 24px;padding:0}
+.ff-share{margin:14px 16px 0;border-radius:10px;background:#232323;display:flex;align-items:center;gap:12px;padding:13px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.ff-hint{margin:16px 16px 0;font:400 11.5px/16px Inter,sans-serif;color:#7b7b7b}
+.st-toast.act{pointer-events:auto;cursor:pointer}
+.st-toast u{text-decoration:none;color:#fff;opacity:.7;margin-left:2px}
+/* content tags (Figma ContentTag 303:59179) — replace the listen counts in stories */
+/* lighter style from Figma Section 34 (27 Nov): plain 11 px labels at 70 %, a 2 px dot, then the duration */
+.st-meta{display:flex;align-items:center;gap:6px;height:15px;font:400 12px/15px Inter,sans-serif;color:rgba(255,255,255,.7)}
+.ctag{display:inline-block;font:400 11px/12px Inter,sans-serif;letter-spacing:.1px;color:#fff;opacity:.7;border-radius:4px;white-space:nowrap}
+.st-dot{width:2px;height:2px;border-radius:50%;background:rgba(255,255,255,.7);flex:0 0 2px}
+/* Highlight: a generated question floating on the feed clip */
+.hl{position:absolute;left:21px;top:536px;width:295px;min-height:62px;box-sizing:border-box;padding:10px 12px 10px 10px;border-radius:14px;display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.35);
+  pointer-events:none;opacity:0;transform:translateY(14px) scale(.98);transition:opacity .4s ease,transform .5s cubic-bezier(.32,.72,0,1);cursor:pointer}
+.hl.on{opacity:1;transform:none;pointer-events:auto;animation:hlfloat 4s ease-in-out .6s infinite}
+@keyframes hlfloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
+.hl-ic{width:36px;height:36px;flex:0 0 36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#FEDD01 0%,#FF9F0A 45%,#EA1C25 100%)}
+.hl-tx{flex:1;min-width:0}
+.hl-k{font:600 10px/12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#FEDD01}
+.hl-q{margin-top:2px;font:600 14px/18px Inter,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hl-go{flex:0 0 16px;opacity:.6}
+.fc-cmt{position:absolute;left:322px;top:405px;width:50px;height:64px;pointer-events:auto;cursor:pointer;border-radius:10px}
+/* comments sheet */
+#cm{position:absolute;inset:0;z-index:35;pointer-events:none}
+#cm .cm-scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .3s}
+/* Responses sheet = Figma HL3 "Responses / Sheet" (469:65771), exported to screens/RESP-*.png; header is live */
+#cm .cm-sh{position:absolute;left:0;top:58px;width:390px;height:790px;background:#141414 url(screens/RESP-shell.png) 0 0/390px 790px no-repeat;border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .4s cubic-bezier(.32,.72,0,1);color:#fff;overflow:hidden}
+#cm.on{pointer-events:auto}#cm.on .cm-scrim{opacity:1}#cm.on .cm-sh{transform:none}
+.cm-grab{position:absolute;left:0;top:0;width:390px;height:30px;cursor:grab;touch-action:none}
+.cm-t{position:absolute;left:53px;top:20px;width:276px;font:700 14px/18px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-by{position:absolute;left:53px;top:39px;width:276px;font:400 12px/20px Inter,sans-serif;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-by b{font-weight:600;color:#fff;margin-left:4px}
+.cm-prog{position:absolute;left:53px;top:71px;width:276px;height:4px;border-radius:4px;overflow:hidden}
+.cm-prog i{display:block;height:100%;width:0;background:rgba(207,67,57,.9);border-radius:4px}
+.cm-pp{position:absolute;left:341px;top:32px;width:32px;height:32px;border-radius:50%;border:0;padding:0;background:#EA1C25;display:grid;place-items:center;cursor:pointer}
+.cm-list{position:absolute;left:0;top:137px;width:390px;height:549px;overflow:auto;scrollbar-width:none}
+.cm-list::-webkit-scrollbar{display:none}
+.cm-list img{display:block;width:358px;margin:10px 16px 16px;user-select:none;-webkit-user-drag:none}
+.optonly2,.optonly1{display:none}
+body.opt1 .optonly1,body.opt2 .optonly2{display:block}
+@media (max-width:1100px){
+  .app{grid-template-columns:1fr;height:auto;padding:16px}
+  .center{order:-1}
+  .side{overflow:visible}
+}
+/* portfolio embed: only the phone */
+body.embed{background:transparent;overflow:hidden}
+body.embed .side,body.embed .topbar{display:none!important}
+body.embed .app{display:flex;align-items:center;justify-content:center;height:100vh;padding:0;max-width:none}
+body.embed .center{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+</style>
+</head>
+<body class="opt1">
+<script>if(/[?&]embed/.test(location.search))document.body.classList.add("embed")</script>
+<div class="app">
+  <aside class="side" id="left">
+    <h1>Social graph · audio prototype</h1>
+    <p class="sub optonly1">Option 1 · bubble opens the profile or Station page (Section 19). Sample audio; one player runs the whole app.</p>
+    <p class="sub optonly2">Option 2 · bubble opens a full-screen story of the account’s top 3 clips (Section 33). Sample audio; one player runs the whole app.</p>
+    <h2>Flows</h2>
+    <div id="flows"></div>
+    <h2 id="stepsTitle">Steps</h2>
+    <ol class="steps" id="steps"></ol>
+    <div class="optonly1">
+      <h2>Edge cases</h2>
+      <div class="row"><div><label>Hana is a private account</label><small>Follow becomes Requested</small></div><label class="sw"><input type="checkbox" id="optPriv"><span></span></label></div>
+      <div class="row"><div><label>Open Hana from Search</label><small>No “You may like” line</small></div><button class="btn" id="btnSearch">Open</button></div>
+    </div>
+    <div class="optonly2">
+      <h2>Open question to try</h2>
+      <div class="row"><div><label>Cap each clip at 15 s</label><small>Off = full clips (16–62 s each)</small></div><label class="sw"><input type="checkbox" id="optCap"><span></span></label></div>
+      <div class="row"><div><label>Mute</label><small>Silences the audio; clips, captions and gradients keep running</small></div><label class="sw"><input type="checkbox" id="optMute"><span></span></label></div>
+    </div>
+  </aside>
+
+  <main class="center">
+    <div class="topbar">
+      <div class="seg" id="option"><button class="on" data-o="1">Option 1 · Profile page</button><button data-o="2">Option 2 · Stories</button></div>
+      <div class="seg" id="device"><button class="on" data-d="iphone">iPhone</button><button data-d="android">Android</button></div>
+      <button class="btn" id="btnReset">Restart</button>
+    </div>
+    <div class="pwrap" id="pwrap">
+      <div class="phone" id="phone">
+        <div class="screen" id="screen">
+          <div id="stage"></div>
+          <div id="cm"><div class="cm-scrim"></div><div class="cm-sh">
+            <div class="cm-t" id="cmT"></div><div class="cm-by">by<b id="cmBy"></b></div><div class="cm-prog"><i id="cmProg"></i></div>
+            <button class="cm-pp" id="cmPP" aria-label="Play or pause"></button>
+            <div class="cm-list" id="cmList"><img src="screens/RESP-msgs.png" alt="Voice responses" draggable="false"></div>
+            <div class="cm-grab" id="cmGrab"></div>
+          </div></div>
+          <div id="toast">
+            <div class="ta" id="ta1" style="left:12px"></div>
+            <div class="ta" id="ta2" style="left:32px"></div>
+            <div class="ta tile" id="ta3" style="left:52px"></div>
+            <div class="tt" id="tt"></div>
+            <div class="ts" id="ts"></div>
+            <button class="tx" id="tx" aria-label="Dismiss"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 1l12 12M13 1L1 13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+            <div class="tbar"><i id="tbar"></i></div>
+          </div>
+          <div id="mini">
+            <div class="mp" id="mp">
+              <div class="mp-txt">
+                <div class="mp-now"><div class="fc-ind" id="mpInd"><img src="media/audio-indicator.gif" alt=""></div>Now playing</div>
+                <div class="mp-title" id="mpTitle"></div>
+                <div class="mp-by" id="mpBy"></div>
+              </div>
+              <button class="mp-pp" id="mpPP" aria-label="Play or pause"></button>
+              <button class="mp-next" id="mpNext" aria-label="Next clip"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 2.5v11l8-5.5z" fill="#fff"/><rect x="11.5" y="2.5" width="2" height="11" rx="1" fill="#fff"/></svg></button>
+              <div class="mp-bar"><i id="mpBar"></i></div>
+            </div>
+          </div>
+          <div id="lock">
+            <div class="lk-date">Wednesday, 18 November</div>
+            <div class="lk-time">9:41</div>
+            <div class="lk-np">
+              <div class="lk-row"><div class="lk-art" id="lkArt"></div><div style="min-width:0"><div class="lk-t" id="lkT"></div><div class="lk-b" id="lkB"></div></div><span class="lk-app">SpeedRadio</span></div>
+              <div class="lk-bar"><i id="lkBar"></i></div>
+              <div class="lk-times"><span id="lkA">0:00</span><span id="lkR">0:00</span></div>
+              <div class="lk-ctl">
+                <button id="lkPrev" aria-label="Previous"><svg width="28" height="22" viewBox="0 0 28 22"><path d="M14 11l12-9v18zM2 11l12-9v18z" fill="#fff" transform="matrix(-1 0 0 1 28 0)"/></svg></button>
+                <button id="lkPP" aria-label="Play or pause"></button>
+                <button id="lkNext" aria-label="Next"><svg width="28" height="22" viewBox="0 0 28 22"><path d="M14 11L2 2v18zM26 11L14 2v18z" fill="#fff"/></svg></button>
+              </div>
+            </div>
+            <div class="lk-note">Screen off · when a clip ends, the next one plays</div>
+          </div>
+          <div id="hint"></div>
+          <div id="start"><div><div class="pl"><svg width="30" height="34" viewBox="0 0 30 34"><path d="M4 2l24 15L4 32z" fill="#fff"/></svg></div><b>Tap to start</b><span>Sound on. Sample audio, not real recordings.</span></div></div>
+          <div class="island"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="side" id="right">
+    <h2 style="margin-top:0">Now playing</h2>
+    <div class="np">
+      <div class="src" id="npSrc">Not started</div>
+      <div class="t" id="npT">Tap the phone to start</div>
+      <div class="meta"><span id="npBy"></span><span id="npTime"></span></div>
+      <div class="bar"><i id="npBar"></i></div>
+      <div class="rule" id="npRule"></div>
+      <div class="timer" id="npTimer"></div>
+    </div>
+    <h2>Controls</h2>
+    <div class="row"><div><label>Screen off</label><small>Shows the lock screen; clips auto-advance</small></div><label class="sw"><input type="checkbox" id="optOff"><span></span></label></div>
+    <div class="row"><div><label>Show tap areas</label><small>Highlights everything you can tap</small></div><label class="sw"><input type="checkbox" id="optHot"><span></span></label></div>
+    <h2>What the audio just did</h2>
+    <ul class="log" id="log"></ul>
+    <h2>Audio rules in this prototype</h2>
+    <ol class="rules optonly2">
+      <li>Tapping a bubble pauses the feed clip and opens the story full screen.</li>
+      <li>A story plays the account’s top 3 clips in order. Each segment fills as its clip plays.</li>
+      <li>Tap right → next clip. Tap left → previous clip. Hold → pause.</li>
+      <li>After clip 3 the next bubble’s story starts. After the last one, Home comes back.</li>
+      <li>Swipe down or ✕ → Home. The feed clip resumes where it stopped.</li>
+      <li>Follow never touches the audio. View profile closes the story and the clip carries on in the mini player.</li>
+      <li>Find people: the feed clip moves to the mini player. Opening a story from the list plays it; closing returns to the list and the feed clip resumes in the mini player.</li>
+      <li>Tap the feed clip to pause: a black-and-white play button stays in the centre until you tap again.</li>
+      <li>The gradient glows pulse with the audio and change colour for every clip, even within the same story. Drag the bar under the title to scrub. Captions behave exactly like the feed card’s.</li>
+    </ol>
+    <ol class="rules optonly1">
+      <li>One sound at a time. A profile clip replaces the feed clip.</li>
+      <li>Home, screen on: the feed clip loops until you swipe.</li>
+      <li>In the mini player, a finished clip moves to the next one in its list.</li>
+      <li>Back on Home, the feed clip resumes where it stopped.</li>
+      <li>Follow, See all, the toast and the photo viewer never touch the audio.</li>
+      <li>If you paused, nothing starts playing by itself.</li>
+      <li>Screen off: every clip auto-advances.</li>
+    </ol>
+    <p class="sub" style="margin-top:14px">Profile and Station clips use stand-in audio; the titles come from the Figma screens.</p>
+  </aside>
+</div>
+
+<script src="clips.js"></script>
+<script>
+/* ───────────── data ───────────── */
+const SCREENS={"P1":{"feed":1},"E4":{"feed":1},"E5":{"feed":1},
+"P2":{"pills":[[280,600],[281,733]],"mini":750},"P3":{"pills":[],"mini":750},"P4":{"pills":[],"mini":750},
+"P5":{"mini":746},"T3":{"mini":746},"S4":{"mini":746},
+"S2":{"pills":[[279,548],[280,669]],"mini":750},"S3":{"pills":[[279,700]],"mini":750},
+"E1":{"pills":[[280,534],[281,667]],"mini":750},"E2":{"pills":[[280,534],[281,667]],"mini":750},"E3":{"pills":[],"mini":750},
+"Z2":{"mini":750},"Z3":{"mini":750}};
+const BUB=a=>a.map(([id,x])=>({id:'b-'+id,r:[x,58,84,96]}));
+const BACK={id:'back',r:[8,48,48,44]}, AV={id:'avatar',r:[18,104,92,92]};
+const FIND=[{id:'back',r:[8,48,44,44]}];
+const HS={
+  P1:BUB([['find',8],['tech',96],['hana',184],['travel',272],['leo',360]]),
+  E4:BUB([['find',8],['tech',96],['travel',184],['leo',272],['respawn',360]]),
+  E5:BUB([['travel',8],['leo',96],['respawn',184],['hana',272]]),
+  P2:[BACK,AV,{id:'follow',r:[16,330,310,34]},{id:'addp',r:[336,330,38,34]}],
+  E1:[BACK,AV,{id:'follow',r:[16,264,310,34]}],
+  E2:[BACK,AV], E3:[BACK,AV],
+  P3:[BACK,AV,{id:'leo-follow',r:[26,458,112,28]},{id:'seeall',r:[318,307,64,32]}],
+  P4:[BACK,AV,{id:'seeall',r:[318,307,64,32]}],
+  P5:FIND, T3:FIND, S4:FIND,
+  S2:[{id:'back',r:[14,52,44,44]},{id:'art',r:[150,58,90,90]},{id:'follow',r:[16,363,356,28]}],
+  S3:[{id:'back',r:[14,52,44,44]},{id:'art',r:[150,58,90,90]},{id:'seeall',r:[318,355,64,32]}],
+  Z2:[{id:'back',r:[0,0,390,844]}], Z3:[{id:'back',r:[0,0,390,844]}]
+};
+const FEED=[5276,719,3822,8632,14870];
+const LISTS={
+  feed:FEED.map(id=>({audio:id,title:CLIPS[id].title,by:CLIPS[id].station})),
+  hana:[
+    {audio:14713,title:'What truly makes a morning routine effective? Discover the key to starting your day right.',by:'Hana Kim'},
+    {audio:14627,title:'Night trains across Kerala, the slow way. What I pack and why.',by:'Hana Kim'},
+    {audio:4840,title:'The three things I pack for every long train ride',by:'Hana Kim'}],
+  travel:[
+    {audio:7689,title:'What truly makes a morning routine effective? Discover the key to starting your day right.',by:'scary_owl_of_this_world · Travel Diaries'},
+    {audio:11010,title:'What truly makes a morning routine effective? Discover the key to starting your day right.',by:'scary_owl_of_this_world · Travel Diaries'},
+    {audio:14098,title:'What truly makes a morning routine effective? Discover the key to starting your day right.',by:'scary_owl_of_this_world · Travel Diaries'}]
+};
+LISTS.tech=[719,3822,4840].map(id=>({audio:id,title:CLIPS[id].title,by:'Tech Talk'}));
+LISTS.leo=[5276,14870,8632].map(id=>({audio:id,title:CLIPS[id].title,by:'Leo Fernandes'}));
+const SRC_LABEL={feed:'Home feed',hana:"Hana Kim's profile",travel:'Travel Diaries Station',tech:'Tech Talk Station',leo:"Leo Fernandes' profile"};
+
+/* ───────────── state ───────────── */
+const S={};
+function freshState(){Object.assign(S,{src:{key:'feed',idx:0},feedPos:{idx:0,t:0},userPaused:false,screenOff:false,
+  hanaFollowed:false,leoFollowed:false,travelFollowed:false,hanaVisited:false,hanaSeen:false,hanaRowThisVisit:false,hanaRequested:false,
+  entry:'bubble',findFrom:'seeall',toastShown:{},toastCount:0,toastAcc:null,listened:false});}
+freshState();
+
+const $=s=>document.querySelector(s);
+const A=new Audio(); A.preload='auto';
+const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const ICON={
+  play:'<svg viewBox="0 0 13 16" width="13" height="16"><path d="M1 1.2v13.6L12 8z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>',
+  pause:'<svg viewBox="0 0 13 16" width="13" height="16"><rect x="1.5" y="1" width="3.4" height="14" rx="1" fill="currentColor"/><rect x="8.1" y="1" width="3.4" height="14" rx="1" fill="currentColor"/></svg>',
+  mpPlay:'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="#fff"/></svg>',
+  mpPause:'<svg width="14" height="14" viewBox="0 0 14 14"><rect x="3" y="2" width="2.4" height="10" rx="1" fill="#fff"/><rect x="8.6" y="2" width="2.4" height="10" rx="1" fill="#fff"/></svg>',
+  lkPlay:'<svg width="30" height="32" viewBox="0 0 30 32"><path d="M5 2l22 14L5 30z" fill="#fff"/></svg>',
+  lkPause:'<svg width="30" height="32" viewBox="0 0 30 32"><rect x="5" y="3" width="7" height="26" rx="2" fill="#fff"/><rect x="18" y="3" width="7" height="26" rx="2" fill="#fff"/></svg>'
+};
+function sprite(el,shot,sx,sy,s,d){const k=d/s;el.style.backgroundImage=`url(screens/${shot}.png)`;el.style.backgroundSize=`${390*k}px ${844*k}px`;el.style.backgroundPosition=`${-sx*k}px ${-sy*k}px`;}
+
+/* ───────────── captions (port of CaptionLyricScroll) ───────────── */
+function parseVtt(src){const toSec=t=>{const p=t.trim().replace(',','.').split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1];};
+  const cues=[];for(const b of src.replace(/\r/g,'').split(/\n{2,}/)){const l=b.split('\n');const i=l.findIndex(x=>x.includes('-->'));if(i<0)continue;const [a,c]=l[i].split('-->');
+  const text=l.slice(i+1).join(' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(text)cues.push({start:toSec(a),end:toSec(c.trim().split(/\s/)[0]),text});}
+  return cues.sort((x,y)=>x.start-y.start);}
+const cv=document.createElement('canvas').getContext('2d');
+function rows(text,px,w){cv.font=`700 ${px}px Inter, system-ui, sans-serif`;let r=1,line='';for(const word of text.split(' ')){const n=line?line+' '+word:word;if(line&&cv.measureText(n).width>w){r++;line=word;}else line=n;}return r;}
+function buildLines(cues,w,max){const out=[];for(const cue of cues){const words=cue.text.split(' ');const chunks=[];let cur='';
+  for(const wd of words){const n=cur?cur+' '+wd:wd;if(cur&&rows(n,32,w)>max){chunks.push(cur);cur=wd;}else cur=n;}if(cur)chunks.push(cur);
+  if(chunks.length>1){const n=chunks.length,target=cue.text.length/n,even=[];let acc=[];words.forEach((wd,i)=>{acc.push(wd);const left=words.length-i-1,need=n-even.length-1;if(need>0&&(acc.join(' ').length>=target||left===need)){even.push(acc.join(' '));acc=[];}});
+    if(acc.length)even.push(acc.join(' '));if(even.length===n&&even.every(c=>rows(c,32,w)<=max))chunks.splice(0,n,...even);}
+  const total=chunks.reduce((n,c)=>n+c.length+1,0);let t=cue.start;for(const text of chunks){const d=(cue.end-cue.start)*(text.length+1)/total;out.push({text,start:t,end:t+d,rb:rows(text,32,w),rs:rows(text,16,w)});t+=d;}}
+  return out;}
+function activeIndex(L,t){let lo=0,hi=L.length-1,ans=0;while(lo<=hi){const m=(lo+hi)>>1;if(L[m].start<=t){ans=m;lo=m+1;}else hi=m-1;}return ans;}
+/* prev = colours of the lines above the active one: [line −1, line −2] */
+function makeCap(W,prev=['#666666','#505050']){let lines=[],a=-1,els=new Map(),cues=[];let win;
+  function set(c){cues=c;lines=buildLines(c,W,2);a=-1;if(win){win.innerHTML='';}els.clear();}
+  function update(t){if(!win||!lines.length)return;const na=t<lines[0].start-0.1?-1:activeIndex(lines,t+0.1);if(na===a)return;
+    const jump=a<0||na<a||na-a>1;a=na;if(na<0){win.innerHTML='';els.clear();return;}
+    if(jump){win.innerHTML='';els.clear();win.classList.remove('dissolve');void win.offsetWidth;win.classList.add('dissolve');}
+    const from=Math.max(0,a-3),to=Math.min(lines.length-1,a+2),tops={};tops[a]=52;let y=52+lines[a].rb*40+16;
+    for(let j=a+1;j<=to;j++){tops[j]=y;y+=lines[j].rb*40+8;}y=46;for(let j=a-1;j>=from;j--){y-=lines[j].rs*20;tops[j]=y;y-=6;}
+    for(const [j,el] of els)if(j<from||j>to){el.remove();els.delete(j);}
+    for(let j=from;j<=to;j++){const d=j-a,big=d>=0,op=d===0||d===-1?1:d===-2?.55:0,col=big?'#EBEBEB':d===-1?prev[0]:prev[1];let el=els.get(j);
+      const apply=e=>{e.style.transform=`translate3d(0,${tops[j]}px,0)`;e.style.fontSize=(big?32:16)+'px';e.style.lineHeight=(big?40:20)+'px';e.style.color=col;e.style.opacity=op;};
+      if(!el){el=document.createElement('p');el.className='ln';el.textContent=lines[j].text;el.style.transition='none';apply(el);if(!jump)el.style.opacity=0;win.appendChild(el);els.set(j,el);void el.offsetWidth;el.style.transition='';}
+      apply(el);}}
+  const speaking=t=>cues.some(q=>t>=q.start-.05&&t<=q.end+.05);
+  return {mount(w){win=w;},set,update,speaking,refresh(){set(cues);}};}
+const Cap=makeCap(295);
+document.fonts&&document.fonts.load('700 32px Inter').then(()=>{Cap.refresh();if(typeof StCap!=='undefined')StCap.refresh();});
+
+/* ───────────── feed card ───────────── */
+const feedCard=document.createElement('div');feedCard.className='feedcard';
+feedCard.innerHTML=`<div class="fc-anim" id="fcAnim"><div class="fc-title" id="fcTitle"></div><div class="fc-tags" id="fcTags"></div>
+<div class="fc-cap"><div class="fc-ind" id="fcInd"><img src="media/audio-indicator.gif" alt=""></div><div class="fc-win" id="fcWin"></div></div>
+<div class="fc-by"><i></i><span>by</span> <b style="font-weight:400" id="fcBy"></b></div>
+<div class="fc-stname" id="fcSt"></div><div class="fc-stdesc" id="fcStD"></div><img class="fc-stimg" id="fcStImg" alt=""></div>
+<div class="fc-prog"><i id="fcProg"></i></div><span class="fc-plus">+</span>
+<div class="fc-touch" id="fcTouch"></div>
+<div class="hl" id="hl" data-id="hl" role="button"><div class="hl-ic">${'HLICON'}</div><div class="hl-tx"><div class="hl-k">Highlight</div><div class="hl-q" id="hlQ"></div></div>
+<svg class="hl-go" width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="fc-cmt" id="fcCmt" data-id="fc-cmt" aria-label="Comments"></div>`;
+Cap.mount(feedCard.querySelector('#fcWin'));
+function paintFeedCard(anim){const c=CLIPS[LISTS.feed[S.src.key==='feed'?S.src.idx:S.feedPos.idx].audio];
+  feedCard.querySelector('#fcTitle').textContent=c.title;feedCard.querySelector('#fcTags').textContent=c.tags.join('  ');
+  feedCard.querySelector('#fcBy').textContent=c.creator;feedCard.querySelector('#fcSt').textContent=c.station;feedCard.querySelector('#fcStD').textContent=c.stationDesc;
+  feedCard.querySelector('#fcStImg').src=c.img;Cap.set(parseVtt(c.vtt||''));if(typeof paintHL==='function')paintHL();
+  if(anim){const a=feedCard.querySelector('#fcAnim');a.classList.remove('swap');void a.offsetWidth;a.classList.add('swap');}}
+(()=>{const t=feedCard.querySelector('#fcTouch');let y0=null,moved=false;
+  t.addEventListener('pointerdown',e=>{y0=e.clientY;moved=false;t.setPointerCapture(e.pointerId);});
+  t.addEventListener('pointermove',e=>{if(y0!==null&&Math.abs(e.clientY-y0)>12)moved=true;});
+  t.addEventListener('pointerup',e=>{if(y0===null)return;const dy=e.clientY-y0;y0=null;if(!started)return;
+    if(Math.abs(dy)>40)feedStep(dy<0?1:-1);else if(!moved){togglePlay();}});
+  let wheelLock=0;t.addEventListener('wheel',e=>{e.preventDefault();if(!started||Date.now()<wheelLock||Math.abs(e.deltaY)<20)return;wheelLock=Date.now()+700;feedStep(e.deltaY>0?1:-1);},{passive:false});})();
+
+/* ───────────── Highlight (generated question) + comments ─────────────
+   Dummy of the API Arashith will ship. The backend reads the clip transcript and returns one
+   pointed question, or null when the clip is just a story or a fact (no question for 5276 / 8632).
+   GET /clips/:id/highlight → {clip_id, highlight:{id, question, source:"transcript", answers_count} | null} */
+const HIGHLIGHTS={
+  5276:null,
+  719:{id:'hl_719',question:'What time do you actually go to bed?',answers:38},
+  3822:{id:'hl_3822',question:'Which stretch do you never skip?',answers:21},
+  8632:null,
+  14870:{id:'hl_14870',question:'What sound helps you fall asleep?',answers:54}};
+const HL_ICON='<svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 4.5A2.5 2.5 0 0 1 5.5 2h7A2.5 2.5 0 0 1 15 4.5v5a2.5 2.5 0 0 1-2.5 2.5H8l-3.2 2.8c-.4.3-.8 0-.8-.4V12a2.5 2.5 0 0 1-1-2z" fill="#000"/><path d="M7.3 5.6a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1v.2" fill="none" stroke="#FEDD01" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="10" r=".8" fill="#FEDD01"/></svg>';
+[...document.querySelectorAll('.hl-ic'),...feedCard.querySelectorAll('.hl-ic')].forEach(e=>e.innerHTML=HL_ICON);
+const CM={open:false,id:null};
+function feedClipId(){return LISTS.feed[S.src.key==='feed'?S.src.idx:S.feedPos.idx].audio;}
+function paintHL(){const h=HIGHLIGHTS[feedClipId()],el=feedCard.querySelector('#hl');el.classList.remove('on');S.hlFor=null;if(h)feedCard.querySelector('#hlQ').textContent=h.question;}
+function hlTick(){if(S.src.key!=='feed')return;const id=feedClipId(),h=HIGHLIGHTS[id];
+  if(h&&S.hlFor!==id&&A.currentTime>2.5){S.hlFor=id;feedCard.querySelector('#hl').classList.add('on');log(`Highlight shows: “${h.question}” (generated from the transcript)`);emit('hl:show');}}
+/* The Responses sheet (Figma HL3). Its header shows what you are responding to: the Highlight question when opened from it, otherwise the clip title. */
+function paintCmPP(){const b=$('#cmPP');if(b)b.innerHTML=A.paused?ICON.mpPlay:ICON.mpPause;}
+function openComments(fromHL){if(!started)return;CM.open=true;CM.id=feedClipId();const c=CLIPS[CM.id],h=HIGHLIGHTS[CM.id];
+  $('#cmT').textContent=fromHL&&h?h.question:c.title;$('#cmBy').textContent=c.creator;$('#cmList').scrollTop=0;paintCmPP();$('#cm').classList.add('on');
+  log(fromHL?'Tapped the Highlight → the Responses sheet opens with the question on top. The clip keeps playing.':'Responses open. The clip keeps playing.');emit(fromHL?'hl:tap':'cm:open');}
+function closeComments(){if(!CM.open)return;CM.open=false;$('#cm').classList.remove('on');log('Responses closed');emit('cm:close');}
+feedCard.querySelector('#hl').addEventListener('click',e=>{e.stopPropagation();openComments(true);});
+feedCard.querySelector('#fcCmt').addEventListener('click',()=>openComments(false));
+$('#cm .cm-scrim').onclick=closeComments;
+$('#cmPP').onclick=()=>togglePlay();A.addEventListener('play',paintCmPP);A.addEventListener('pause',paintCmPP);
+$('#cmList').addEventListener('scroll',()=>{if(!CM.scrolled&&$('#cmList').scrollTop>80){CM.scrolled=true;emit('cm:scroll');}});
+document.addEventListener('keydown',e=>{if(CM.open&&e.key==='Escape'){e.stopImmediatePropagation();closeComments();}},true);
+$('#screen').addEventListener('scroll',e=>{if(e.target.scrollTop)e.target.scrollTop=0;});
+(()=>{const g=$('#cmGrab'),sh=$('#cm .cm-sh');let y0=null;
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;try{g.setPointerCapture(e.pointerId);}catch(_){}sh.style.transition='none';});
+  g.addEventListener('pointermove',e=>{if(y0===null)return;const k=$('#screen').getBoundingClientRect().width/390;sh.style.transform=`translateY(${Math.max(0,(e.clientY-y0)/k)}px)`;});
+  g.addEventListener('pointerup',e=>{if(y0===null)return;const dy=e.clientY-y0;y0=null;sh.style.transition='';sh.style.transform='';if(dy>60)closeComments();});})();
+
+/* ───────────── audio engine ───────────── */
+let started=false;
+function cur(){return LISTS[S.src.key][S.src.idx];}
+function load(key,idx,t=0,play=true){S.src={key,idx};const it=LISTS[key][idx];A.src='media/'+it.audio+'.m4a';
+  A.addEventListener('loadedmetadata',()=>{try{A.currentTime=t;}catch(e){}if(play)A.play().catch(()=>{});},{once:true});
+  if(key==='feed')paintFeedCard(true);paintMini(true);paintLock();}
+function togglePlay(){S.lastToggle=Date.now();const feedTop=S.src.key==='feed'&&topName()==='home'&&!(typeof ST!=='undefined'&&ST.open);
+  if(A.paused){S.userPaused=false;A.play().catch(()=>{});log('Played');if(feedTop)emit('feed:played');}else{S.userPaused=true;A.pause();log('Paused. Nothing will start by itself until you press play.');if(feedTop)emit('feed:paused');}}
+function feedStep(d){const n=LISTS.feed.length;const i=(S.src.key==='feed'?S.src.idx:S.feedPos.idx);S.userPaused=false;load('feed',(i+d+n)%n,0,true);log(d>0?'Swiped up → next feed clip':'Swiped down → previous feed clip');}
+function nextInList(d=1){const L=LISTS[S.src.key];load(S.src.key,(S.src.idx+d+L.length)%L.length,0,true);S.userPaused=false;}
+function endRule(){if(S.screenOff)return 'next';if(S.src.key==='feed'&&topName()==='home')return 'loop';return 'next';}
+function ruleText(){if(ST.open){const n=LISTS[stAcct().key].length;const nx=ST.idx<n-1?`clip ${ST.idx+2} of this story plays`:(ST.ai<ST_ACCTS.length-1?`${ST_ACCTS[ST.ai+1].name}’s story starts`:'the story closes and Home comes back');
+    return `<b>When it ends${ST.cap15?' (or hits 15 s)':''}:</b> ${nx}.`;}
+  const r=endRule();if(r==='loop')return '<b>When it ends:</b> loops. You are on Home with the screen on, so it repeats until you swipe.';
+  if(S.screenOff)return `<b>When it ends:</b> the next clip in ${S.src.key==='feed'?'the feed':SRC_LABEL[S.src.key]} plays (screen off auto-advances).`;
+  return S.src.key==='feed'?'<b>When it ends:</b> the next feed clip plays in the mini player.':`<b>When it ends:</b> the next clip from ${SRC_LABEL[S.src.key]} plays (Popular order).`;}
+A.addEventListener('ended',()=>{if(ST.open){storyStep(1,'ended');return;}if(endRule()==='loop'){A.currentTime=0;A.play().catch(()=>{});log('Clip ended → loops (Home, screen on)');}
+  else{const from=S.src.key;nextInList(1);log(S.screenOff?'Clip ended → next clip (screen off)':`Clip ended in the mini player → next clip from ${SRC_LABEL[from]}`);}});
+A.addEventListener('play',()=>paintPP());A.addEventListener('pause',()=>paintPP());
+function playRow(key,i){if(S.src.key===key&&S.src.idx===i){togglePlay();return;}
+  if(S.src.key==='feed')S.feedPos={idx:S.src.idx,t:A.currentTime};S.userPaused=false;load(key,i,0,true);
+  log(`Played ${key==='hana'?"Hana's":"Travel Diaries'"} clip ${i+1} → it replaces the feed clip (feed paused at ${fmt(S.feedPos.t)})`);emit('play:'+key);}
+function resumeFeed(){if(S.src.key==='feed'){log(`Back on Home · the feed clip kept playing, now at ${fmt(A.currentTime)}`);return;}
+  const p=S.feedPos;log(`Back on Home · ${OPT===2?'story':'profile'} clip stops, feed clip resumes at ${fmt(p.t)}${S.userPaused?' (paused, because you paused)':''}`);load('feed',p.idx,p.t,!S.userPaused);}
+
+/* ───────────── screens & navigation ───────────── */
+const stage=$('#stage');const layers=[];
+const topName=()=>layers.length?layers[layers.length-1].name:'home';
+function imgFor(n){switch(n){
+  case 'home':return S.hanaFollowed?'E4':(S.hanaSeen?'E5':'P1');
+  case 'hana':if(S.hanaRequested)return 'E3';if(S.hanaFollowed)return S.hanaRowThisVisit?(S.leoFollowed?'P4':'P3'):'E2';return S.entry==='search'?'E1':'P2';
+  case 'hanaFind':return S.findFrom==='toast'?'T3':'P5';
+  case 'station':return S.travelFollowed?'S3':'S2';
+  case 'findLive':return 'FINDLIVE';
+  case 'stationFind':return 'S4';case 'photoHana':return 'Z2';case 'photoStation':return 'Z3';}}
+function makeLayer(name){const el=document.createElement('div');el.className='layer';
+  if(name==='findLive'){el.appendChild(buildFind());stage.appendChild(el);return {name,el,key:'FINDLIVE',live:true};}
+  el.innerHTML='<div class="content"><img class="shot" draggable="false" alt=""><div class="hs"></div><div class="pills"></div></div><div class="sbar"></div>';
+  if(name==='home')el.querySelector('.content').appendChild(feedCard);stage.appendChild(el);const L={name,el,key:null};paintLayer(L,false);return L;}
+function paintLayer(L,fade){if(L.live){if(L.name==='findLive')paintFind(L.el);return;}const k=imgFor(L.name);if(L.key===k)return;const old=L.key;L.key=k;const src='screens/'+k+'.png';const shot=L.el.querySelector('.shot');
+  if(fade&&old){const g=shot.cloneNode();g.className='ghost';shot.after(g);requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.opacity=0));setTimeout(()=>g.remove(),360);}
+  shot.src=src;L.el.querySelector('.sbar').style.backgroundImage=`url(${src})`;
+  const hs=L.el.querySelector('.hs');hs.innerHTML='';for(const h of HS[k]||[]){const d=document.createElement('div');d.className='hot';d.dataset.id=h.id;
+    Object.assign(d.style,{left:h.r[0]+'px',top:h.r[1]+'px',width:h.r[2]+'px',height:h.r[3]+'px'});d.onclick=e=>{e.stopPropagation();tap(h.id);};hs.appendChild(d);}
+  const pl=L.el.querySelector('.pills');pl.innerHTML='';const sc=SCREENS[k]||{};
+  (sc.pills||[]).forEach(([x,y],i)=>{const b=document.createElement('button');b.className='pill';b.dataset.id='pill-'+i;b.dataset.i=i;b.style.left=x+'px';b.style.top=y+'px';
+    b.onclick=e=>{e.stopPropagation();tap('pill-'+i);};pl.appendChild(b);});
+  paintPills();markPulse();}
+const EASE='cubic-bezier(.32,.72,0,1)';
+function push(name,mode){if(!started)return;const prev=layers[layers.length-1];const fromHome=prev.name==='home';
+  if(name==='hana')S.hanaRowThisVisit=false;
+  const L=makeLayer(name);layers.push(L);
+  if(mode==='fade'){L.el.animate([{opacity:0,transform:'scale(1.05)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});}
+  else{L.el.animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:440,easing:EASE});
+    prev.el.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-30%)',filter:'brightness(.55)'}],{duration:440,easing:EASE,fill:'forwards'}).onfinish=function(){prev.el.style.visibility='hidden';this.cancel();};}
+  if(fromHome&&S.src.key==='feed')log(A.paused?'Left Home · the paused feed clip moves into the mini player':`Left Home · feed clip moves into the mini player and keeps playing (${fmt(A.currentTime)})`);
+  if(name==='hana'){S.hanaVisited=true;emit(S.entry==='search'?'open:hana:search':'open:hana');}
+  if(name==='station')emit('open:station');if(name==='hanaFind'||name==='stationFind')emit('open:'+name);if(name==='photoHana')emit('open:photoHana');
+  afterNav();}
+function pop(){if(layers.length<2)return;const top=layers.pop();const below=layers[layers.length-1];
+  if(below.name==='home'&&S.hanaVisited&&!S.hanaFollowed)S.hanaSeen=true;
+  below.el.style.visibility='';paintLayer(below,false);
+  if(top.name.startsWith('photo')){top.el.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-in'}).onfinish=()=>top.el.remove();}
+  else{top.el.animate([{transform:'none'},{transform:'translateX(100%)'}],{duration:380,easing:EASE,fill:'forwards'}).onfinish=()=>top.el.remove();
+    below.el.animate([{transform:'translateX(-30%)',filter:'brightness(.55)'},{transform:'none',filter:'brightness(1)'}],{duration:380,easing:EASE});}
+  if(below.name==='home'){resumeFeed();emit('home');emit('resume:feed');if(S.hanaFollowed)emit('home:followed');S.entry='bubble';}
+  afterNav();}
+function resetNav(){layers.splice(0).forEach(l=>l.el.remove());layers.push(makeLayer('home'));}
+function refresh(){const L=layers[layers.length-1];paintLayer(L,true);}
+
+function tap(id){if(!started)return;const t=topName();
+  if(id.startsWith('b-')){const b=id.slice(2);if(OPT===2&&ST_ACCTS.some(a=>a.key===b)){openStory(b);return;}
+    if(OPT===2&&b==='find'){S.findCtx={from:'bubble'};push('findLive');log('Tapped Find people → the list opens. The feed clip moves into the mini player.');emit('open:findLive');return;}if(b==='hana'){S.entry='bubble';push('hana');}else if(b==='travel')push('station');
+    else hint({find:'Find people is outside this prototype',tech:'techtalkdaily isn’t part of this prototype',leo:'leofernandes isn’t part of this prototype',respawn:'respawnradio isn’t part of this prototype'}[b]);return;}
+  if(id==='back'){pop();return;}
+  if(id==='avatar'){push('photoHana','fade');return;}
+  if(id==='art'){push('photoStation','fade');return;}
+  if(id==='addp'){hint('Suggested-accounts button: shows the row');return;}
+  if(id==='follow'){if(t==='hana'){hideToast(true);if(S.priv){S.hanaRequested=true;log('Tapped Follow on a private account → Requested. No suggestions, no toast. Audio untouched.');emit('follow:hana:private');}
+      else{S.hanaFollowed=true;S.hanaRowThisVisit=true;log('Followed Hana → “Suggested for you” opens. Audio untouched.');emit('follow:hana');}refresh();}
+    else if(t==='station'){hideToast(true);S.travelFollowed=true;log('Followed Travel Diaries → “Similar to Travel Diaries” opens. Audio untouched.');emit('follow:station');refresh();}
+    clearToastTimer();return;}
+  if(id==='leo-follow'){S.leoFollowed=true;log('Followed Leo from the suggestions row');emit('follow:leo');refresh();return;}
+  if(id==='seeall'){if(t==='hana'){S.findFrom='seeall';push('hanaFind');}else push('stationFind');return;}
+  if(id.startsWith('pill-')){playRow(t==='station'?'travel':'hana',+id.slice(5));}}
+
+/* ───────────── toast ───────────── */
+let toastTimer=null,toastHide=null,toastDue=0;
+function clearToastTimer(){clearTimeout(toastTimer);toastTimer=null;toastDue=0;}
+function maybeToast(acc){clearToastTimer();if(S.toastShown[acc]||S.toastCount>=3)return;
+  if(acc==='hana'&&(S.hanaFollowed||S.hanaRequested))return;if(acc==='travel'&&S.travelFollowed)return;
+  toastDue=Date.now()+8000;toastTimer=setTimeout(()=>showToast(acc),8000);}
+function showToast(acc){toastDue=0;S.toastShown[acc]=true;S.toastCount++;S.toastAcc=acc;
+  const a1=$('#ta1'),a2=$('#ta2'),a3=$('#ta3');a3.innerHTML='';
+  if(acc==='hana'){sprite(a1,'P3',54,356,56,36);sprite(a2,'P3',334,356,56,36);a3.style.background='#00b8c2';
+    a3.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 3L3 10.5l7.5 3L13.5 21z" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg>';
+    $('#tt').textContent='Did you like Hana?';$('#ts').textContent='More people and Stations her listeners follow';}
+  else{sprite(a1,'P2',18,104,92,36);sprite(a2,'P3',54,356,56,36);a3.style.background='#ffcc1a';
+    a3.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.2" fill="#000"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M5 5a10 10 0 000 14M19 5a10 10 0 010 14" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    $('#tt').textContent='Did you like Travel Diaries?';$('#ts').textContent='More people and Stations its listeners follow';}
+  $('#toast').classList.add('on');layers[layers.length-1].el.classList.add('pushed');
+  const bar=$('#tbar');bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition='transform 6s linear';bar.style.transform='scaleX(0)';
+  clearTimeout(toastHide);toastHide=setTimeout(()=>{hideToast();log('Toast hid itself after 6 s. It won’t come back for this account this session.');emit('toast:hide');},6000);
+  log(`8 s on the page without following → toast “${$('#tt').textContent}”. Audio untouched.`);emit('toast:show');}
+function hideToast(){clearTimeout(toastHide);$('#toast').classList.remove('on');layers.forEach(l=>l.el.classList.remove('pushed'));}
+$('#toast').addEventListener('click',()=>{const acc=S.toastAcc;hideToast();log('Tapped the toast → Find people');emit('toast:tap');
+  if(acc==='hana'){S.findFrom='toast';push('hanaFind');}else push('stationFind');});
+$('#tx').addEventListener('click',e=>{e.stopPropagation();hideToast();log('Dismissed the toast with ✕');emit('toast:hide');});
+
+function afterNav(){hideToast();const t=topName();clearToastTimer();if(t==='hana')maybeToast('hana');if(t==='station')maybeToast('travel');paintMini(false);paintPills();markPulse();}
+
+/* ───────────── mini player, lock screen, pills ───────────── */
+function paintMini(swap){const t=topName();const m=$('#mini');const sc=SCREENS[imgFor(t)]||{};
+  if(t==='home'||!started){m.classList.remove('on');}else{m.style.top=(sc.mini||750)+'px';m.classList.add('on');}
+  const it=cur();$('#mpTitle').textContent=OPT===2?CLIPS[it.audio].title:it.title;$('#mpBy').textContent=it.by;
+  if(swap){const p=$('#mp');p.classList.remove('swap');void p.offsetWidth;p.classList.add('swap');}paintPP();}
+function paintPP(){if(typeof paintCenterPP==='function')paintCenterPP();const p=!A.paused;$('#mpPP').innerHTML=p?ICON.mpPause:ICON.mpPlay;$('#lkPP').innerHTML=p?ICON.lkPause:ICON.lkPlay;
+  freezeInd($('#mpInd'),!p);freezeInd($('#fcInd'),!p);if($('#stInd'))freezeInd($('#stInd'),!p);paintPills();}
+/* GIFs can't pause: when paused, paint the GIF's current frame onto a canvas and show that instead. */
+function freezeInd(box,paused){const img=box.querySelector('img');let c=box.querySelector('canvas');
+  if(!c){c=document.createElement('canvas');box.appendChild(c);}
+  if(paused){if(img.complete&&img.naturalWidth){c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(img,0,0);}
+    box.classList.add('paused');}
+  else box.classList.remove('paused');}
+function paintLock(){const it=cur();$('#lkT').textContent=it.title;$('#lkB').textContent=it.by;const art=$('#lkArt');art.style.backgroundImage='';art.style.background='#333';
+  if(S.src.key==='feed'){art.style.background=`#333 url(${CLIPS[it.audio].img}) center/cover`;}else if(S.src.key==='hana'){sprite(art,'P2',18,104,92,52);}else{art.style.background='#00b8c2';}}
+function paintPills(){const L=layers[layers.length-1];if(!L)return;const key=L.name==='station'?'travel':'hana';
+  L.el.querySelectorAll('.pill').forEach(b=>{const i=+b.dataset.i;const it=LISTS[key][i];const isCur=S.src.key===key&&S.src.idx===i;const playing=isCur&&!A.paused;
+    b.classList.toggle('cur',isCur);const label=isCur?fmt((A.duration||CLIPS[it.audio].dur)-A.currentTime):fmt(CLIPS[it.audio].dur);
+    const html=(playing?ICON.pause:ICON.play)+'<span>'+label+'</span>';if(b._h!==html){b.innerHTML=html;b._h=html;}});}
+$('#mpPP').onclick=()=>togglePlay();$('#mpNext').onclick=()=>{nextInList(1);log('Mini player → next clip');};
+$('#lkPP').onclick=()=>togglePlay();$('#lkNext').onclick=()=>{nextInList(1);log('Lock screen → next clip');};$('#lkPrev').onclick=()=>{nextInList(-1);log('Lock screen → previous clip');};
+
+/* ───────────── flows ───────────── */
+const FLOWS=[
+ {id:'audio',name:'Audio across screens',desc:'The sound follows you from Home into a profile and back',steps:[
+  {t:'Listen on Home. Captions follow the audio; swipe the card for another clip.',ev:'listen'},
+  {t:'Tap the hanakim bubble. The feed clip drops into the mini player and keeps playing.',ev:'open:hana',hs:'b-hana'},
+  {t:'Play her first clip. It replaces the feed clip.',ev:'play:hana',hs:'pill-0'},
+  {t:'Tap Follow. Her clip keeps playing.',ev:'follow:hana',hs:'follow'},
+  {t:'Tap See all. Still playing.',ev:'open:hanaFind',hs:'seeall'},
+  {t:'Go back to Home. Her clip stops and the feed clip resumes where you left it.',ev:'resume:feed',hs:'back'},
+  {t:'Switch “Screen off” on (right panel). When the clip ends, the next one plays.',ev:'screen:off'}]},
+ {id:'person',name:'Person: Follow',desc:'Bubble → profile → Follow → suggestions → Find people',steps:[
+  {t:'Tap the hanakim bubble.',ev:'open:hana',hs:'b-hana'},
+  {t:'Tap Follow. “Suggested for you” opens.',ev:'follow:hana',hs:'follow'},
+  {t:'Follow Leo in the row.',ev:'follow:leo',hs:'leo-follow'},
+  {t:'Tap See all → Find people, more like Hana.',ev:'open:hanaFind',hs:'seeall'},
+  {t:'Go back to Home. Hana’s bubble has left the tray.',ev:'home:followed',hs:'back'}]},
+ {id:'explore',name:'Person: explore, no Follow',desc:'Stay 8 s without following → toast',steps:[
+  {t:'Tap the hanakim bubble.',ev:'open:hana',hs:'b-hana'},
+  {t:'Don’t follow. Wait 8 seconds for the toast.',ev:'toast:show'},
+  {t:'Tap the toast → Find people.',ev:'toast:tap'},
+  {t:'Go back to Home. Hana’s bubble turns grey and moves to the end.',ev:'home',hs:'back'}]},
+ {id:'station',name:'Station',desc:'The same two paths for Travel Diaries',steps:[
+  {t:'Tap the traveldiaries bubble.',ev:'open:station',hs:'b-travel'},
+  {t:'Play a Station clip. It replaces the feed clip.',ev:'play:travel',hs:'pill-0'},
+  {t:'Wait 8 seconds for “Did you like Travel Diaries?”, then let it go or tap ✕.',ev:'toast:hide'},
+  {t:'Tap Follow. “Similar to Travel Diaries” opens.',ev:'follow:station',hs:'follow'},
+  {t:'Tap See all → Find people.',ev:'open:stationFind',hs:'seeall'},
+  {t:'Go back to Home. The feed clip resumes.',ev:'home',hs:'back'}]},
+ {id:'edge',name:'Edge cases',desc:'Search entry, private account, photo viewer',steps:[
+  {t:'Press “Open Hana from Search” (left panel). No reason line appears.',ev:'open:hana:search'},
+  {t:'Tap her photo. It opens full size; audio keeps going.',ev:'open:photoHana',hs:'avatar'},
+  {t:'Back on Home, switch on “Hana is private”, open Hana and tap Follow → Requested.',ev:'follow:hana:private',hs:'follow'}]},
+ {id:'highlight',opt:'both',name:'Highlight: answer the question',desc:'A generated question floats on some feed clips → comments',steps:[
+  {t:'The first clip has no Highlight. Swipe up to the next clip.',ev:'hl:show'},
+  {t:'A question floats over the clip after a few seconds. Tap it.',ev:'hl:tap',hs:'hl'},
+  {t:'The Responses sheet opens with the question on top. The clip keeps playing (pause it from the sheet). Scroll the responses.',ev:'cm:scroll'},
+  {t:'Close the sheet: drag the handle down or tap above it. Swipe on: some clips have one, some don’t.',ev:'cm:close'}]},
+ {id:'story',opt:2,name:'Stories: watch an account',desc:'Bubble → full-screen story → 3 clips',steps:[
+  {t:'Tap the hanakim bubble. The feed clip pauses and her story opens full screen.',ev:'story:open',hs:'b-hana'},
+  {t:'Tap the right side to jump to clip 2.',ev:'story:next',hs:'st-next'},
+  {t:'Press and hold anywhere to pause. Let go to resume.',ev:'story:hold'},
+  {t:'Tap Follow. The clip keeps playing.',ev:'story:follow',hs:'st-follow'},
+  {t:'Swipe left (or tap right past clip 3) to go to Travel Diaries’ story.',ev:'story:account'},
+  {t:'Swipe down or tap ✕. Home comes back and the feed clip resumes.',ev:'story:close',hs:'st-close'}]},
+ {id:'story-profile',opt:2,name:'Stories: View profile',desc:'Story → Station page, the clip keeps playing',steps:[
+  {t:'Tap the traveldiaries bubble.',ev:'story:open',hs:'b-travel'},
+  {t:'Tap View Station. The story closes and the clip moves into the mini player.',ev:'open:station',hs:'st-view'},
+  {t:'Go back to Home. The feed clip resumes.',ev:'resume:feed',hs:'back'}]},
+ {id:'story-auto',opt:2,name:'Stories: let it run',desc:'Hands off: clips and accounts advance by themselves',steps:[
+  {t:'Tap the techtalkdaily bubble and don’t touch anything.',ev:'story:open',hs:'b-tech'},
+  {t:'Switch on “Cap each clip at 15 s” (left panel) to speed it up. Clip 3 ends → Hana’s story starts.',ev:'story:account'},
+  {t:'Keep watching until the last story ends and Home comes back.',ev:'story:close'}]}
+];
+let flow=null,step=0;
+function renderFlows(){$('#flows').innerHTML='';FLOWS.filter(f=>f.opt==='both'||(f.opt||1)===OPT).forEach(f=>{const b=document.createElement('button');b.className='flow'+(flow&&flow.id===f.id?' on':'');
+  b.innerHTML=`<b>${f.name}</b><span>${f.desc}</span>`;b.onclick=()=>startFlow(f);$('#flows').appendChild(b);});
+  const ol=$('#steps');ol.innerHTML='';$('#stepsTitle').textContent=flow?flow.name+' · steps':'Steps';
+  if(!flow){ol.innerHTML='<li class="cur" style="border:0;color:var(--muted)">Pick a flow, or just explore. Everything on the phone is live.</li>';return;}
+  flow.steps.forEach((s,i)=>{const li=document.createElement('li');li.className=i<step?'done':i===step?'cur':'';li.innerHTML=`<i>${i<step?'✓':i+1}</i><span>${s.t}</span>`;ol.appendChild(li);});
+  if(step>=flow.steps.length){const li=document.createElement('li');li.className='done';li.innerHTML='<i>✓</i><span>Flow complete. Pick another, or keep exploring.</span>';ol.appendChild(li);}}
+function emit(ev){if(flow&&flow.steps[step]&&flow.steps[step].ev===ev){step++;renderFlows();markPulse();}}
+function markPulse(){document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));const s=flow&&flow.steps[step];if(!s||!s.hs)return;
+  if(typeof ST!=='undefined'&&ST.open){const el=stEl.querySelector(`[data-id="${s.hs}"]`);if(el)el.classList.add('pulse');return;}
+  const L=layers[layers.length-1];if(!L)return;const el=(OPT===2&&L.el.querySelector(`.tray [data-id="${s.hs}"]`))||L.el.querySelector(`[data-id="${s.hs}"]`);
+  if(el&&el.classList.contains('bub'))el.scrollIntoView({inline:'nearest',block:'nearest'});if(el)el.classList.add('pulse');}
+function startFlow(f){flow=f;step=0;restart(true);renderFlows();}
+
+/* ───────────── log + status ───────────── */
+const t0=Date.now();
+function log(msg){const li=document.createElement('li');const s=Math.floor((Date.now()-t0)/1000);li.innerHTML=`<time>${fmt(s)}</time><span></span>`;li.lastChild.textContent=msg;
+  const ul=$('#log');ul.prepend(li);while(ul.children.length>40)ul.lastChild.remove();}
+let lastStatus=0;
+function status(){$('#npSrc').textContent=!started?'Not started':ST.open?`Story · ${stAcct().name} · clip ${ST.idx+1} of ${LISTS[stAcct().key].length}`:(SRC_LABEL[S.src.key]+(topName()==='home'&&S.src.key==='feed'?' · full screen':' · mini player'));
+  if(!started)return;const it=cur();$('#npT').textContent=ST.open?CLIPS[it.audio].title:it.title;$('#npBy').textContent=it.by;
+  $('#npTime').textContent=`${A.paused?'Paused · ':''}${fmt(A.currentTime)} / ${fmt(A.duration||CLIPS[it.audio].dur)}`;$('#npRule').innerHTML=ruleText();
+  $('#npTimer').textContent=toastDue?`Toast in ${Math.ceil((toastDue-Date.now())/1000)} s (if you don’t follow)`:'';}
+
+/* ───────────── tick ───────────── */
+function tick(){const d=A.duration||1,p=Math.min(1,A.currentTime/d);
+  if(S.src.key==='feed'){Cap.update(A.currentTime);feedCard.querySelector('#fcProg').style.width=(p*100)+'%';hlTick();}
+  if(CM.open)$('#cmProg').style.width=(p*100)+'%';
+  $('#mpBar').style.width=(p*100)+'%';$('#lkBar').style.width=(p*100)+'%';$('#npBar').style.width=(p*100)+'%';
+  storyTick();
+  $('#lkA').textContent=fmt(A.currentTime);$('#lkR').textContent='-'+fmt(d-A.currentTime);
+  if(Date.now()-lastStatus>200){lastStatus=Date.now();status();paintPills();
+    if(!S.listened&&started&&topName()==='home'&&S.src.key==='feed'&&!A.paused&&A.currentTime>4){S.listened=true;emit('listen');}}
+  requestAnimationFrame(tick);}
+
+/* ───────────── controls ───────────── */
+function start(){if(started)return;initAnalyser();started=true;$('#start').style.display='none';load('feed',0,0,true);paintMini(false);log('Started on Home · feed clip plays full screen with captions');}
+function restart(auto){closeStory({silent:true});closeComments();CM.mine={};ST.seen={};ST.follow={};ST.coachShown=false;paintSeen();initAnalyser();hideToast();clearToastTimer();const priv=$('#optPriv').checked;freshState();S.priv=priv;$('#optOff').checked=false;$('#lock').classList.remove('on');
+  resetNav();if(started||auto){started=true;$('#start').style.display='none';load('feed',0,0,true);}paintMini(false);$('#log').innerHTML='';log('Restarted on Home');markPulse();}
+$('#start').onclick=start;
+$('#btnReset').onclick=()=>{flow=null;step=0;restart(false);renderFlows();};
+$('#optPriv').onchange=e=>{S.priv=e.target.checked;log(S.priv?'Hana is now a private account':'Hana is public again');};
+$('#btnSearch').onclick=()=>{if(!started)start();hideToast();while(layers.length>1){layers.pop().el.remove();}layers[0].el.style.visibility='';S.entry='search';push('hana');log('Opened Hana from Search → no “You may like this creator” line, but the toast rule still applies');};
+$('#optOff').onchange=e=>{S.screenOff=e.target.checked;$('#lock').classList.toggle('on',S.screenOff);paintLock();
+  log(S.screenOff?'Screen off · audio keeps playing; lock-screen controls; clips auto-advance':'Screen on again');if(S.screenOff)emit('screen:off');};
+$('#optHot').onchange=e=>$('#screen').classList.toggle('showhot',e.target.checked);
+document.querySelectorAll('#device button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#device button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#phone').classList.toggle('android',b.dataset.d==='android');fit();});
+let hintT;function hint(msg){const h=$('#hint');h.textContent=msg;h.classList.add('on');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove('on'),1800);}
+function fit(){const ph=$('#phone');const pad=ph.classList.contains('android')?9:12;const W=390+pad*2,H=844+pad*2;const c=document.querySelector('.center');
+  const narrow=innerWidth<=1100;const availH=narrow?Math.min(innerHeight*0.92,H):c.clientHeight-50;const availW=Math.min(c.clientWidth||innerWidth,innerWidth-32);
+  const E=document.body.classList.contains('embed');const k=E?Math.min(1,(innerHeight-6)/H,(innerWidth-6)/W):Math.min(1,availH/H,availW/W);ph.style.transform=`scale(${k})`;const w=$('#pwrap');w.style.width=W*k+'px';w.style.height=H*k+'px';}
+addEventListener('resize',fit);
+document.addEventListener('keydown',e=>{if(!started)return;if(e.key===' '){e.preventDefault();togglePlay();}
+  if(ST.open){if(e.key==='ArrowRight')storyStep(1,'tap');if(e.key==='ArrowLeft')storyStep(-1,'tap');if(e.key==='Escape'||e.key==='ArrowDown'){log('Closed the story');closeStory();}return;}
+  if(topName()==='home'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();feedStep(e.key==='ArrowDown'?1:-1);}
+  if(e.key==='Escape'||e.key==='Backspace')pop();});
+
+/* ───────────── Option 2 · full-screen Stories (Figma Section 33) ───────────── */
+let OPT=1;
+/* av = [screen png, x, y, size] crop of the bubble art in 390-wide screen coordinates */
+const ST_ACCTS=[
+ {key:'tech',name:'Tech Talk',sub:'Station · 32.1K followers',accent:'#FEDD01',accent2:'#EA1C25',reason:'Popular on SpeedRadio',av:['P1',107,63,62],listens:['21.3K','14.8K','9.6K'],view:'View Station'},
+ {key:'hana',name:'Hana Kim',sub:'@hanakim · 1.4K followers',photo:true,accent:'#FEDD01',accent2:'#EA1C25',reason:'Followed by Leo and 3 others',av:['P2',18,104,92],listens:['8.2K','6.5K','4.9K'],view:'View profile',push:'hana'},
+ {key:'travel',name:'Travel Diaries',sub:'Station · 18.2K followers',accent:'#09D1C7',accent2:'#EA1C25',reason:'You may like this Station · you listen to Travel',av:['P1',283,63,62],listens:['12.4K','9.8K','7.1K'],view:'View Station',push:'station'},
+ {key:'leo',name:'Leo Fernandes',sub:'@leofernandes · 2.3K followers',photo:true,accent:'#4C8DFF',accent2:'#EA1C25',reason:'Follows you',av:['E5',107,63,62],listens:['5.1K','3.7K','2.2K'],view:'View profile'}];
+/* gradient per clip: [Glow A, Glow B]. Brand rotation colours; each clip of the same account gets its own pair */
+const CTAG={ai:'<span class="ctag ai">Uses AI</span>',unl:'<span class="ctag">Unlicensed</span>'};
+const ST_TAGS=[['ai'],['unl'],['ai','unl']];
+/* rank chip: different labels per clip, as in Figma Section 34 (not only "Most listened") */
+const ST_RANK={travel:['#1 MOST LISTENED','TRENDING','Most Liked'],hana:['Top Pick','Trending','Most Popular'],tech:['Trending Now','Most Liked','Top Pick'],leo:['Most Popular','Top Pick','Trending']};
+const ST_PAL={
+ tech:[['#FEDD01','#EA1C25'],['#EA1C25','#FEDD01'],['#09D1C7','#FEDD01']],
+ hana:[['#FEDD01','#EA1C25'],['#09D1C7','#FEDD01'],['#EA1C25','#EFE2D5']],
+ travel:[['#09D1C7','#EA1C25'],['#FEDD01','#09D1C7'],['#EA1C25','#FEDD01']],
+ leo:[['#4C8DFF','#EA1C25'],['#09D1C7','#4C8DFF'],['#FEDD01','#EA1C25']]};
+const ST={open:false,ai:0,idx:0,seen:{},follow:{},coachShown:false,cap15:false,guard:0,heldPause:false};
+const CHECK='<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9.5L7.5 13L14 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const hexA=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
+const stEl=document.createElement('div');stEl.id='story';stEl.className='st still';stEl.hidden=true;
+stEl.innerHTML=`<div class="st-bg"><div class="st-cover"></div><div class="st-tint"></div><div class="st-glows"><i class="ga"></i><i class="gb"></i></div><div class="st-shade"></div></div>
+<div class="st-sbar"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/><path d="M28 4.2a8.5 8.5 0 0 1 11 0M30.3 6.8a5 5 0 0 1 6.4 0M32.5 9.4a1.6 1.6 0 0 1 2 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="44.5" y=".5" width="21" height="11" rx="3" stroke="#fff" stroke-opacity=".5" fill="none"/><rect x="46.5" y="2.5" width="17" height="7" rx="1.5" fill="#fff"/></svg></div>
+<div class="fc-cap st-cap"><div class="fc-ind" id="stInd"><img src="media/audio-indicator.gif" alt=""></div><div class="fc-win"></div></div>
+<div class="st-tap" data-id="st-next"></div>
+<div class="st-segs"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+<div class="st-chrome">
+ <div class="st-head"><div class="st-av"><i></i></div><div class="st-name"></div><div class="st-sub"></div>
+  <button class="st-x" data-id="st-close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 14 14"><path d="M1 1l12 12M13 1L1 13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+ <div class="st-reason"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M6 .8l1.2 3.4 3.4 1.2-3.4 1.2L6 10 4.8 6.6 1.4 5.4l3.4-1.2z" fill="#FFCC4D"/></svg><span></span></div>
+ <div class="st-info"><span class="st-rank"></span><div class="st-title"></div><div class="st-meta"></div><div class="st-seek" data-id="st-seek"><i class="st-track"><b></b></i></div></div>
+ <button class="st-follow" data-id="st-follow"></button><button class="st-view" data-id="st-view"></button>
+ <div class="st-coach">Tap right for next · hold to pause · swipe down to close</div>
+</div>
+<div class="pp tappable" data-id="st-play"></div>
+<div class="st-toast"></div>`;
+$('#screen').insertBefore(stEl,$('#toast'));
+const sq=s=>stEl.querySelector(s);
+const segEls=[...stEl.querySelectorAll('.st-segs b')];
+const seekFill=sq('.st-track b');
+/* grey "seen" rings on the Home bubbles (P1 positions) */
+function paintSeen(){if(typeof trayEl!=='undefined')trayEl.querySelectorAll('.bub[data-key]').forEach(b=>b.classList.toggle('seen',!!ST.seen[b.dataset.key]));}
+
+/* captions: the same engine and style as the feed card (CaptionLyricScroll port) */
+/* Figma story caption (438:64251): earlier lines are #FFFFFF, line −1 at 100 %, line −2 at 55 % */
+const StCap=makeCap(295,['#FFFFFF','#FFFFFF']);StCap.mount(sq('.st-cap .fc-win'));
+
+function stAcct(){return ST_ACCTS[ST.ai];}
+function paintFollow(){const a=stAcct(),on=!!ST.follow[a.key],b=sq('.st-follow');b.classList.toggle('on',on);b.innerHTML=on?CHECK+'Following':'Follow';}
+function paintStory(){const a=stAcct(),it=LISTS[a.key][ST.idx],c=CLIPS[it.audio];
+  stEl.classList.toggle('photo',!!a.photo);
+  const [ga,gb]=(ST_PAL[a.key]||[[a.accent,a.accent2]])[ST.idx%3];sq('.st-glows .ga').style.backgroundColor=ga;sq('.st-glows .gb').style.backgroundColor=gb;sq('.st-tint').style.backgroundColor=ga;
+  const [sh,x,y,s]=a.av;if(a.photo)sprite(sq('.st-cover'),sh,x,y,s,900);sprite(sq('.st-av i'),sh,x,y,s,34);
+  sq('.st-name').textContent=a.name;sq('.st-sub').textContent=a.sub;sq('.st-reason span').textContent=a.reason;
+  sq('.st-rank').textContent=(ST_RANK[a.key]||[])[ST.idx]||('#'+(ST.idx+1)+' MOST LISTENED');sq('.st-title').textContent=c.title;
+  /* listen counts removed: content tags instead. Placeholder: clip 1 Uses AI, clip 2 Unlicensed, clip 3 both */
+  sq('.st-meta').innerHTML=(ST_TAGS[ST.idx%3]).map(k=>CTAG[k]).join('')+'<i class="st-dot"></i><span>'+fmt(c.dur)+'</span>';
+  sq('.st-view').textContent=a.view;paintFollow();StCap.set(parseVtt(c.vtt||''));
+  sq('.st-info').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.32,.72,0,1)'});}
+function loadStoryClip(){const a=stAcct();ST.seen[a.key]=true;paintSeen();ST.guard=Date.now()+800;load(a.key,ST.idx,0,true);paintStory();markPulse();}
+function bubbleCenter(key){const b=typeof trayEl!=='undefined'&&trayEl.querySelector(`.bub[data-key="${key}"] .bub-ring`);
+  if(b&&OPT===2){const sr=$('#screen').getBoundingClientRect(),k=sr.width/390,r=b.getBoundingClientRect();if(r.width)return [Math.max(0,Math.min(390,(r.left-sr.left)/k+36)),(r.top-sr.top)/k+36];}
+  const h=HS.P1.find(x=>x.id==='b-'+key);return h?[h.r[0]+42,h.r[1]+36]:[195,100];}
+function openStory(key,o={}){const ai=ST_ACCTS.findIndex(a=>a.key===key);if(ai<0||!started)return;
+  if(S.src.key==='feed')S.feedPos={idx:S.src.idx,t:A.currentTime};
+  ST.from=o.from||'home';ST.origin=o.origin||null;
+  ST.open=true;ST.ai=ai;ST.idx=0;stEl.hidden=false;stEl.classList.remove('holding');const [cx,cy]=ST.origin||bubbleCenter(key);stEl.style.transformOrigin=cx+'px '+cy+'px';
+  stEl.animate([{transform:'scale(.16)',opacity:0,borderRadius:'50%'},{transform:'none',opacity:1,borderRadius:'0'}],{duration:360,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{if(ST.open)stage.style.visibility='hidden';};
+  S.userPaused=false;loadStoryClip();
+  const co=sq('.st-coach');co.style.opacity=ST.coachShown?0:1;if(!ST.coachShown){ST.coachShown=true;setTimeout(()=>co.style.opacity=0,3500);}
+  log(ST.from==='find'?`Feed clip paused at ${fmt(S.feedPos.t)} while ${ST_ACCTS[ai].name}’s story plays`:`Tapped the ${ST_ACCTS[ai].name} bubble → story opens full screen. Feed clip paused at ${fmt(S.feedPos.t)}.`);emit('story:open');}
+function storyStep(d,why){if(!ST.open)return;const a=stAcct(),n=LISTS[a.key].length;
+  if(d<0&&A.currentTime>2.5){A.currentTime=0;A.play().catch(()=>{});log('Tapped left → the clip restarts');return;}
+  const ni=ST.idx+d;
+  if(ni>=n)return storyAccount(1,why==='ended'?`Clip ${n} ended`:'Tapped right on the last clip');
+  if(ni<0)return storyAccount(-1,'Tapped left on the first clip');
+  ST.idx=ni;S.userPaused=false;loadStoryClip();
+  log(why==='ended'?`Clip ended → clip ${ni+1} of ${n} plays`:d>0?`Tapped right → clip ${ni+1} of ${n}`:`Tapped left → clip ${ni+1} of ${n}`);if(d>0&&why!=='ended')emit('story:next');}
+function storyAccount(d,why){const na=ST.ai+d;
+  if(na<0||na>=ST_ACCTS.length){log(`${why} → no more stories, back to Home`);return closeStory();}
+  ST.guard=Date.now()+900;stEl.style.transformOrigin='50% 50%';
+  stEl.animate([{transform:'none',opacity:1},{transform:`translateX(${d>0?-50:50}px) scale(.95)`,opacity:0}],{duration:160,easing:'ease-in'}).onfinish=()=>{
+    if(!ST.open)return;ST.ai=na;ST.idx=0;loadStoryClip();
+    stEl.animate([{transform:`translateX(${d>0?70:-70}px) scale(.95)`,opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});};
+  log(`${why} → ${ST_ACCTS[na].name}’s story starts`);emit('story:account');}
+function closeStory(o={}){stage.style.visibility='';if(!ST.open){if(o.silent)stEl.hidden=true;return;}ST.open=false;stEl.classList.remove('holding');ST.heldPause=false;
+  const fromFind=ST.from==='find';const [cx,cy]=(fromFind&&ST.origin)||bubbleCenter(stAcct().key);stEl.style.transformOrigin=cx+'px '+cy+'px';
+  if(o.silent){stEl.hidden=true;return;}
+  stEl.animate([{transform:'none',opacity:1},{transform:'scale(.16)',opacity:0,borderRadius:'50%'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=()=>{if(!ST.open)stEl.hidden=true;};
+  paintSeen();if(o.profile)return;
+  if(fromFind){const L=layers[layers.length-1];if(L&&L.live)paintFind(L.el);const p=S.feedPos;load('feed',p.idx,p.t,!S.userPaused);
+    log(`Back on Find people · story clip stops, the feed clip resumes in the mini player at ${fmt(p.t)}`);emit('story:close:find');markPulse();return;}
+  resumeFeed();emit('story:close');markPulse();}
+let stToastT;function stToast(msg,action){const t=sq('.st-toast');t.innerHTML=CHECK+'<span></span>'+(action?'<u>· See similar ›</u>':'');t.children[1].textContent=msg;t.dataset.id='st-toast';
+  t.classList.toggle('act',!!action);t.onclick=action?(e=>{e.stopPropagation();t.classList.remove('on');action();}):null;
+  t.classList.add('on');clearTimeout(stToastT);stToastT=setTimeout(()=>t.classList.remove('on','act'),action?4000:1800);markPulse();}
+sq('.st-follow').onclick=e=>{e.stopPropagation();const a=stAcct();ST.follow[a.key]=!ST.follow[a.key];paintFollow();
+  if(ST.follow[a.key]){stToast('You follow '+a.name,()=>{log(`Tapped “See similar” → story closes, Find people opens with accounts like ${a.name}. The story clip keeps playing in the mini player.`);
+      closeStory({profile:true});S.findCtx={from:'story',acct:a.key};push('findLive');emit('open:findLive');});log(`Followed ${a.name} from the story. Audio untouched.`);emit('story:follow');}else log(`Unfollowed ${a.name}. Audio untouched.`);};
+sq('.st-view').onclick=e=>{e.stopPropagation();const a=stAcct();if(!a.push){hint(a.name+'’s page isn’t part of this prototype');return;}
+  log(`Tapped ${a.view} → story closes, ${a.name} opens. The story clip keeps playing in the mini player.`);closeStory({profile:true});push(a.push);};
+sq('.st-x').onclick=e=>{e.stopPropagation();log('Tapped ✕ → story closes');closeStory();};
+(()=>{const t=sq('.st-tap');let p0=null,holdT=null,holding=false;
+  const endHold=()=>{holding=false;stEl.classList.remove('holding');if(ST.heldPause){ST.heldPause=false;A.play().catch(()=>{});}};
+  t.addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY};try{t.setPointerCapture(e.pointerId);}catch(_){}
+    holdT=setTimeout(()=>{holding=true;stEl.classList.add('holding');if(!A.paused){A.pause();ST.heldPause=true;}log('Holding → paused, the buttons hide');emit('story:hold');},260);});
+  t.addEventListener('pointermove',e=>{if(p0&&Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>12)clearTimeout(holdT);});
+  t.addEventListener('pointerup',e=>{if(!p0)return;clearTimeout(holdT);const r=stEl.getBoundingClientRect(),k=r.width/390;const dx=(e.clientX-p0.x)/k,dy=(e.clientY-p0.y)/k;p0=null;
+    if(holding){endHold();log('Let go → playing again');return;}
+    if(dy>80&&dy>Math.abs(dx)){log('Swiped down → story closes');closeStory();return;}
+    if(Math.abs(dx)>60){storyAccount(dx<0?1:-1,dx<0?'Swiped left':'Swiped right');return;}
+    const tr=t.getBoundingClientRect();storyStep((e.clientX-tr.left)/tr.width<1/3?-1:1,'tap');});
+  t.addEventListener('pointercancel',()=>{clearTimeout(holdT);p0=null;if(holding)endHold();});})();
+
+/* audio-reactive: real analyser when served over http, a speech-shaped stand-in on file:// (browsers mute analysers there) */
+let actx=null,anl=null,fbuf=null,amp=0;
+function initAnalyser(){if(actx){if(actx.state==='suspended')actx.resume();return;}if(location.protocol==='file:')return;
+  try{actx=new (window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(A);anl=actx.createAnalyser();anl.fftSize=128;anl.smoothingTimeConstant=.72;
+    src.connect(anl);anl.connect(actx.destination);fbuf=new Uint8Array(anl.frequencyBinCount);}catch(e){actx=null;anl=null;}}
+function storyTick(){if(!ST.open)return;const it=LISTS[stAcct().key][ST.idx],d=A.duration||CLIPS[it.audio].dur,lim=ST.cap15?Math.min(15,d):d,p=Math.min(1,A.currentTime/lim);
+  segEls.forEach((b,i)=>b.style.width=(i<ST.idx?100:i===ST.idx?p*100:0)+'%');
+  if(!seeking)seekFill.style.width=(Math.min(1,A.currentTime/d)*100)+'%';
+  const playing=!A.paused&&!A.ended;stEl.classList.toggle('still',!playing);let target=0;const t=A.currentTime;
+  if(anl&&playing&&!A.muted){anl.getByteFrequencyData(fbuf);let sum=0;for(let i=1;i<36;i++)sum+=fbuf[i]/255;target=Math.min(1,sum/35*1.35);}
+  else{const sp=playing&&StCap.speaking(t);target=!playing?0:sp?.45+.4*Math.abs(Math.sin(t*5.1)*Math.sin(t*1.6+1)):.08;}
+  amp+=(target-amp)*.16;stEl.style.setProperty('--amp',amp.toFixed(3));
+  StCap.update(t);
+  if(ST.cap15&&playing&&t>=15&&Date.now()>ST.guard){ST.guard=Date.now()+1500;log('15 s cap reached → next clip');storyStep(1,'ended');}}
+/* seek bar: tap or drag to scrub the current clip */
+let seeking=false;(()=>{const s=sq('.st-seek'),tr=sq('.st-track');
+  const at=e=>{const r=tr.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));};
+  const show=f=>{seekFill.style.width=(f*100)+'%';};
+  s.addEventListener('pointerdown',e=>{e.stopPropagation();seeking=true;s.classList.add('drag');try{s.setPointerCapture(e.pointerId);}catch(_){}show(at(e));});
+  s.addEventListener('pointermove',e=>{if(seeking)show(at(e));});
+  const end=e=>{if(!seeking)return;seeking=false;s.classList.remove('drag');const f=at(e),d=A.duration||CLIPS[cur().audio].dur;A.currentTime=f*d;ST.guard=Date.now()+600;log(`Scrubbed the clip to ${fmt(f*d)}`);emit('story:seek');};
+  s.addEventListener('pointerup',end);s.addEventListener('pointercancel',()=>{seeking=false;s.classList.remove('drag');});})();
+
+/* ───── live bubble tray (Option 2): scrollable, gradient rings ───── */
+const TRAY=[
+ {key:'find',name:'Find people'},
+ {key:'tech',name:'techtalkdaily',av:['P1',107,63,62]},
+ {key:'hana',name:'hanakim',av:['P1',195,63,62]},
+ {key:'travel',name:'traveldiaries',av:['P1',283,63,62]},
+ {key:'leo',name:'leofernandes',av:['E5',107,63,62]},
+ {key:'respawn',name:'respawnradio',av:['E5',195,63,62]}];
+const trayEl=document.createElement('div');trayEl.className='tray';trayEl.innerHTML='<div class="tray-scroll"></div>';
+const trayScroll=trayEl.firstChild;
+TRAY.forEach(t=>{const b=document.createElement('div');b.className='bub'+(t.key==='find'?' find':'');b.dataset.id='b-'+t.key;if(t.key!=='find')b.dataset.key=t.key;
+  b.innerHTML=`<div class="bub-ring"><div class="bub-gap"><div class="bub-av">${t.key==='find'?'<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</div></div></div><b></b>`;
+  b.querySelector('b').textContent=t.name;if(t.av){const [sh,x,y,s]=t.av;sprite(b.querySelector('.bub-av'),sh,x,y,s,62);}
+  trayScroll.appendChild(b);});
+feedCard.appendChild(trayEl);
+/* the tray sits on the red header: sample the screenshot's own background so it blends in */
+(()=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const s=im.width/390;
+  const px=(X,Y)=>{const d=x.getImageData(Math.round(X*s),Math.round(Y*s),1,1).data;return `rgb(${d[0]},${d[1]},${d[2]})`;};
+  trayEl.style.background=`linear-gradient(180deg,${px(3,48)} 0%,${px(3,100)} 50%,${px(3,158)} 100%)`;}catch(e){trayEl.style.background='#c4262e';}};
+  im.onerror=()=>trayEl.style.background='#c4262e';im.src='screens/P1.png';})();
+/* drag or wheel to scroll; a drag never counts as a tap */
+(()=>{let x0=null,s0=0,moved=false;
+  trayScroll.addEventListener('pointerdown',e=>{x0=e.clientX;s0=trayScroll.scrollLeft;moved=false;});
+  trayScroll.addEventListener('pointermove',e=>{if(x0===null)return;const k=trayScroll.getBoundingClientRect().width/390;const dx=(e.clientX-x0)/k;if(Math.abs(dx)>5){moved=true;trayScroll.classList.add('drag');}if(moved)trayScroll.scrollLeft=s0-dx;});
+  const up=()=>{x0=null;setTimeout(()=>trayScroll.classList.remove('drag'),0);};
+  trayScroll.addEventListener('pointerup',up);trayScroll.addEventListener('pointerleave',up);
+  trayScroll.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){trayScroll.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
+  trayScroll.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();return;}const b=e.target.closest('.bub');if(!b)return;e.stopPropagation();
+    const key=b.dataset.id.slice(2);if(key==='respawn'){hint('respawnradio has no story in this prototype');return;}tap('b-'+key);},true);})();
+
+/* ───── centre play / pause (feed card + stories) ───── */
+const PP_PLAY='<svg width="26" height="28" viewBox="0 0 26 28"><path d="M6 3v22l18-11z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
+const PP_PAUSE='<svg width="24" height="26" viewBox="0 0 24 26"><rect x="3" y="2" width="6.5" height="22" rx="1.8" fill="#fff"/><rect x="14.5" y="2" width="6.5" height="22" rx="1.8" fill="#fff"/></svg>';
+const feedPP=document.createElement('div');feedPP.className='pp';feedCard.appendChild(feedPP);
+const storyPP=sq('.pp');
+function setPP(el,s){clearTimeout(el._t);if(s==='off'){el._fl=false;el.classList.remove('on');return;}
+  el.innerHTML=s==='play'?PP_PLAY:PP_PAUSE;el.classList.add('on');
+  if(s==='flash'){el._fl=true;el._t=setTimeout(()=>{el._fl=false;el.classList.remove('on');},600);}else el._fl=false;}
+function paintCenterPP(){const user=Date.now()-(S.lastToggle||0)<500;
+  const run=(el,active)=>{if(!active){setPP(el,'off');return;}
+    if(A.paused){setPP(el,S.userPaused?'play':'off');}else if(user)setPP(el,'flash');else if(!el._fl)setPP(el,'off');};
+  run(feedPP,started&&S.src.key==='feed');
+  if(ST.open&&stEl.classList.contains('holding')){storyPP.classList.remove('tappable');setPP(storyPP,'hold');}
+  else{storyPP.classList.add('tappable');run(storyPP,ST.open);}}
+storyPP.addEventListener('pointerdown',e=>e.stopPropagation());
+storyPP.onclick=e=>{e.stopPropagation();togglePlay();emit('story:play');};
+/* ───── Find people (live screen for Option 2) ───── */
+const FF=[
+ {key:'tech',name:'Tech Talk',sub:'Station · 32.1K followers',why:'Popular in Technology',av:['S4',16,238,48],station:true},
+ {key:'hana',name:'Hana Kim',sub:'@hanakim',why:'Followed by Leo and 3 others',av:['S4',16,314,48]},
+ {key:'travel',name:'Travel Diaries',sub:'Station · 18.2K followers',why:'Popular in Travel',av:['P5',16,314,48],station:true},
+ {key:'leo',name:'Leo Fernandes',sub:'@leofernandes',why:'Follows you',av:['S4',16,390,48]},
+ {key:'respawn',name:'Respawn Radio',sub:'Station · 9.8K followers',why:'Popular in Gaming',av:['S4',16,466,48],station:true}];
+function buildFind(){const ctx=S.findCtx||{from:'bubble'};const like=ctx.acct?ST_ACCTS.find(a=>a.key===ctx.acct):null;
+  const root=document.createElement('div');root.className='ff';
+  root.innerHTML=`<div class="ff-sbar"><span>9:41</span>${sq('.st-sbar svg').outerHTML}</div>
+  <div class="ff-head"><button class="ff-back" data-id="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 12H5M11 5l-7 7 7 7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h3>Find people</h3></div>
+  <div class="ff-search" data-id="ff-search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="#8d8d8d" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="#8d8d8d" stroke-width="1.6" stroke-linecap="round"/></svg>Search people and Stations</div>
+  <div class="ff-card" data-id="ff-contacts"><svg width="22" height="24" viewBox="0 0 22 24" fill="none"><rect x="3" y="1.5" width="16" height="21" rx="3" stroke="#ddd" stroke-width="1.6"/><circle cx="11" cy="10" r="3" stroke="#ddd" stroke-width="1.6"/><path d="M6.5 18c.8-2.3 2.5-3.5 4.5-3.5s3.7 1.2 4.5 3.5M1 6h3M1 12h3M1 18h3" stroke="#ddd" stroke-width="1.6" stroke-linecap="round"/></svg>
+   <div><b>Connect contacts (optional)</b><span>Find people you already know, privately</span></div><svg style="margin-left:auto" width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M1.5 1.5l6 6-6 6" stroke="#aaa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ff-label">${like?'More like '+like.name:'Suggested for you'}</div><div class="ff-list"></div>
+  <div class="ff-share" data-id="ff-share"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10 14a4.5 4.5 0 006.4 0l3.2-3.2a4.5 4.5 0 00-6.4-6.4L12 5.6M14 10a4.5 4.5 0 00-6.4 0l-3.2 3.2a4.5 4.5 0 006.4 6.4l1.2-1.2" stroke="#ddd" stroke-width="1.8" stroke-linecap="round"/></svg>Share your SpeedRadio link</div>
+  <div class="ff-hint">Red ring = has a story. Tap a name to watch their top 3 clips; Follow works right here.</div>`;
+  root.querySelector('.ff-back').onclick=e=>{e.stopPropagation();pop();};
+  root.querySelector('.ff-search').onclick=()=>hint('Search opens with the keyboard up (Section 18)');
+  root.querySelector('.ff-card').onclick=()=>hint('Contacts flow lives in Section 22, outside this prototype');
+  root.querySelector('.ff-share').onclick=()=>hint('Opens the share sheet with your invite link');
+  const list=root.querySelector('.ff-list');
+  FF.filter(f=>!like||f.key!==like.key).forEach(f=>{const hasStory=ST_ACCTS.some(a=>a.key===f.key);const row=document.createElement('div');row.className='ff-row';row.dataset.key=f.key;
+    row.innerHTML=`<div class="ff-who" data-id="ff-row-${f.key}"><div class="ff-av${f.station?'':' person'}${hasStory?' story':''}"></div><div class="ff-txt"><b></b><span></span><i></i></div></div>
+      <button class="ff-fol" data-id="ff-follow-${f.key}"></button><button class="ff-x" aria-label="Dismiss"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 1l12 12M13 1L1 13" stroke="#9a9a9a" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
+    row.querySelector('b').textContent=f.name;row.querySelector('.ff-txt span').textContent=f.sub;row.querySelector('i').textContent=f.why;
+    const av=row.querySelector('.ff-av');const [sh,x,y,s]=f.av;sprite(av,sh,x,y,s,48);
+    row.querySelector('.ff-who').onclick=e=>{e.stopPropagation();if(!hasStory){hint(f.name+' has no story in this prototype');return;}
+      const sr=$('#screen').getBoundingClientRect(),k=sr.width/390,r=av.getBoundingClientRect();
+      log(`Tapped ${f.name} on Find people → their story opens full screen`);openStory(f.key,{from:'find',origin:[(r.left-sr.left)/k+24,(r.top-sr.top)/k+24]});};
+    row.querySelector('.ff-fol').onclick=e=>{e.stopPropagation();ST.follow[f.key]=!ST.follow[f.key];paintFind(root);
+      log(ST.follow[f.key]?`Followed ${f.name} from Find people. Audio untouched.`:`Unfollowed ${f.name}`);if(ST.follow[f.key])emit('ff:follow');};
+    row.querySelector('.ff-x').onclick=e=>{e.stopPropagation();row.classList.add('gone');log(`Dismissed ${f.name} from suggestions`);};
+    list.appendChild(row);});
+  paintFind(root);return root;}
+function paintFind(root){root.querySelectorAll('.ff-row').forEach(r=>{const k=r.dataset.key,on=!!ST.follow[k],b=r.querySelector('.ff-fol');
+  b.classList.toggle('on',on);b.textContent=on?'Following':'Follow';r.querySelector('.ff-av').classList.toggle('viewed',!!ST.seen[k]);});}
+
+FLOWS.push(
+ {id:'story-find',opt:2,name:'Find friends',desc:'Find people bubble → follow → watch a story → back',steps:[
+  {t:'Tap the Find people bubble. The list opens and the feed clip moves into the mini player.',ev:'open:findLive',hs:'b-find'},
+  {t:'Tap Follow on Travel Diaries. Audio untouched.',ev:'ff:follow',hs:'ff-follow-travel'},
+  {t:'Tap Hana Kim (red ring = has a story). Her story opens full screen.',ev:'story:open',hs:'ff-row-hana'},
+  {t:'Tap ✕. You’re back on Find people and the feed clip resumes in the mini player.',ev:'story:close:find',hs:'st-close'},
+  {t:'Go back to Home. The feed clip carries on full screen.',ev:'resume:feed',hs:'back'}]},
+ {id:'story-similar',opt:2,name:'Follow in a story → more like this',desc:'Story → Follow → See similar → Find people',steps:[
+  {t:'Tap the traveldiaries bubble.',ev:'story:open',hs:'b-travel'},
+  {t:'Tap Follow.',ev:'story:follow',hs:'st-follow'},
+  {t:'Tap “See similar” on the confirmation. Find people opens with accounts like Travel Diaries.',ev:'open:findLive',hs:'st-toast'},
+  {t:'Go back to Home. The feed clip resumes.',ev:'resume:feed',hs:'back'}]},
+ {id:'feed-pp',opt:2,name:'Tap to pause',desc:'Tap the feed clip: centre play / pause button',steps:[
+  {t:'Tap the feed card once. The clip pauses and a black-and-white play button stays in the centre.',ev:'feed:paused'},
+  {t:'Tap again. It plays; the pause icon flashes and fades.',ev:'feed:played'}]});
+
+function setOpt(o){OPT=o;document.body.classList.toggle('opt1',o===1);document.body.classList.toggle('opt2',o===2);
+  document.querySelectorAll('#option button').forEach(b=>b.classList.toggle('on',+b.dataset.o===o));flow=null;step=0;restart(false);renderFlows();
+  log(o===2?'Option 2 · Stories: tap a bubble to open its full-screen story':'Option 1 · Profile page: tap a bubble to open the profile');}
+document.querySelectorAll('#option button').forEach(b=>b.onclick=()=>setOpt(+b.dataset.o));
+$('#optMute').onchange=e=>{A.muted=e.target.checked;log(A.muted?'Muted · playback carries on silently':'Sound on');};
+$('#optCap').onchange=e=>{ST.cap15=e.target.checked;log(ST.cap15?'Each story clip now stops at 15 s':'Story clips play in full');};
+
+resetNav();paintFeedCard(false);renderFlows();fit();requestAnimationFrame(tick);status();
+</script>
+<script>if(document.body.classList.contains('embed')){setOpt(+(new URLSearchParams(location.search).get('opt')||2));fit();}</script>
+</body>
+</html>

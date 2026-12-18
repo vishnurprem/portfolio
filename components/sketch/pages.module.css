@@ -1878,7 +1878,7 @@
 @keyframes arcBlink2 { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .btnArcadeIcon { animation: none; } }
 
-/* About: LIFE.EXE invite */
+/* About: Story Mode invite */
 .lifeInvite { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding: clamp(1.5rem, 4vw, 3rem); border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: var(--paper); }
 .lifePixel { margin: 0 0 .8rem; font-family: var(--ff-pixel), monospace; font-size: .6rem; text-transform: uppercase; letter-spacing: .06em; }
 .lifeScreen { position: relative; display: grid; place-items: center; align-content: center; gap: 1rem; aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 45%, #2b0d52, #0b0418 75%); border: 10px solid var(--ink); border-radius: 14px; box-shadow: inset 0 0 40px rgba(0,229,255,.25); overflow: hidden; }
@@ -1959,3 +1959,39 @@
   font-size: 1.1rem;
   color: var(--ink-soft);
 }
+.testimonials li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tWho {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.tAvatar {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+}
+/* ---- arcade style for every remaining button-like control ---- */
+.readMore {
+  min-height: 48px; padding: .9rem 1.15rem .82rem; border: 2px solid var(--ink); border-radius: 0;
+  background: var(--ink); color: var(--paper); box-shadow: 4px 4px 0 var(--accent);
+  font-family: var(--ff-pixel), monospace; font-size: .62rem; font-weight: 400; line-height: 1;
+  letter-spacing: .04em; text-transform: uppercase;
+  transition: transform .08s steps(2), box-shadow .08s steps(2), background .15s;
+}
+.workCard:hover .readMore, .workCard:focus-visible .readMore {
+  transform: none; background: var(--accent); color: var(--ink); box-shadow: 4px 4px 0 var(--ink);
+}
+.workCard:active .readMore { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.protoOpen, .back {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .8rem .5rem;
+  border: 2px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink); font-family: var(--ff-pixel), monospace; font-size: .55rem;
+  letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+  transition: transform .08s steps(2), box-shadow .08s steps(2), background .15s;
+}
+.protoOpen:hover, .back:hover, .protoOpen:focus-visible, .back:focus-visible { background: var(--accent); color: var(--ink); }
+.protoOpen:active, .back:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }

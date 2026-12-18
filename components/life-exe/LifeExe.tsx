@@ -15,7 +15,7 @@ import { Patch } from "./Patch";
 const Portal3D = dynamic(() => import("./Portal3D"), { ssr: false });
 
 /**
- * LIFE.EXE — The Curious Kid.
+ * Story Mode — The Curious Kid.
  *
  * One tall scroll track with a pinned stage. Scroll progress p (0..1) is the film's timeline:
  *   [data-show="a b"] fades an element in at a and out at b
@@ -210,7 +210,7 @@ export function LifeExe() {
             <div className={s.flash} data-t="0.17 0.215" aria-hidden="true" />
           </section>
 
-          <section className={s.intro} data-show="0 0.035" aria-label="LIFE.EXE, The Curious Kid">
+          <section className={s.intro} data-show="0 0.035" aria-label="Story Mode, The Curious Kid">
             <div className={s.collage} aria-hidden="true">
               <figure className={`${s.pol} ${s.pol1}`}><img src="/images/life-exe/polaroid-02.webp" alt="" /><figcaption>me, early 90s?</figcaption></figure>
               <figure className={`${s.pol} ${s.pol2}`}><img src="/images/life-exe/polaroid-03.webp" alt="" /></figure>
@@ -222,7 +222,7 @@ export function LifeExe() {
             </div>
             <div className={s.introText}>
               <p className={s.hand}>about me, the long version</p>
-              <h1 className={s.portalTitle}>LIFE.EXE</h1>
+              <h1 className={s.portalTitle}>Story Mode</h1>
               <p className={s.portalSub}>The Curious Kid</p>
               <p className={s.scrollCue}><span className={s.mouse} aria-hidden="true"><i /></span> Scroll to begin</p>
             </div>
@@ -386,7 +386,7 @@ export function LifeExe() {
       </section>
 
       {/* ───────── arcade HUD ───────── */}
-      <nav className={s.controller} aria-label="LIFE.EXE controls">
+      <nav className={s.controller} aria-label="Story Mode controls">
         <Link href="/" className={s.ctlIcon} aria-label="Exit to portfolio" title="Exit">✕</Link>
         <button type="button" className={s.ctlIcon} onClick={() => goTo(CHAPTERS[Math.max(0, chapter - 1)].at)} disabled={chapter === 0} aria-label="Previous chapter">◂</button>
         <div className={s.ctlInfo}>
@@ -414,10 +414,10 @@ export function LifeExe() {
       {albumOpen && <Album found={found} onClose={() => setAlbumOpen(false)} />}
 
       {readOpen && (
-        <div className={s.reader} role="dialog" aria-modal="true" aria-label="LIFE.EXE as text">
+        <div className={s.reader} role="dialog" aria-modal="true" aria-label="Story Mode as text">
           <div className={s.readerInner}>
             <button type="button" className={s.readerClose} onClick={() => setReadOpen(false)} autoFocus>Close ✕</button>
-            <h2>LIFE.EXE · The Curious Kid</h2>
+            <h2>Story Mode · The Curious Kid</h2>
             <h3>Growing up in Kerala</h3>
             <p>Before screens became my workplace, they were just another part of growing up. School, cartoons, cycling with friends, video games and the excitement of trying something new. My rides went from a BSA Mongoose BMX to a Hercules around 2005, and later a Kinetic Honda. I didn&apos;t know what design was. I was just curious.</p>
             <h3>Channel surfing</h3>
@@ -430,7 +430,7 @@ export function LifeExe() {
             <p>After 2004 I kept learning Photoshop and how systems work. In college I studied mechanical engineering, designed posters for our mech fests, and edited, directed and acted in short films. After college I got my own bike.</p>
             <p>In 2012 I started my first job at Phykon in Technopark as a social media marketing executive, building websites in WordPress, HTML and CSS, and learning how marketing, print and ads work. In 2013 I moved to Bangalore to join MRM McCann, handling social media account management and strategy for Intel India.</p>
             <p>Around 2013–14 I joined GDS, a healthcare startup that became my real college. I started in social media, moved into QA and led the QA team. QA taught me how users think, what they expect and where they get stuck. It is my base. Around 2016–17 I asked the CTO if I could design a new app. He said yes without a second thought. That was my first UI project: Photoshop, PNG exports and Marvel prototypes, and design became part of the process. I was one of the early Figma beta users and brought Figma in, and designed many products there until 2020.</p>
-            <p>In 2020 I started my own company, Legendary Studios. It didn't go the way I hoped. At Logic Plum I came in for a freelance prototype of a B2B AI product, then joined and built their product design team over two years. At P2D I spent 1.5 years building their India design team. Now at SpeedRadio, a social app for one-minute audio, I'm the primary designer: from abstract ideas to prototypes, user tests and shipped designs, plus a video ad engine for reels and a full brand revamp.</p>
+            <p>In 2020 I started my own company, Legendary Studios. It didn't go the way I hoped. At Logic Plum I came in for a freelance prototype of a B2B AI product; it was part of the pitch when the platform raised $5M, and I joined and built their product design team over two years. At Proicere Digital (then P2D) I spent 1.5 years building their India design team. Now at SpeedRadio, a social app for one-minute audio, I'm the primary designer: from abstract ideas to prototypes, user tests and shipped designs, plus a video ad engine for reels and a full brand revamp.</p>
             <h3>Imagination, unlocked</h3>
             <p>I always had ideas. Some needed more hands: developers, animators, 3D artists, friends and colleagues, and that collaboration shaped me. Now the tools have shortened the distance between an idea and a working thing. This website? Yep. One of those experiments.</p>            <p><em>Same kid. Bigger playground. The tools changed. The kid didn&apos;t. Thanks for scrolling all the way. Let&apos;s make something together.</em></p>
           </div>

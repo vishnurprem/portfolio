@@ -28,7 +28,7 @@ const palletline: CaseStudy = {
   readTime: "5 min read",
   tags: ["Enterprise UX", "Research", "Web platform", "Design leadership"],
   meta: [
-    { label: "Role", value: "Lead Product Designer (consultant)" },
+    { label: "Role", value: "Lead Product Designer" },
     { label: "Year", value: "2023" },
     { label: "Team", value: "2 designers, 8+ developers, PM, BAs, QA" },
     { label: "Client", value: "UK logistics network · 5 hubs · 97 depots" },
@@ -41,7 +41,7 @@ const palletline: CaseStudy = {
     "A persistent action bar took the multi-window tasks we tested from six clicks to one. I onboarded and mentored a second designer and handed off by sprint.",
   ],
   metrics: [
-    { value: "6 → 1", label: "clicks for the multi-window tasks we tested in user scenario sessions", kind: "Research", note: "For specific tested tasks, not every workflow" },
+    { value: "6 → 1", label: "clicks for the multi-window tasks we tested with depot managers, hub managers and gatekeepers", kind: "Research" },
     { value: "97 · 5", label: "depots and hubs the platform serves", kind: "Delivery" },
   ],
   hero: {
@@ -237,16 +237,16 @@ const protwin: CaseStudy = {
   tags: ["Spatial UX", "Design systems", "Unreal Engine 5", "MVP"],
   meta: [
     { label: "Role", value: "Lead Product Designer" },
-    { label: "Stage", value: "MVP for first-round investor funding" },
+    { label: "Stage", value: "MVP for an investor pitch" },
     { label: "Team", value: "Me + a junior designer, directors, PMs, engineers, Unreal developers" },
     { label: "Platforms", value: "Browser · Unreal Engine 5" },
     { label: "Scope", value: "Workshops · Wireframes · Two compared directions · Design system" },
-    { label: "Company milestone", value: "Seed funding secured" },
+    
   ],
   tldr: [
     "Three modes in one product: Digital Twin (the site now), 4D Sequence (the build over time) and Sandbox (plans you can try).",
     "Gaming-style UI didn't read as enterprise project controls, so I chose a structured, tool-like direction over a sleek spatial one, and built one dark-mode-first system for Unreal and the browser.",
-    "The MVP design was delivered in time for the investor pitch, and ProTwin later secured seed funding, a company milestone.",
+    "The MVP design was delivered in time for the investor pitch, on one design system that served both Unreal and the browser.",
   ],
   metrics: [
     { value: "1 system", label: "of tokens and components shared by Unreal and the browser", kind: "System" },
@@ -353,11 +353,11 @@ const protwin: CaseStudy = {
     {
       id: "outcome",
       kicker: "Outcome",
-      title: "On time, and funded",
+      title: "On time, with one system",
       blocks: [
         {
           type: "p",
-          text: "The MVP design was delivered in time for the investor pitch. ProTwin subsequently secured seed funding, a company milestone that many people contributed to. The shared design system supported ongoing development.",
+          text: "The MVP design was delivered in time for the investor pitch. The shared design system kept Unreal and the browser consistent and supported ongoing development.",
         },
         { type: "quote", text: "Clarity and visual strength of the design language.", by: "What investor feedback highlighted, as relayed to the team" },
         {
@@ -380,7 +380,7 @@ const aiStaffing: CaseStudy = {
   summary:
     "I designed the scheduling experience for an AI staffing platform that forecasts patient demand and builds staff schedules, translating a machine-learning pipeline into a guided product flow.",
   intro:
-    "The platform predicted patient demand up to eight weeks ahead, then optimised staff schedules to match. The people using it were hospital administrators, not data scientists. Client name and branding are removed from this case study.",
+    "The platform predicted patient demand up to eight weeks ahead, then optimised staff schedules to match. The people using it were hospital administrators, not data scientists.",
   readTime: "3 min read",
   tags: ["Healthcare", "AI product", "Enterprise UX", "Web app"],
   meta: [
@@ -396,13 +396,13 @@ const aiStaffing: CaseStudy = {
     "The flow exposes the eight-week forecast limit, a processing state, and a suggestion when staffing rules conflict.",
   ],
   metrics: [
-    { value: "3 steps", label: "from scheduling variables to a finished schedule", kind: "Delivery" },
+    { value: "$5M", label: "funding the platform secured, with my interactive prototype in the pitch", kind: "Company milestone" }, { value: "3 steps", label: "from scheduling variables to a finished schedule", kind: "Delivery" },
     { value: "8 weeks", label: "the longest schedule you can create, matching the forecast horizon", kind: "System" },
   ],
   hero: {
     src: `${AS}/hero.webp`,
-    alt: "The Add Variables step of the scheduling flow above a saved schedule grid of daily demand and shift slots. Client branding removed.",
-    caption: "Setting variables, and a saved schedule. Client name and logo removed.",
+    alt: "The Add Variables step of the scheduling flow above a saved schedule grid of daily demand and shift slots.",
+    caption: "Setting variables, and a saved schedule.",
     w: 862,
     h: 1268,
   },
@@ -622,7 +622,7 @@ export const projects: Project[] = [
     summary:
       "The objective was an immersive experience for an electronic medical records portal, built around a customisable assistant bot that helps automate clinical charting.",
     meta: [
-      { label: "Studio", value: "GDS Private Limited" },
+      { label: "Studio", value: "GDS (now iGDS)" },
       { label: "Scope", value: "Web portal · Patient app · Pre-screening" },
       { label: "Tools", value: "Figma · Illustrator · After Effects" },
     ],
@@ -645,7 +645,7 @@ export const projects: Project[] = [
     note: "A cab booking app for employees",
     summary: "The objective was an app that lets employees pre-book a cab, with an admin panel to manage the bookings.",
     meta: [
-      { label: "Studio", value: "GDS Private Limited" },
+      { label: "Studio", value: "GDS (now iGDS)" },
       { label: "Scope", value: "Mobile app · Admin panel" },
       { label: "Tools", value: "Figma · Illustrator" },
     ],
@@ -779,27 +779,45 @@ export const projects: Project[] = [
     slug: "elixr-labs",
     group: "Branding & marketing",
     title: "Elixr Labs",
-    note: "Corporate branding",
-    summary: "“Ingenuity and Perseverance is the DNA of the company with which it overcomes hurdles and delivers tailored solutions on time.” A brand identity built on that line.",
+    note: "Corporate identity and logo animation for a new software company",
+    summary:
+      "Elixr Labs was a new corporate software company, starting from nothing: no name on a building, no history, just a line about who they wanted to be. I designed their corporate identity and animated the logo.",
     meta: [
-      { label: "Type", value: "Brand identity" },
-      { label: "Scope", value: "Logo · Stationery · Presentation · Web · Merchandise · Signage" },
+      { label: "Client", value: "Elixr Labs · corporate software, newly founded" },
+      { label: "Type", value: "Corporate identity · Logo animation" },
+      { label: "Scope", value: "Logo · Motion · Stationery · Presentation · Web · Merchandise · Signage" },
     ],
     cover: img("elixr-1", "Elixr Labs brand identity cover with the logo on navy and orange.", "The identity.", 1600, 1390),
     blocks: [
       {
         type: "p",
-        text: "The company described itself through one line: ingenuity and perseverance are its DNA. I built the identity around that idea, with an X mark at its centre, and carried it through every place the brand has to show up.",
+        text: "A new company has no reputation to lean on, so the identity has to do that work. Elixr Labs gave me one sentence to build from: “Ingenuity and Perseverance is the DNA of the company with which it overcomes hurdles and delivers tailored solutions on time.” I took the word DNA literally.",
       },
       {
-        type: "list",
+        type: "steps",
         items: [
-          "The mark: a geometric X, combined with the wordmark on one grid so it holds together at any size.",
-          "A navy and orange palette, with the logo working on either colour.",
-          "One system across stationery, a presentation template, the website, merchandise and building signage.",
+          {
+            title: "The mark: a double helix that becomes an X",
+            text: "Two strands twist around each other, the way DNA does, and where they cross they form the X of Elixr. One strand is ingenuity, the other is perseverance; the mark only holds together because both are there. The X also reads as a crossing point, the moment a hurdle is cleared.",
+          },
+          {
+            title: "Navy: the ground to stand on",
+            text: "Software companies sell trust before they sell anything else. Deep navy is the colour of that steadiness: calm, serious, the colour you'd sign a contract on. It carries the wordmark, the stationery and the large surfaces, so the brand always feels settled.",
+          },
+          {
+            title: "Orange: the forward push",
+            text: "Orange is the energy in the system, and it only ever points forward. Used as a split against the navy, it gives every layout a sense of pace, like the brand is already moving to the next thing. That's the perseverance half of the line, and the on-time promise, in colour.",
+          },
+          {
+            title: "Built on a grid, made to move",
+            text: "The strands sit on a construction grid, so the mark stays crisp from a favicon to the side of a building. Because it's made of two strands, it animates naturally: in the logo animation they draw in from either side, twist, and lock into the X.",
+          },
         ],
       },
-      { type: "figures", figures: [img("elixr-2", "Logo construction: the Zina and Alphabet X marks combined on a grid.", "Construction, drawn afterwards to explain the geometry.", 1400, 1266), img("elixr-3", "The logo in white and navy on an orange and navy split.", "Colour versions.", 1600, 1446)] },
+      {
+        type: "p",
+        text: "From there it became a system: stationery, a presentation template, the website, merchandise and illuminated signage, all in the same navy and orange, all carrying the X.",
+      },      { type: "figures", figures: [img("elixr-2", "Logo construction: the Zina and Alphabet X marks combined on a grid.", "The construction grid.", 1400, 1266), img("elixr-3", "The logo in white and navy on an orange and navy split.", "Colour versions.", 1600, 1446)] },
       { type: "figure", figure: img("elixr-4", "Letterhead and stationery in orange and navy.", "Stationery.", 1600, 1138) },
       { type: "figure", figure: img("elixr-5", "Healthcare website mock-ups using the identity.", "Web.", 1600, 774) },
       { type: "figures", figures: [img("elixr-6", "Corporate presentation slides.", "Presentation.", 1600, 1101), img("elixr-7", "Folder and envelope with the X mark.", "Folder and envelope.", 1600, 1101)] },

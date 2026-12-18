@@ -50,11 +50,11 @@ export type Experience = {
  * the live site lists as "Present" and now needs confirming.
  */
 export const experience: Experience[] = [
-  { company: "Speed Radio", title: "Product Designer", start: null, end: "Present" },
-  { company: "P2D Technology Services", title: "Design Lead", start: "Dec 2023", end: null },
+  { company: "SpeedRadio", title: "Product Design Lead", start: "Oct 2025", end: "Present" },
+  { company: "Proicere Digital (formerly P2D Technology Services)", title: "Product Design Lead", start: "Dec 2023", end: "Oct 2025" },
   { company: "LogicPlum", title: "Lead Product Designer", start: "Jul 2021", end: "Dec 2023" },
   { company: "The Legendary Studios", title: "Chief Creative Officer | Founder", start: "Jun 2019", end: "Jul 2021" },
-  { company: "GDS Private Limited", title: "Product Designer", start: "Sep 2014", end: "Dec 2020" },
+  { company: "GDS (now iGDS)", title: "Product Designer", start: "Sep 2014", end: "Dec 2020" },
 ];
 
 /** From the live site's Skills and Tools sections. */

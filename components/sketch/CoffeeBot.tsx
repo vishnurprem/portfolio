@@ -95,16 +95,27 @@ export function CoffeeBot() {
     let right = min() + 30;
     let timer = 0;
 
-    // arrive only once the rounded screen frame is in: wait out the home intro,
-    // then rise up from behind the black frame, then step on top of it
+    // arrive only once the rounded screen frame has fully settled (faded in and scaled to size):
+    // wait out the home intro and the frame's own transition, pause a beat,
+    // then rise up from behind the black frame and step on top of it
+    let settledFor = 0;
+    const frameSettled = () => {
+      if (document.querySelector("[data-intro-loader]")) return false;
+      const crt = document.querySelector<HTMLElement>("[data-crt]");
+      if (!crt) return true;
+      const cs = getComputedStyle(crt);
+      const scaled = cs.transform === "none" || /^matrix\(1, 0, 0, 1,/.test(cs.transform);
+      return parseFloat(cs.opacity) >= 0.99 && scaled;
+    };
     const arrive = window.setInterval(() => {
-      if (document.querySelector('[data-intro-loader]:not([data-frame="true"])')) return;
+      settledFor = frameSettled() ? settledFor + 1 : 0;
+      if (settledFor < 2) return; // settled on two checks in a row, not mid-transition
       window.clearInterval(arrive);
       window.setTimeout(() => {
         el.dataset.arrived = "rising";
         window.setTimeout(() => { el.dataset.arrived = "up"; }, still ? 0 : 900);
-      }, still ? 0 : 1000);
-    }, 200);
+      }, still ? 0 : 700);
+    }, 150);
     let hovered = false;
     el.style.right = `${right}px`;
 

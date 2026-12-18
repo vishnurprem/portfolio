@@ -179,7 +179,7 @@ export function ThresholdCurve() {
   const pts = CURVE.map((p, i) => `${x(i)},${y(p.v)}`).join(" ");
   return (
     <figure className={c.evidence} data-reveal style={{ maxWidth: "46rem" }}>
-      <span className={c.kind}>Explanatory diagram</span>
+      <span className={c.kind}>Engagement threshold</span>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="thr-title thr-desc" style={{ width: "100%", height: "auto", marginTop: "0.8rem" }}>
         <title id="thr-title">How high the bar is before the product may interrupt someone</title>
         <desc id="thr-desc">
@@ -213,7 +213,7 @@ export function ThresholdCurve() {
           rises again: silence is a signal
         </text>
       </svg>
-      <figcaption>Redrawn from my spec. Design values, not measured data.</figcaption>
+      <figcaption>How strong a reason must be to send, by where the listener is.</figcaption>
     </figure>
   );
 }

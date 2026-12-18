@@ -33,7 +33,7 @@ export function SketchGame() {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
     setSlot(document.getElementById("game-slot"));
-    // deep link: /#play opens the game (used by LIFE.EXE's ending)
+    // deep link: /#play opens the game (used by Story Mode's ending)
     if (window.location.hash === "#play") { setOpen(true); history.replaceState(null, "", window.location.pathname); }
   }, []);
   const button = (

@@ -104,9 +104,7 @@ export default function AboutPage() {
         </header>
         <ol className={s.timeline}>
           {experience.map((entry, i) => {
-            const e = entry.company === "Speed Radio"
-              ? { ...entry, company: "SpeedRadio", title: "Product Design Lead", start: "Oct 2025" }
-              : entry.company === "P2D Technology Services" ? { ...entry, title: "Product Design Lead", end: "Oct 2025" } : entry;
+            const e = entry;
             return (
             <li key={e.company} data-reveal style={{ ["--i" as string]: i }}>
               <span className={s.timelineDate}>{dates(e.start, e.end)}</span>

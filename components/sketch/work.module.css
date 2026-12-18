@@ -42,3 +42,8 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .media img, .go { transition: none; }
 }
+
+/* arcade tabs */
+.tab { border-radius: 0; font-family: var(--ff-pixel), monospace; font-size: .58rem; letter-spacing: .04em; text-transform: uppercase; padding: .7rem 1rem .62rem; }
+.tabPill { border-radius: 0; box-shadow: 3px 3px 0 var(--accent); }
+.tabCount { border-radius: 0; font-family: var(--ff-pixel), monospace; font-size: .5rem; }

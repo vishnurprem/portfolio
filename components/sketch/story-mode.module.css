@@ -5,8 +5,8 @@
   gap: 0.7rem;
   min-height: 48px;
   padding: 0.45rem 1.2rem 0.45rem 0.5rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
   background: var(--paper);
   color: var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
@@ -23,8 +23,8 @@
   box-shadow: 5px 6px 0 var(--ink);
 }
 .story:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--ink);
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
 }
 .story:focus-visible {
   outline: 3px solid var(--ink);
@@ -38,7 +38,7 @@
   place-items: center;
   width: 2.3rem;
   height: 2.3rem;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--ink);
   overflow: hidden;
 }
@@ -82,8 +82,10 @@
   text-align: left;
 }
 .label {
-  font-weight: 600;
-  font-size: 0.98rem;
+  font-family: var(--ff-pixel), monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .sub {
   font-family: var(--ff-pixel), monospace;
@@ -112,7 +114,7 @@
   padding: 0.6rem 1.5rem 0.6rem 0.6rem;
 }
 .story[data-size="lg"] .label {
-  font-size: 1.1rem;
+  font-size: 0.74rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

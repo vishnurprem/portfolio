@@ -1,5 +1,5 @@
 /**
- * LIFE.EXE provisional artwork (vertical slice).
+ * STORY MODE provisional artwork (vertical slice).
  * Flat, ink-outlined neo-pop drawings that hold each asset's place, scale and anchor
  * until the reference-based assets in docs/life-exe/ASSET_MANIFEST.json replace them.
  * None of these claim to be accurate hardware or likenesses.
@@ -15,7 +15,7 @@ export function Arcade({ className }: P) {
     <svg className={className} viewBox="0 0 120 170" aria-hidden="true">
       <path d="M22 8h76l8 30v124H14V38z" fill="#fff" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
       <path d="M22 8h76l-6 22H28z" fill="#ffd43b" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <text x="60" y="24" textAnchor="middle" fontFamily="monospace" fontWeight="700" fontSize="9" fill={INK}>LIFE.EXE</text>
+      <text x="60" y="24" textAnchor="middle" fontFamily="monospace" fontWeight="700" fontSize="9" fill={INK}>STORY MODE</text>
       <rect x="26" y="38" width="68" height="52" rx="4" fill={INK} />
       <rect data-screen x="31" y="43" width="58" height="42" rx="2" fill="#1d2a6b" />
       <g data-screen-art>

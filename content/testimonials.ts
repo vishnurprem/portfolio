@@ -1,19 +1,44 @@
 /**
  * Testimonials, shown on the home and About pages.
  *
- * Only genuine, attributed recommendations (from LinkedIn or the résumé) that the
- * person has agreed to have published belong here. Never paraphrase into a quote,
- * never invent one. While this list is empty, the section does not render at all.
+ * Only genuine, attributed words from Vishnu's résumé or LinkedIn, quoted exactly.
+ * Never paraphrase into a quote, never invent one. People are shown with an
+ * illustrated avatar, not a photo (both are senior leaders; no real portraits).
+ * The client product is never named in an attribution.
  */
 export type Testimonial = {
   quote: string;
   name: string;
   role: string;
-  /** how the person knows Vishnu, e.g. "Managed Vishnu at …" */
+  /** how the person knows Vishnu's work */
   relationship: string;
-  source: "LinkedIn recommendation" | "Résumé reference" | "Written recommendation";
-  /** link to the public recommendation, if there is one */
+  source: "LinkedIn recommendation" | "Résumé" | "Written recommendation";
+  /** two letters for the illustrated avatar */
+  initials: string;
+  /** avatar accent */
+  tone: "yellow" | "ink";
   href?: string;
 };
 
-export const testimonials: Testimonial[] = [];
+export const testimonials: Testimonial[] = [
+  {
+    quote:
+      "I had the pleasure of working with Vishnu Prem. Vishnu is a great listener and communicates clearly with colleagues. What stood out most was how agile he was to the changing needs of the business, always stepping in where needed and balancing operational responsibilities alongside his main role with ease. Vishnu has extensive expertise across different areas, which he was able to apply effectively wherever the business needed support. He’s reliable, adaptable, and a real team player who I’m confident will add value wherever he goes next.",
+    name: "Karl Dooner",
+    role: "Chief Executive Officer, Proicere Digital",
+    relationship: "Vishnu’s CEO",
+    source: "Résumé",
+    initials: "KD",
+    tone: "yellow",
+  },
+  {
+    quote:
+      "The actual phrase going from BOS to LogicPlum is like in the Wizard of Oz movie when Dorothy goes from black and white to color. They said it was terrific.",
+    name: "Damian Mingle",
+    role: "Chief Data Scientist, LogicPlum",
+    relationship: "Relaying investors’ feedback on the staffing platform prototype",
+    source: "Résumé",
+    initials: "DM",
+    tone: "ink",
+  },
+];
