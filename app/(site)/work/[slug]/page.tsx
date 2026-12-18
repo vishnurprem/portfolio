@@ -65,14 +65,6 @@ export default async function CaseStudyPage({ params }: Props) {
           </h1>
           {cs.intro && <p className={s.pageIntro}>{cs.intro}</p>}
           {cs.readTime && <p className={s.readTime}>{cs.readTime}</p>}
-          {cs.live && (
-            <p className={s.ctaRow}>
-              <a href={cs.live.href} className={s.btn} target="_blank" rel="noreferrer">
-                {cs.live.label} <span aria-hidden="true">↗</span>
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </p>
-          )}
         </div>
         <dl className={s.meta} data-reveal>
           {cs.meta.map((m) => (
@@ -151,6 +143,15 @@ export default async function CaseStudyPage({ params }: Props) {
               )}
             </section>
           ))}
+          {/* the shipped product, once you've read the story */}
+          {cs.live && (
+            <p className={s.ctaRow} data-reveal>
+              <a href={cs.live.href} className={s.btn} target="_blank" rel="noreferrer">
+                {cs.live.label} <span aria-hidden="true">↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          )}
         </div>
       </div>
 
