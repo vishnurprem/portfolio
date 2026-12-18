@@ -143,6 +143,8 @@ export function RevealObserver() {
 
     // parallax: images drift against the scroll while they pass through the viewport
     document.querySelectorAll<HTMLElement>("main figure img, main [data-flip] img").forEach((img) => {
+      // phone screens sit side by side with no frame to crop them: scaling would push them into each other
+      if (img.closest("[data-no-parallax]")) return;
       img.style.willChange = "transform";
       stops.push(
         scroll(animate(img, { y: ["-4%", "4%"], scale: [1.08, 1.08] }, { ease: "linear" }), {

@@ -87,7 +87,7 @@ export function RenderBlock({ b }: { b: Block }) {
       );
     case "phones":
       return (
-        <ul className={s.phones}>
+        <ul className={s.phones} data-no-parallax>
           {b.figures.map((f, i) => (
             <li key={f.src} data-reveal style={{ ["--i" as string]: i }}>
               <figure>
