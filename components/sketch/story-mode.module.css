@@ -1,6 +1,5 @@
 /* Story Mode button: yellow arcade key with a pixel player in a black box.
-   Hover or focus opens a portal: the box becomes a spinning vortex, the player is pulled in,
-   rings ripple out past the button and pixel sparks fly. */
+   Hover or focus: the player runs and portal rings ripple out past the button. */
 .story {
   position: relative;
   display: inline-flex;
@@ -35,7 +34,6 @@
   outline-offset: 4px;
 }
 
-/* ---- the portal ---- */
 .portal {
   position: relative;
   display: grid;
@@ -53,32 +51,6 @@
   overflow: hidden;
 }
 
-/* the vortex fills the black box: a spinning colour wheel with a dark eye in the middle */
-.vortex {
-  position: absolute;
-  inset: -35%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #0b0b0b 0 16%, rgba(11, 11, 11, 0.6) 24%, transparent 46%),
-    repeating-conic-gradient(from 0deg, #ff4fa3 0 30deg, #7b2cff 30deg 60deg, #00e5ff 60deg 90deg, #ffd43b 90deg 120deg);
-  opacity: 0;
-  transform: scale(0.2) rotate(0deg);
-  transition:
-    opacity 0.25s ease,
-    transform 0.35s cubic-bezier(0.34, 1.4, 0.5, 1);
-}
-.story:hover .vortex,
-.story:focus-visible .vortex {
-  opacity: 1;
-  transform: scale(1);
-  animation: spin 0.9s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: scale(1) rotate(360deg);
-  }
-}
-
 /* an 8-bit runner drawn with box-shadows on a 3px grid */
 .sprite i {
   position: relative;
@@ -87,7 +59,6 @@
   height: 3px;
   margin: -12px 0 0 -9px;
   background: #ffd43b;
-  transform-origin: 6px 9px;
   box-shadow:
     3px 0 #ffd43b, 6px 0 #ffd43b,
     0 3px #ffd43b, 3px 3px #fdfdfb, 6px 3px #ffd43b,
@@ -97,33 +68,25 @@
     0 15px #ffd43b, 6px 15px #ffd43b,
     -3px 18px #ffd43b, 9px 18px #ffd43b;
 }
-/* pulled into the portal, then pops back out, again and again */
 .story:hover .sprite i,
 .story:focus-visible .sprite i {
-  animation: pulled 1.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  animation: run 0.36s steps(2) infinite;
 }
-@keyframes pulled {
-  0%,
-  12% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
-  }
-  62% {
-    transform: scale(0.1) rotate(540deg);
-    opacity: 0.4;
-  }
-  63%,
-  78% {
-    transform: scale(0) rotate(540deg);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1) rotate(720deg);
-    opacity: 1;
+@keyframes run {
+  50% {
+    transform: translateY(-3px);
+    box-shadow:
+      3px 0 #ffd43b, 6px 0 #ffd43b,
+      0 3px #ffd43b, 3px 3px #fdfdfb, 6px 3px #ffd43b,
+      3px 6px #ffd43b,
+      -3px 9px #ffd43b, 3px 9px #ffd43b, 6px 9px #ffd43b, 12px 6px #ffd43b,
+      3px 12px #ffd43b,
+      3px 15px #ffd43b, 6px 15px #ffd43b,
+      0 18px #ffd43b, 9px 15px #ffd43b;
   }
 }
 
-/* rings ripple out from the box, past the edge of the button */
+/* portal rings ripple out from the box, past the edge of the button */
 .rings {
   position: absolute;
   inset: 0;
@@ -170,40 +133,6 @@
   }
 }
 
-/* pixel sparks thrown out in every direction */
-.sparks {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  pointer-events: none;
-}
-.sparks b {
-  position: absolute;
-  left: -2px;
-  top: -2px;
-  width: 4px;
-  height: 4px;
-  background: var(--c);
-  box-shadow: 0 0 0 1px var(--ink);
-  opacity: 0;
-}
-.story:hover .sparks b,
-.story:focus-visible .sparks b {
-  animation: fly 0.9s steps(6) infinite;
-  animation-delay: var(--d);
-}
-@keyframes fly {
-  0% {
-    opacity: 1;
-    transform: rotate(var(--a)) translateX(0.6rem);
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(var(--a)) translateX(3.4rem);
-  }
-}
-
-/* ---- label ---- */
 .text {
   display: grid;
   line-height: 1.1;
@@ -229,18 +158,10 @@
     transform: none;
     transition: background 0.2s ease;
   }
-  /* the portal still opens, it just doesn't move */
-  .story:hover .vortex,
-  .story:focus-visible .vortex {
-    animation: none;
-    transition: opacity 0.2s ease;
-  }
   .story:hover .sprite i,
   .story:focus-visible .sprite i,
   .story:hover .rings b,
-  .story:focus-visible .rings b,
-  .story:hover .sparks b,
-  .story:focus-visible .sparks b {
+  .story:focus-visible .rings b {
     animation: none;
   }
 }
