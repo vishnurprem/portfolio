@@ -5,9 +5,10 @@ import { notFound } from "next/navigation";
 import { caseStudies, getCaseStudy, getNextCaseStudy } from "@/content/sketch";
 import { RenderBlock } from "@/components/sketch/CaseBlocks";
 import { EvidenceStrip } from "@/components/sketch/CaseExtras";
-import { Scribble } from "@/components/sketch/Doodles";
+import { Doodle, Scribble } from "@/components/sketch/Doodles";
 import s from "@/components/sketch/pages.module.css";
 import c from "@/components/sketch/case.module.css";
+import { BrewbotButton } from "@/components/sketch/BrewbotCard";
 import { profile } from "@/content/profile";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -154,6 +155,21 @@ export default async function CaseStudyPage({ params }: Props) {
           )}
         </div>
       </div>
+
+      {/* the invitation: the home page's coffee section, on the black arcade card */}
+      <section className={s.container} aria-labelledby="similar-title">
+        <div className={`${s.coffee} ${s.similar}`} data-reveal>
+          <Doodle shape="circle" className={s.coffeeCircle} />
+          <h2 id="similar-title" className={s.coffeeTitle}>
+            Working on something similar?
+          </h2>
+          <p className={s.coffeeLead}>I&apos;d love to hear what you&apos;re building and explore how I could contribute.</p>
+          <p className={s.ctaRow}>
+            {/* Brewbot hops onto this button when it's on screen, like on the home page */}
+            <BrewbotButton label="Let's have a coffee" icon="→" />
+          </p>
+        </div>
+      </section>
 
       <section className={s.container} aria-label="Next case study">
         <Link href={`/work/${next.slug}`} className={s.nextCase} data-reveal>
