@@ -26,7 +26,7 @@ export const speedradio: CaseStudy = {
   intro:
     "SpeedRadio is a feed of spoken clips, each a minute or less, with captions that move with the voice. I joined in October 2025 as Product Design Lead. The brand and the first app screens already existed; a design system did not. This is how I turned inherited screens into a delivery system, then used it to work on listening, discovery, acquisition and engagement with the founder and engineering.",
   readTime: "7 min read · deep dives optional",
-  tags: ["Consumer audio", "Design systems", "Functional prototypes", "AI workflows"],
+  tags: ["Consumer audio", "Design systems", "Functional prototypes", "AI pipelines"],
   meta: [
     { label: "Role", value: "Product Design Lead" },
     { label: "Dates", value: "Oct 2025 – present" },
@@ -38,12 +38,13 @@ export const speedradio: CaseStudy = {
   tldr: [
     "Inherited screens became a delivery system from 0 to 1: one token set shared by Swift, Kotlin and CSS, a complete handoff for every platform, and a review loop that turned each founder call into a change list.",
     "Where Figma couldn't show a decision, I built a working prototype. The founder approved full-screen Stories after hearing the audio rules play out in the browser.",
-    "I carried the same approach into acquisition, re-engagement and ad production, and hired and trained a designer so the team could move faster than I could alone.",
+    "I built AI into the process, not beside it: a call-to-spec pipeline and a ten-gate Ad Engine, each with a person approving every step, plus a bot that turned Slack bug reports into OpenProject tickets.",
+    "I carried the same approach into acquisition and re-engagement, and hired and trained a designer so the team could move faster than I could alone.",
   ],
   metrics: [
     { value: "0 → 1", label: "one product system for iOS, Android and web, built from inherited screens and shared tokens", kind: "System" },
     { value: "21/21", label: "device and browser renders passing design QA, up from 15", kind: "QA" },
-    { value: "10", label: "human approval gates in the ad engine I designed", kind: "Process" },
+    { value: "2", label: "AI pipelines I built and ran, with a person at every approval gate", kind: "Process" },
   ],
   hero: {
     src: `${SR}/hero-v2.webp`,
@@ -86,35 +87,6 @@ export const speedradio: CaseStudy = {
           ],
         },
         {
-          type: "flow",
-          title: "How a decision travelled from a call to a ticket",
-          mode: "Manual, AI-assisted. A person approves every step.",
-          stages: [
-            { label: "Founder discussion", actor: "lead", detail: "Recorded, then transcribed on my own machine" },
-            { label: "Requirements written down", actor: "me", detail: "Each change traced to what was said" },
-            { label: "3–4 Figma directions", actor: "me", detail: "Where the problem had more than one answer; AI-assisted explorations inside my constraints" },
-            { label: "Functional prototype", actor: "ai", detail: "Only when stills couldn't show the behaviour, built under my direction from approved frames" },
-            { label: "Founder review", actor: "gate", detail: "Approve, reshape or reject" },
-            { label: "PRD check and handoff spec", actor: "me", detail: "Discrepancies sent back before they became tickets" },
-            { label: "PM tickets", actor: "team" },
-            { label: "Engineering and QA", actor: "team", detail: "QA used the same prototypes to understand intent" },
-          ],
-          loop: "Rejected directions stay in the file as their own section. Nothing is overwritten, so any decision can be traced back.",
-        },
-        {
-          type: "flow",
-          title: "How a bug travelled from Slack to OpenProject",
-          mode: "Automated. A bot does the logging; people do the judging.",
-          stages: [
-            { label: "Bug posted in the Slack channel", actor: "team", detail: "QA, engineers or the founder, in plain words, with a screenshot" },
-            { label: "Slack bot picks it up", actor: "auto", detail: "Reads the message and its attachments from the channel" },
-            { label: "Ticket created in OpenProject", actor: "auto", detail: "Logged with the report, the reporter and the screenshot, no copy-paste" },
-            { label: "Design or engineering triage", actor: "gate", detail: "A person decides: design fix, build fix, or not a bug" },
-            { label: "Fix and verify", actor: "team", detail: "Closed against the same ticket" },
-          ],
-          loop: "Nobody had to remember to file a bug: if it was said in the channel, it was in the tracker.",
-        },
-        {
           type: "p",
           text: "Over time, design moved from trailing engineering to leading it. At its best the design was up to two sprints ahead of the build.",
         },
@@ -152,6 +124,74 @@ export const speedradio: CaseStudy = {
     },
 
     /* ------------------------------------------------------------------ 02 */
+    {
+      id: "pipelines",
+      kicker: "AI pipelines",
+      title: "Two AI pipelines and one automation, with a person at every gate",
+      lede: "AI wasn't a chat window on the side. It was built into how the work moved, and every pipeline stopped where a human decision belonged.",
+      blocks: [
+        {
+          type: "p",
+          text: "I ran three pipelines at SpeedRadio. Each one automates the repetitive part of a job, keeps the judgement with people, and leaves a trail, so any decision can be traced back to where it came from.",
+        },
+        {
+          type: "steps",
+          items: [
+            { title: "Call to spec", text: "Founder calls become requirements, design directions, a reviewed prototype and a handoff spec. AI transcribes, drafts and explores; I decide what the requirement is; the founder approves." },
+            { title: "Ad Engine", text: "A shared clip becomes a finished vertical ad in ten stages. Ingest, UI rendering, compositing and encoding are automated; script, casting, voice, music and every cut stop for approval." },
+            { title: "Bug intake", text: "A bug said in Slack becomes an OpenProject ticket with the report, the reporter and the screenshot, then a person triages it." },
+          ],
+        },
+        {
+          type: "evidence",
+          items: [
+            { value: "2 + 1", label: "AI pipelines for design and marketing, plus a bug-intake automation for QA", kind: "Process" },
+            { value: "10", label: "approval gates in the Ad Engine, one per creative stage", kind: "Process" },
+            { value: "9.4×", label: "faster encoding after moving the final render to the GPU", kind: "Benchmark" },
+          ],
+        },
+        {
+          type: "flow",
+          title: "Pipeline 1 · Call to spec",
+          mode: "AI does the transcription, drafting and exploration. I own the requirements; the founder approves.",
+          stages: [
+            { label: "Founder discussion", actor: "lead", detail: "Recorded, then transcribed on my own machine" },
+            { label: "Requirements written down", actor: "me", detail: "Each change traced to what was said" },
+            { label: "3–4 Figma directions", actor: "me", detail: "Where the problem had more than one answer; AI-assisted explorations inside my constraints" },
+            { label: "Functional prototype", actor: "ai", detail: "Only when stills couldn't show the behaviour, built under my direction from approved frames" },
+            { label: "Founder review", actor: "gate", detail: "Approve, reshape or reject" },
+            { label: "PRD check and handoff spec", actor: "me", detail: "Discrepancies sent back before they became tickets" },
+            { label: "PM tickets", actor: "team" },
+            { label: "Engineering and QA", actor: "team", detail: "QA used the same prototypes to understand intent" },
+          ],
+          loop: "Rejected directions stay in the file as their own section. Nothing is overwritten, so any decision can be traced back.",
+        },
+        {
+          type: "p",
+          text: "Pipeline 2, the Ad Engine, gets its own chapter below: ten stages, ten approvals, and the four ads it produced.",
+        },
+        {
+          type: "flow",
+          title: "Pipeline 3 · Bug intake",
+          mode: "Automated. A bot does the logging; people do the judging.",
+          stages: [
+            { label: "Bug posted in the Slack channel", actor: "team", detail: "QA, engineers or the founder, in plain words, with a screenshot" },
+            { label: "Slack bot picks it up", actor: "auto", detail: "Reads the message and its attachments from the channel" },
+            { label: "Ticket created in OpenProject", actor: "auto", detail: "Logged with the report, the reporter and the screenshot, no copy-paste" },
+            { label: "Design or engineering triage", actor: "gate", detail: "A person decides: design fix, build fix, or not a bug" },
+            { label: "Fix and verify", actor: "team", detail: "Closed against the same ticket" },
+          ],
+          loop: "Nobody had to remember to file a bug: if it was said in the channel, it was in the tracker.",
+        },
+        {
+          type: "note",
+          label: "The rule behind all three",
+          text: "Automate what repeats, gate what matters. AI widened the options and did the repetitive work; a person decided what shipped, and the trail shows who decided and why."
+        },
+      ],
+    },
+
+    /* ------------------------------------------------------------------ 02b */
     {
       id: "listening",
       kicker: "Listening",
@@ -448,7 +488,7 @@ export const speedradio: CaseStudy = {
             { label: "Rough cut", actor: "gate" },
             { label: "Finals", actor: "gate", detail: "GPU encoding with a CPU fallback" },
           ],
-          loop: "Request changes at any gate sends that stage back with my notes saved to the job. It runs locally; it isn't an autonomous or cloud pipeline.",
+          loop: "Request changes at any gate sends that stage back with my notes saved to the job, so every creative decision stays human.",
         },
         {
           type: "figures",
