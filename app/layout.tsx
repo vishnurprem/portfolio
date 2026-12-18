@@ -14,14 +14,14 @@ const serif = Instrument_Serif({
 });
 const sans = Inter({ subsets: ["latin"], variable: "--ff-inter", display: "swap" });
 
-/* Positioning from the brief: a hands-on product design lead who turns messy problems into
-   testable prototypes with design, code and AI, for senior, lead and consulting roles. */
+/* Positioning: the hero line. Helps founders and product teams turn complex ideas into working
+   products; for senior, lead and consulting roles. */
 /** search results: Google shows about 155 characters */
 const description =
-  "Vishnu R Prem is a hands-on Product Design Lead from Kerala. 12+ years turning messy product problems into testable prototypes with design, code and AI.";
+  "Vishnu R Prem helps founders and product teams turn complex ideas into working products. 12+ years in product design, leading teams and prototyping.";
 /** share cards: most platforms cut at about 125 characters (LinkedIn shows only the title) */
 const shareDescription =
-  "I turn messy product problems into prototypes teams can test, then help them ship. 12+ years in product, brand and motion.";
+  "I help founders and product teams turn complex ideas into working products. 12+ years in product design.";
 /** what LinkedIn, WhatsApp and Slack show in bold under the image */
 const shareTitle = "Vishnu R Prem — Leading Design, Building with AI";
 /** the browser tab and Google's blue link (about 60 characters) */
