@@ -1,7 +1,9 @@
 import Script from "next/script";
 
 /**
- * Google Tag Manager (GA4, LinkedIn Insight etc. are configured inside the GTM container).
+ * Google Tag Manager (GA4 is configured inside the GTM container) and the LinkedIn Insight Tag.
+ * LinkedIn loads straight away outside the UK/EU; inside, only once window.vrpLoadLinkedIn() is called
+ * (the consent banner will do that). Conversions: window.lintrk('track', { conversion_id: N }).
  *  - Container ID from NEXT_PUBLIC_GTM_ID; the public container ID is the fallback.
  *  - Only on the live site: production builds, and only on vishnurprem.com (not localhost, not Vercel previews).
  *  - Google Consent Mode v2: analytics and ads storage start "denied" for the UK, EEA and Switzerland,
@@ -11,6 +13,8 @@ import Script from "next/script";
  */
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-MVPHSLMT";
+/** LinkedIn Insight Tag partner ID (NEXT_PUBLIC_LINKEDIN_PARTNER_ID overrides) */
+const LI_ID = (process.env.NEXT_PUBLIC_LINKEDIN_PARTNER_ID || "11584649").replace(/\D/g, "");
 const LIVE_HOSTS = ["vishnurprem.com", "www.vishnurprem.com"];
 const CONSENT_REGIONS = [
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
@@ -33,6 +37,14 @@ gtag('set','url_passthrough',true);
 dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
 var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=${GTM_ID}';
 document.head.appendChild(s);
+${LI_ID ? `/* LinkedIn Insight Tag: an ad tracker, so in the UK/EU (guessed from the time zone) it waits for consent */
+window._linkedin_partner_id='${LI_ID}';
+window._linkedin_data_partner_ids=window._linkedin_data_partner_ids||[];window._linkedin_data_partner_ids.push('${LI_ID}');
+if(!window.lintrk){window.lintrk=function(a,b){window.lintrk.q.push([a,b])};window.lintrk.q=[];}
+window.vrpLoadLinkedIn=function(){if(window.vrpLiLoaded)return;window.vrpLiLoaded=1;var b=document.createElement('script');b.async=true;b.src='https://snap.licdn.com/li.lms-analytics/insight.min.js';document.head.appendChild(b);};
+var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+var consentZone=/^Europe\\//.test(tz)||/^(Atlantic\\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Arctic\\/Longyearbyen)$/.test(tz);
+if(!consentZone)window.vrpLoadLinkedIn();` : ""}
 })();`;
   return <Script id="gtm" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: code }} />;
 }
