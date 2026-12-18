@@ -19,10 +19,10 @@ const ATTR_KEY = "vrp-attr-v1";
 const SENT_KEY = "vrp-sent-v1";
 const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
-/** LinkedIn conversion IDs (Campaign Manager -> Conversions), set in Vercel */
+/** LinkedIn conversion IDs (Campaign Manager -> Conversions); public values, env vars override */
 const LI_CONVERSIONS: Record<string, string | undefined> = {
-  coffee_request_sent: process.env.NEXT_PUBLIC_LI_CONV_COFFEE,
-  contact_sent: process.env.NEXT_PUBLIC_LI_CONV_CONTACT,
+  coffee_request_sent: process.env.NEXT_PUBLIC_LI_CONV_COFFEE || "33765121",
+  contact_sent: process.env.NEXT_PUBLIC_LI_CONV_CONTACT || "33765129",
 };
 
 type Attr = { campaign?: string; source?: string; medium?: string; content?: string; term?: string; landing_page: string };
