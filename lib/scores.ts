@@ -143,26 +143,3 @@ export function scoreEmail(name: string, score: number, best: number, rank: numb
   };
 }
 
-/** Brewbot's code: confirms the email before a coffee request reaches Vishnu */
-export function coffeeCodeEmail(name: string, code: string) {
-  const n = esc(name || "there");
-  const digits = code.split("").map((d) =>
-    `<td style="padding:0 3px;"><div style="width:40px;height:52px;line-height:52px;text-align:center;background:#1c1c1f;border:3px solid ${Y};font-family:${PIXEL};font-size:22px;color:#fff;">${d}</div></td>`,
-  ).join("");
-  const body = `
-    <p style="margin:0 0 6px;font-family:${PIXEL};font-size:10px;color:${PINK};text-transform:uppercase;letter-spacing:1px;">Hi ${n} &#9749;</p>
-    <h1 style="margin:0 0 18px;font-family:${PIXEL};font-size:18px;line-height:1.5;color:#fff;font-weight:normal;">Your Brewbot<br>code</h1>
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr>${digits}</tr></table>
-    <p style="margin:0 0 22px;font-family:${SANS};font-size:15px;line-height:1.6;color:#cfcfcf;">Type this into the Brewbot chat to send your coffee chat request to Vishnu. It works for 15 minutes. If you didn&rsquo;t ask for it, just ignore this email.</p>`;
-  return {
-    subject: `${code} is your Brewbot code`,
-    text: `Hi ${name || "there"},\n\nYour Brewbot code is ${code}\n\nType it into the chat to send your coffee chat request. It works for 15 minutes. If you didn't ask for it, ignore this email.\n\nVishnu R Prem\n${SITE}\n`,
-    html: shell({
-      preheader: `Your code is ${code}`,
-      tag: "Coffee with Vishnu",
-      kicker: "Verify your email",
-      body,
-      footer: signoff("Talk soon.", "You got this because someone asked Brewbot for a coffee chat on vishnurprem.com with this address."),
-    }),
-  };
-}

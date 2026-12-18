@@ -1,8 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { esc, resendKey, sendMail } from "@/lib/mail";
-import { redisConfigured } from "@/lib/redis";
-import { normEmail, proofMatches } from "@/lib/scores";
+import { checkEmail } from "@/lib/email-check";
 
 /**
  * "Coffee with Vishnu": the booking bot posts a 1:1 request here.
@@ -86,8 +85,9 @@ export async function POST(req: NextRequest) {
 
   if (name.length < 2) return fail(400, "I didn't quite catch your name.");
   if (!EMAIL.test(email)) return fail(400, "That email doesn't look quite right.");
-  // the email has to be verified with Brewbot's code (/api/coffee/verify) before the request goes out
-  if (redisConfigured() && !proofMatches(normEmail(email), String(body.proof ?? ""))) return fail(400, "Let's confirm your email first. I'll send you a code.");
+  // typos, placeholders, throwaway inboxes, domains with no mail server
+  const mailCheck = await checkEmail(email);
+  if (!mailCheck.ok) return fail(400, mailCheck.error);
   if (!WHO.includes(who)) return fail(400, "Tell me a little about who you are first.");
   if (topic.length < 8) return fail(400, "Tell me a bit about what you'd like to talk about.");
   if ((topic.match(/https?:\/\/|www\./gi) || []).length > 2) return fail(400, "Two links at most, please.");

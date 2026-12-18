@@ -41,9 +41,7 @@ const PARTS = [
   { id: "any", label: "Any time that day", hour: 12 },
 ] as const;
 
-type Step = "name" | "who" | "topic" | "mode" | "phone" | "city" | "day" | "part" | "email" | "code" | "review" | "edit" | "sending" | "done";
-/** keeps a verified email on this browser so a returning visitor isn't asked for a code again */
-const PROOF_KEY = "vrp-brewbot-email-v1";
+type Step = "name" | "who" | "topic" | "mode" | "phone" | "city" | "day" | "part" | "email" | "review" | "edit" | "sending" | "done";
 /** what to edit from the summary, and the step that asks it */
 const EDITS: { label: string; step: Step }[] = [
   { label: "Name", step: "name" },
@@ -97,8 +95,6 @@ export function CoffeeBot() {
   const trail = useRef<Step[]>([]);
   /** true while fixing one answer from the summary: once it's answered, back to the summary */
   const editing = useRef(false);
-  /** signed proof that a.email was verified (from /api/coffee/verify) */
-  const proof = useRef("");
   const [busy, setBusy] = useState(false);
   const tz =typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
   const sameZone = tz === "Asia/Kolkata" || tz === "Asia/Calcutta";
@@ -341,7 +337,7 @@ export function CoffeeBot() {
   }
   /** move on; while fixing one answer from the summary, go straight back to it (unless this answer needs a follow-up) */
   function next(step: Step, lead: string[] = []) {
-    if (editing.current && !["phone", "city", "part", "code"].includes(step)) {
+    if (editing.current && !["phone", "city", "part"].includes(step)) {
       editing.current = false;
       return say([...lead, "Updated. Here's your summary again."], "review");
     }
@@ -365,43 +361,19 @@ export function CoffeeBot() {
     return next("day", [...lead, m.reply]);
   }
 
-  /** step 1 of the email check: send a code (or skip it if this browser already verified the address) */
-  async function sendCode(email: string) {
-    try {
-      const saved = JSON.parse(localStorage.getItem(PROOF_KEY) || "{}") as { email?: string; proof?: string };
-      if (saved.email === email.toLowerCase() && saved.proof) { proof.current = saved.proof; editing.current = false; return say(["You're already verified on this browser. Here's a quick summary. Does it look right?"], "review"); }
-    } catch {}
+  /** the server's spam check (typos, placeholders, throwaway inboxes, no mail server), then the summary */
+  async function checkMail(email: string) {
     setBusy(true);
     try {
-      const res = await fetch("/api/coffee/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name: a.name }) });
+      const res = await fetch("/api/coffee/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
       const j = await res.json().catch(() => ({}));
-      if (res.status === 503) { editing.current = false; return say(["Here's a quick summary. Does it look right?"], "review"); } // no email check on this server
-      if (!res.ok || !j.ok) { setError(j.error || "I couldn't send the code. Could you try again?"); return setStep("email"); }
-      if (trail.current[trail.current.length - 1] !== "code") trail.current.push("code");
-      say([
-        `I've sent a 6-digit code to ${email}.`,
-        j.dev ? "(Dev mode: it's in the server log.)" : "Type it here so I know it's really you. Check spam if it isn't there in a minute.",
-      ], "code");
+      if (res.status === 400 && j.error) return setError(j.error); // stays on the question, their text stays in the box to fix
     } catch {
-      setError("I couldn't reach the server. Check your connection and try again?"); setStep("email");
+      // can't reach the check: carry on, /api/coffee checks it again on send
     } finally { setBusy(false); }
+    me(email); set({ email }); setInput(""); editing.current = false;
+    say(["All set. Here's a quick summary. Does it look right?"], "review");
   }
-  /** step 2: check the code; the proof goes with the request */
-  async function checkCode(code: string) {
-    setBusy(true);
-    try {
-      const res = await fetch("/api/coffee/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: a.email, code }) });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) return setError(j.error || "That code didn't work. Try again?");
-      proof.current = j.proof;
-      try { localStorage.setItem(PROOF_KEY, JSON.stringify({ email: a.email.toLowerCase(), proof: j.proof })); } catch {}
-      me("••••••"); setInput(""); editing.current = false;
-      say(["Thanks, you're verified ✓", "Here's a quick summary. Does it look right?"], "review");
-    } catch {
-      setError("I couldn't reach the server. Check your connection and try again?");
-    } finally { setBusy(false); }
-  }
-
   function answer(value: string) {
     setError("");
     const v = value.trim();
@@ -409,7 +381,7 @@ export function CoffeeBot() {
     // "back", "change that", "oops"... from any typed step
     if (step !== "topic" && BACK.test(v)) { me(v); return back(); }
     // "email please", "video instead"... switches how they'd like to meet, wherever they are
-    if (["phone", "city", "email", "code"].includes(step) && !EMAIL.test(v) && !/^\d{6}$/.test(v)) {
+    if (["phone", "city", "email"].includes(step) && !EMAIL.test(v)) {
       const sw = SWITCH.find((x) => x.re.test(v));
       if (sw && sw.id !== a.mode && !(step === "email" && sw.id === "email")) {
         me(v); setInput("");
@@ -457,12 +429,7 @@ export function CoffeeBot() {
       }
       case "email":
         if (!EMAIL.test(v)) return setError("Hmm, that email doesn't look quite right.");
-        me(v); set({ email: v }); setInput("");
-        if (proof.current && v.toLowerCase() !== a.email.toLowerCase()) proof.current = "";
-        return void sendCode(v);
-      case "code":
-        if (!/^\d{6}$/.test(v)) return setError("The code is 6 digits.");
-        return void checkCode(v);
+        return void checkMail(v);
     }
   }
 
@@ -483,12 +450,12 @@ export function CoffeeBot() {
       const res = await fetch("/api/coffee", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...a, start, tz, token: token.current, proof: proof.current, website: hp.current?.value ?? "" }),
+        body: JSON.stringify({ ...a, start, tz, token: token.current, website: hp.current?.value ?? "" }),
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok || !j.ok) {
-        // the server wants a verified email: send a code
-        if (typeof j.error === "string" && j.error.startsWith("Let's confirm")) { proof.current = ""; setStep("email"); return void sendCode(a.email); }
+        // the server's spam check turned the email down: ask for it again
+        if (res.status === 400 && /email|inbox|mail server|placeholder|Did you mean/i.test(j.error ?? "")) { setError(j.error); ask("email", ["Let's fix the email."]); return; }
         setError(j.error || "Something went wrong. Could you try again?"); setStep("review"); return;
       }
       say([
@@ -512,7 +479,7 @@ export function CoffeeBot() {
 
   const modeLabel = MODES.find((m) => m.id === a.mode)?.label;
   const whenLabel = a.mode === "email" || a.day === "flexible" ? "Flexible, Vishnu will suggest times" : a.day ? `${dayLabel(a.day)}, ${PARTS.find((p) => p.id === a.part)?.label.toLowerCase() ?? ""}` : "";
-  const textStep = step === "name" || step === "topic" || step === "email" || step === "phone" || step === "city" || step === "code";
+  const textStep = step === "name" || step === "topic" || step === "email" || step === "phone" || step === "city";
   /** a way back from every question after the first */
   const canBack = !typing && !busy && trail.current.length > 1 && !["review", "edit", "sending", "done"].includes(step);
   const placeholder: Partial<Record<Step, string>> = {
@@ -521,7 +488,6 @@ export function CoffeeBot() {
     email: "you@company.com",
     phone: "+44 20 7946 0000",
     city: "e.g. Kochi, Bengaluru, Dubai",
-    code: "6-digit code",
   };
 
   return (
@@ -598,12 +564,6 @@ export function CoffeeBot() {
                     <button type="button" onClick={() => { me("Video call instead"); setInput(""); setError(""); pickMode("video", ["No problem."]); }}>Video call instead</button>
                   </>
                 )}
-                {step === "code" && (
-                  <>
-                    <button type="button" onClick={() => { setError(""); void sendCode(a.email); }}>Send a new code</button>
-                    <button type="button" onClick={() => { me("Use a different email"); setError(""); proof.current = ""; ask("email", ["Sure."]); }}>Different email</button>
-                  </>
-                )}
               </div>
             )}
             {step === "done" && !typing && <button type="button" className={s.link} onClick={restart}>Set up another chat</button>}
@@ -627,8 +587,8 @@ export function CoffeeBot() {
                   ref={field as React.RefObject<HTMLInputElement>}
                   value={input} disabled={typing || busy}
                   type={step === "email" ? "email" : step === "phone" ? "tel" : "text"}
-                  inputMode={step === "phone" ? "tel" : step === "code" ? "numeric" : undefined}
-                  autoComplete={step === "email" ? "email" : step === "phone" ? "tel" : step === "city" ? "address-level2" : step === "code" ? "one-time-code" : "given-name"}
+                  inputMode={step === "phone" ? "tel" : undefined}
+                  autoComplete={step === "email" ? "email" : step === "phone" ? "tel" : step === "city" ? "address-level2" : "given-name"}
                   maxLength={step === "email" ? 120 : 80}
                   placeholder={placeholder[step]}
                   onChange={(e) => setInput(e.target.value)}
