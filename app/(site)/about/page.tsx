@@ -160,16 +160,17 @@ export default function AboutPage() {
             On the road.
           </h2>
         </header>
-        <div className={s.photoRow} data-reveal style={{ gridTemplateColumns: "1fr", maxWidth: "26rem" }}>
-          <figure>
-            <Image
-              src="/images/photos/lens-motorcycle-hills.jpg"
-              alt="Vishnu on his motorcycle, hills behind him."
-              width={683}
-              height={911}
-              sizes="(max-width: 640px) 90vw, 26rem"
-            />
-          </figure>
+        <div className={`${s.photoRow} ${s.rideRow}`} data-reveal data-no-parallax>
+          {[
+            { src: "/images/photos/lens-motorcycle-hills.jpg", alt: "Vishnu on his motorcycle, hills behind him.", w: 683, h: 911 },
+            { src: "/images/photos/ride-vstrom-rain.jpg", alt: "Vishnu in his riding gear beside his yellow V-Strom, on a misty, rain-wet hill road.", w: 900, h: 1200 },
+            { src: "/images/photos/ride-highway-hills.jpg", alt: "Riding down an empty highway towards the hills, early morning sun.", w: 332, h: 555 },
+            { src: "/images/photos/ride-group-coconut.jpg", alt: "Vishnu on the V-Strom with friends riding behind, coconut palms along the road.", w: 331, h: 556 },
+          ].map((p) => (
+            <figure key={p.src}>
+              <Image src={p.src} alt={p.alt} width={p.w} height={p.h} sizes="(max-width: 640px) 45vw, 18rem" />
+            </figure>
+          ))}
         </div>
       </section>
     </>

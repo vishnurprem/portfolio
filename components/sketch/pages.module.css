@@ -1515,6 +1515,18 @@
     grid-template-columns: 1fr;
   }
 }
+/* About, on the road: four rides in one row, all cropped to the same tall frame */
+.rideRow {
+  grid-template-columns: repeat(4, 1fr);
+}
+.rideRow img {
+  aspect-ratio: 3 / 4;
+}
+@media (max-width: 760px) {
+  .rideRow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
 
 /* ---- Contact ------------------------------------------------------------------------------------------ */
 .contactBig {
