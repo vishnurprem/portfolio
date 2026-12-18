@@ -24,7 +24,16 @@ const MODES = [
   { id: "video", label: "Video call", reply: "Perfect. He'll send you a Google Meet link with the invite." },
   { id: "phone", label: "Phone call", reply: "A good old phone call. Nice." },
   { id: "in-person", label: "Meet in person", reply: "A real cup, even better." },
+  { id: "email", label: "Just email first", reply: "Easy. He'll write to you first and you can take it from there." },
 ] as const;
+/** typed words that mean "actually, let's do it this way": they switch the meeting type from any step */
+const SWITCH: { id: (typeof MODES)[number]["id"]; re: RegExp }[] = [
+  { id: "email", re: /\b(e-?mail|mail me|by mail|write to me|text me)\b/i },
+  { id: "video", re: /\b(video|zoom|google meet|meet link|teams|online)\b/i },
+  { id: "phone", re: /\b(phone|call me|ring me|whats ?app)\b/i },
+  { id: "in-person", re: /\b(in[ -]person|meet up|meet in person|face to face|coffee shop)\b/i },
+];
+const BACK = /^\s*(back|go back|undo|wait|oops|wrong|change( (it|that|this|my answer))?|edit)\b/i;
 const PARTS = [
   { id: "morning", label: "Morning", hour: 10 },
   { id: "afternoon", label: "Afternoon", hour: 14 },
@@ -32,7 +41,17 @@ const PARTS = [
   { id: "any", label: "Any time that day", hour: 12 },
 ] as const;
 
-type Step = "name" | "who" | "topic" | "mode" | "phone" | "city" | "day" | "part" | "email" | "review" | "sending" | "done";
+type Step = "name" | "who" | "topic" | "mode" | "phone" | "city" | "day" | "part" | "email" | "code" | "review" | "edit" | "sending" | "done";
+/** keeps a verified email on this browser so a returning visitor isn't asked for a code again */
+const PROOF_KEY = "vrp-brewbot-email-v1";
+/** what to edit from the summary, and the step that asks it */
+const EDITS: { label: string; step: Step }[] = [
+  { label: "Name", step: "name" },
+  { label: "What it's about", step: "topic" },
+  { label: "How we meet", step: "mode" },
+  { label: "When", step: "day" },
+  { label: "Email", step: "email" },
+];
 type Msg = { from: "bot" | "me"; text: string };
 type Answers = { name: string; who: string; topic: string; mode: string; phone: string; city: string; day: string; part: string; email: string };
 
@@ -74,7 +93,14 @@ export function CoffeeBot() {
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const timers = useRef<number[]>([]);
-  const tz = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
+  /** the steps answered so far, for "back" */
+  const trail = useRef<Step[]>([]);
+  /** true while fixing one answer from the summary: once it's answered, back to the summary */
+  const editing = useRef(false);
+  /** signed proof that a.email was verified (from /api/coffee/verify) */
+  const proof = useRef("");
+  const [busy, setBusy] = useState(false);
+  const tz =typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
   const sameZone = tz === "Asia/Kolkata" || tz === "Asia/Calcutta";
 
   // a small "Coffee?" bubble, once per visit, until the bot is opened
@@ -268,7 +294,7 @@ export function CoffeeBot() {
     try { sessionStorage.setItem("vrp-coffee-opened", "1"); } catch {}
     if (!greeted.current) {
       greeted.current = true;
-      say(["Hi! I'm Brewbot ☕", "I help people grab a coffee chat with Vishnu, online or in person. It takes about a minute.", "What's your name?"]);
+      ask("name", ["Hi! I'm Brewbot ☕", "I help people grab a coffee chat with Vishnu, online or in person. It takes about a minute."]);
     }
     if (!token.current) fetch("/api/coffee").then((r) => r.json()).then((j) => (token.current = j.token)).catch(() => {});
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
@@ -295,63 +321,158 @@ export function CoffeeBot() {
   const me = (text: string) => setMsgs((m) => [...m, { from: "me", text }]);
   const set = (patch: Partial<Answers>) => setA((x) => ({ ...x, ...patch }));
 
-  const askWhen = (lead: string[]) =>
-    say([
-      ...lead,
-      sameZone
+  /** the question for each step; `lead` is what Brewbot says first */
+  function ask(next: Step, lead: string[] = []) {
+    if (trail.current[trail.current.length - 1] !== next) trail.current.push(next);
+    const q: Partial<Record<Step, string>> = {
+      name: "What's your name?",
+      who: "And what brings you here?",
+      topic: "What would you like to talk about? A line or two is plenty, it just helps him come prepared.",
+      mode: "How would you like to meet?",
+      phone: "What number should he call? Please add your country code.",
+      city: "Vishnu lives in Kerala, India. Which city are you in? If you're close by, or he's ever in your part of the world, he'd love to meet.",
+      day: sameZone
         ? "When would suit you? Pick a day."
         : `When suits you? Pick a day on your calendar. It's ${vishnuNow()} for Vishnu in India right now, and he's happy to work around your time zone.`,
-    ], "day");
+      part: sameZone ? "Which part of the day?" : "Which part of your day works best?",
+      email: "Last thing: what's your email? He'll confirm everything there.",
+    };
+    say([...lead, ...(q[next] ? [q[next]!] : [])], next);
+  }
+  /** move on; while fixing one answer from the summary, go straight back to it (unless this answer needs a follow-up) */
+  function next(step: Step, lead: string[] = []) {
+    if (editing.current && !["phone", "city", "part", "code"].includes(step)) {
+      editing.current = false;
+      return say([...lead, "Updated. Here's your summary again."], "review");
+    }
+    ask(step, lead);
+  }
+  /** "back": re-ask the previous question */
+  function back() {
+    timers.current.forEach(clearTimeout);
+    setTyping(false); setError(""); setInput("");
+    trail.current.pop();
+    const prev = trail.current.pop() ?? "name";
+    ask(prev, ["Sure, let's go back a step."]);
+  }
+  /** set how they'd like to meet, then ask what that needs */
+  function pickMode(id: string, lead: string[] = []) {
+    const m = MODES.find((x) => x.id === id)!;
+    set({ mode: m.id });
+    if (m.id === "phone") return next("phone", [...lead, m.reply]);
+    if (m.id === "in-person") return next("city", [...lead, m.reply]);
+    if (m.id === "email") { set({ day: "flexible", part: "any" }); return next(a.email ? "review" : "email", [...lead, m.reply]); }
+    return next("day", [...lead, m.reply]);
+  }
+
+  /** step 1 of the email check: send a code (or skip it if this browser already verified the address) */
+  async function sendCode(email: string) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PROOF_KEY) || "{}") as { email?: string; proof?: string };
+      if (saved.email === email.toLowerCase() && saved.proof) { proof.current = saved.proof; editing.current = false; return say(["You're already verified on this browser. Here's a quick summary. Does it look right?"], "review"); }
+    } catch {}
+    setBusy(true);
+    try {
+      const res = await fetch("/api/coffee/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name: a.name }) });
+      const j = await res.json().catch(() => ({}));
+      if (res.status === 503) { editing.current = false; return say(["Here's a quick summary. Does it look right?"], "review"); } // no email check on this server
+      if (!res.ok || !j.ok) { setError(j.error || "I couldn't send the code. Could you try again?"); return setStep("email"); }
+      if (trail.current[trail.current.length - 1] !== "code") trail.current.push("code");
+      say([
+        `I've sent a 6-digit code to ${email}.`,
+        j.dev ? "(Dev mode: it's in the server log.)" : "Type it here so I know it's really you. Check spam if it isn't there in a minute.",
+      ], "code");
+    } catch {
+      setError("I couldn't reach the server. Check your connection and try again?"); setStep("email");
+    } finally { setBusy(false); }
+  }
+  /** step 2: check the code; the proof goes with the request */
+  async function checkCode(code: string) {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/coffee/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: a.email, code }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) return setError(j.error || "That code didn't work. Try again?");
+      proof.current = j.proof;
+      try { localStorage.setItem(PROOF_KEY, JSON.stringify({ email: a.email.toLowerCase(), proof: j.proof })); } catch {}
+      me("••••••"); setInput(""); editing.current = false;
+      say(["Thanks, you're verified ✓", "Here's a quick summary. Does it look right?"], "review");
+    } catch {
+      setError("I couldn't reach the server. Check your connection and try again?");
+    } finally { setBusy(false); }
+  }
 
   function answer(value: string) {
     setError("");
     const v = value.trim();
+    if (!v) return;
+    // "back", "change that", "oops"... from any typed step
+    if (step !== "topic" && BACK.test(v)) { me(v); return back(); }
+    // "email please", "video instead"... switches how they'd like to meet, wherever they are
+    if (["phone", "city", "email", "code"].includes(step) && !EMAIL.test(v) && !/^\d{6}$/.test(v)) {
+      const sw = SWITCH.find((x) => x.re.test(v));
+      if (sw && sw.id !== a.mode && !(step === "email" && sw.id === "email")) {
+        me(v); setInput("");
+        const as = { email: "email", video: "a video call", phone: "a phone call", "in-person": "in person" }[sw.id];
+        return pickMode(sw.id, [`No problem, let's do ${as} instead.`]);
+      }
+    }
     switch (step) {
       case "name": {
         if (v.length < 2) return setError("Just a first name is perfect.");
         const name = v.slice(0, 80);
         me(name); set({ name }); setInput("");
-        return say([`Lovely to meet you, ${first(name)}!`, "And what brings you here?"], "who");
+        return next("who", [`Lovely to meet you, ${first(name)}!`]);
       }
       case "who":
         me(v); set({ who: v });
-        return say([WHO_REPLY[v] ?? "Nice.", "What would you like to talk about? A line or two is plenty, it just helps him come prepared."], "topic");
+        return next("topic", [WHO_REPLY[v] ?? "Nice."]);
       case "topic":
         if (v.length < 8) return setError("Just a little more? Even one sentence helps.");
         me(v); set({ topic: v.slice(0, 1500) }); setInput("");
-        return say(["That sounds like a good conversation.", "How would you like to meet?"], "mode");
+        return next("mode", ["That sounds like a good conversation."]);
       case "mode": {
-        const m = MODES.find((x) => x.id === v)!;
-        me(m.label); set({ mode: m.id });
-        if (m.id === "phone") return say([m.reply, "What number should he call? Please add your country code."], "phone");
-        if (m.id === "in-person") return say([m.reply, "Vishnu lives in Kerala, India. Which city are you in? If you're close by, or he's ever in your part of the world, he'd love to meet."], "city");
-        return askWhen([m.reply]);
+        me(MODES.find((x) => x.id === v)!.label);
+        return pickMode(v);
       }
       case "phone":
-        if (!PHONE.test(v)) return setError("That number looks a little off. Try with the country code, like +44 20 7946 0000.");
+        if (!PHONE.test(v)) return setError("That number looks a little off. Try with the country code, like +44 20 7946 0000. Or type “email instead” or “back”.");
         me(v); set({ phone: v }); setInput("");
-        return askWhen(["Got it."]);
+        return next("day", ["Got it."]);
       case "city":
         if (v.length < 2) return setError("Just the city is fine.");
         me(v); set({ city: v.slice(0, 80) }); setInput("");
-        return askWhen([`${v.split(",")[0]}, noted.`]);
+        return next("day", [`${v.split(",")[0]}, noted.`]);
       case "day":
         if (v === "flexible") {
           me("I'm flexible"); set({ day: "flexible", part: "any" });
-          return say(["Easy-going. Vishnu will suggest a few times that work in your time zone.", "Last thing: where should he reach you?"], "email");
+          return next("email", ["Easy-going. Vishnu will suggest a few times that work in your time zone."]);
         }
         me(dayLabel(v)); set({ day: v });
-        return say([sameZone ? "Which part of the day?" : "Which part of your day works best?"], "part");
+        return next("part");
       case "part": {
         const p = PARTS.find((x) => x.id === v)!;
         me(p.label); set({ part: p.id });
-        return say(["Great. Vishnu will confirm an exact time by email.", "Last thing: what's your email?"], "email");
+        return next("email", ["Great. Vishnu will confirm an exact time by email."]);
       }
       case "email":
         if (!EMAIL.test(v)) return setError("Hmm, that email doesn't look quite right.");
         me(v); set({ email: v }); setInput("");
-        return say(["All set. Here's a quick summary. Does it look right?"], "review");
+        if (proof.current && v.toLowerCase() !== a.email.toLowerCase()) proof.current = "";
+        return void sendCode(v);
+      case "code":
+        if (!/^\d{6}$/.test(v)) return setError("The code is 6 digits.");
+        return void checkCode(v);
     }
+  }
+
+  /** from the summary: pick one answer to fix */
+  function edit(target: Step) {
+    setError("");
+    if (target === "review") return restart();
+    me(EDITS.find((e) => e.step === target)?.label ?? "Something else");
+    editing.current = true;
+    ask(target, ["Sure."]);
   }
 
   async function book() {
@@ -362,13 +483,19 @@ export function CoffeeBot() {
       const res = await fetch("/api/coffee", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...a, start, tz, token: token.current, website: hp.current?.value ?? "" }),
+        body: JSON.stringify({ ...a, start, tz, token: token.current, proof: proof.current, website: hp.current?.value ?? "" }),
       });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) { setError(j.error || "Something went wrong. Could you try again?"); setStep("review"); return; }
+      if (!res.ok || !j.ok) {
+        // the server wants a verified email: send a code
+        if (typeof j.error === "string" && j.error.startsWith("Let's confirm")) { proof.current = ""; setStep("email"); return void sendCode(a.email); }
+        setError(j.error || "Something went wrong. Could you try again?"); setStep("review"); return;
+      }
       say([
         `Done! Your request is with Vishnu, ${first(a.name)}.`,
-        `He'll write to ${a.email}, usually within a day, to settle the time${a.mode === "video" ? " and send a meeting link" : ""}.`,
+        a.mode === "email"
+          ? `He'll write to ${a.email}, usually within a day.`
+          : `He'll write to ${a.email}, usually within a day, to settle the time${a.mode === "video" ? " and send a meeting link" : ""}.`,
         "Thanks for stopping by. Talk soon! ☕",
       ], "done");
     } catch {
@@ -378,19 +505,23 @@ export function CoffeeBot() {
 
   function restart() {
     timers.current.forEach(clearTimeout);
-    setMsgs([]); setA(empty); setInput(""); setError(""); setStep("name");
-    say(["No problem, let's start fresh.", "What's your name?"]);
+    setMsgs([]); setA(empty); setInput(""); setError(""); setTyping(false);
+    trail.current = []; editing.current = false;
+    ask("name", ["No problem, let's start fresh."]);
   }
 
   const modeLabel = MODES.find((m) => m.id === a.mode)?.label;
-  const whenLabel = a.day === "flexible" ? "Flexible, Vishnu will suggest times" : a.day ? `${dayLabel(a.day)}, ${PARTS.find((p) => p.id === a.part)?.label.toLowerCase() ?? ""}` : "";
-  const textStep = step === "name" || step === "topic" || step === "email" || step === "phone" || step === "city";
+  const whenLabel = a.mode === "email" || a.day === "flexible" ? "Flexible, Vishnu will suggest times" : a.day ? `${dayLabel(a.day)}, ${PARTS.find((p) => p.id === a.part)?.label.toLowerCase() ?? ""}` : "";
+  const textStep = step === "name" || step === "topic" || step === "email" || step === "phone" || step === "city" || step === "code";
+  /** a way back from every question after the first */
+  const canBack = !typing && !busy && trail.current.length > 1 && !["review", "edit", "sending", "done"].includes(step);
   const placeholder: Partial<Record<Step, string>> = {
     name: "Your name",
     topic: "e.g. I'm building a fintech app and would love feedback on onboarding",
     email: "you@company.com",
     phone: "+44 20 7946 0000",
     city: "e.g. Kochi, Bengaluru, Dubai",
+    code: "6-digit code",
   };
 
   return (
@@ -449,8 +580,30 @@ export function CoffeeBot() {
                   <button type="button" className={s.primary} onClick={book} disabled={step === "sending"}>
                     {step === "sending" ? "Sending…" : "Send to Vishnu ▸"}
                   </button>
-                  <button type="button" className={s.link} onClick={restart} disabled={step === "sending"}>Change something</button>
+                  <button type="button" className={s.link} onClick={() => { me("Change something"); say(["Sure. What would you like to change?"], "edit"); }} disabled={step === "sending"}>Change something</button>
                 </div>
+              </div>
+            )}
+            {!typing && step === "edit" && (
+              <Chips items={[...EDITS.map((e) => e.label), "Start over"]} values={[...EDITS.map((e) => e.step), "review"]} onPick={(v) => edit(v as Step)} />
+            )}
+
+            {/* never stuck: a way back, another way to meet, or a new code */}
+            {canBack && (
+              <div className={s.quick}>
+                <button type="button" onClick={() => { me("Back"); back(); }}>← Back</button>
+                {(step === "phone" || step === "city") && (
+                  <>
+                    <button type="button" onClick={() => { me("Email instead"); setInput(""); setError(""); pickMode("email", ["No problem."]); }}>Email instead</button>
+                    <button type="button" onClick={() => { me("Video call instead"); setInput(""); setError(""); pickMode("video", ["No problem."]); }}>Video call instead</button>
+                  </>
+                )}
+                {step === "code" && (
+                  <>
+                    <button type="button" onClick={() => { setError(""); void sendCode(a.email); }}>Send a new code</button>
+                    <button type="button" onClick={() => { me("Use a different email"); setError(""); proof.current = ""; ask("email", ["Sure."]); }}>Different email</button>
+                  </>
+                )}
               </div>
             )}
             {step === "done" && !typing && <button type="button" className={s.link} onClick={restart}>Set up another chat</button>}
@@ -472,17 +625,17 @@ export function CoffeeBot() {
               ) : (
                 <input
                   ref={field as React.RefObject<HTMLInputElement>}
-                  value={input} disabled={typing}
+                  value={input} disabled={typing || busy}
                   type={step === "email" ? "email" : step === "phone" ? "tel" : "text"}
-                  inputMode={step === "phone" ? "tel" : undefined}
-                  autoComplete={step === "email" ? "email" : step === "phone" ? "tel" : step === "city" ? "address-level2" : "given-name"}
+                  inputMode={step === "phone" ? "tel" : step === "code" ? "numeric" : undefined}
+                  autoComplete={step === "email" ? "email" : step === "phone" ? "tel" : step === "city" ? "address-level2" : step === "code" ? "one-time-code" : "given-name"}
                   maxLength={step === "email" ? 120 : 80}
                   placeholder={placeholder[step]}
                   onChange={(e) => setInput(e.target.value)}
                   aria-label={placeholder[step]}
                 />
               )}
-              <button type="submit" className={s.send} disabled={typing || !input.trim()} aria-label="Send">▸</button>
+              <button type="submit" className={s.send} disabled={typing || busy || !input.trim()} aria-label="Send">{busy ? "…" : "▸"}</button>
             </form>
           )}
           <input ref={hp} className={s.hp} tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" />

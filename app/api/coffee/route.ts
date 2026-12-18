@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { esc, resendKey, sendMail } from "@/lib/mail";
+import { redisConfigured } from "@/lib/redis";
+import { normEmail, proofMatches } from "@/lib/scores";
 
 /**
  * "Coffee with Vishnu": the booking bot posts a 1:1 request here.
@@ -49,7 +51,7 @@ function rateLimited(ip: string) {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^\+?[\d\s().-]{7,20}$/;
 const WHO = ["Founder", "Hiring", "Fellow designer", "Student", "Just saying hi", "Something else"];
-const MODES: Record<string, string> = { video: "Video call", phone: "Phone call", "in-person": "Meet in person" };
+const MODES: Record<string, string> = { video: "Video call", phone: "Phone call", "in-person": "Meet in person", email: "Email first" };
 const PARTS: Record<string, string> = { morning: "morning", afternoon: "afternoon", evening: "evening", any: "any time" };
 const fail = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
 
@@ -84,6 +86,8 @@ export async function POST(req: NextRequest) {
 
   if (name.length < 2) return fail(400, "I didn't quite catch your name.");
   if (!EMAIL.test(email)) return fail(400, "That email doesn't look quite right.");
+  // the email has to be verified with Brewbot's code (/api/coffee/verify) before the request goes out
+  if (redisConfigured() && !proofMatches(normEmail(email), String(body.proof ?? ""))) return fail(400, "Let's confirm your email first. I'll send you a code.");
   if (!WHO.includes(who)) return fail(400, "Tell me a little about who you are first.");
   if (topic.length < 8) return fail(400, "Tell me a bit about what you'd like to talk about.");
   if ((topic.match(/https?:\/\/|www\./gi) || []).length > 2) return fail(400, "Two links at most, please.");
@@ -97,7 +101,7 @@ export async function POST(req: NextRequest) {
   if (rateLimited(ip)) return fail(429, "You've sent a few already. Vishnu will be in touch soon!");
   if (!resendKey()) return fail(503, "I can't send messages right now. Please use the contact page instead.");
 
-  const how = mode === "phone" ? `Phone call, ${phone}` : mode === "in-person" ? `In person, ${city}` : "Video call (send a Meet link)";
+  const how = mode === "phone" ? `Phone call, ${phone}` : mode === "in-person" ? `In person, ${city}` : mode === "email" ? "Email first (they'd like to start over email)" : "Video call (send a Meet link)";
   const theirWhen = flexible ? "Flexible, suggest a few times" : `${day(dayIso)}, ${PARTS[part]} (their time, ${tz})`;
   const start = new Date(str("start", 40));
   const hasStart = !flexible && Number.isFinite(start.getTime());

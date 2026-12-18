@@ -39,7 +39,7 @@ const PIXEL = "'Press Start 2P','Courier New',Courier,monospace";
 const SANS = "Arial,Helvetica,sans-serif";
 const Y = "#ffd43b", INK = "#0b0b0b", PINK = "#ff4fa3", CYAN = "#00e5ff";
 
-function shell(opts: { preheader: string; kicker: string; body: string; footer: string }) {
+function shell(opts: { preheader: string; kicker: string; body: string; footer: string; tag?: string }) {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -57,7 +57,7 @@ function shell(opts: { preheader: string; kicker: string; body: string; footer: 
         <td valign="middle"><a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/images/brand/email-logo.png" width="96" height="71" alt="Vishnu R Prem" style="display:block;border:0;outline:none;width:96px;height:71px;"></a></td>
         <td valign="middle" align="right">
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin-left:auto;">
-            <tr><td align="right"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${Y};padding:8px 10px;font-family:${PIXEL};font-size:10px;font-weight:bold;letter-spacing:1px;color:${INK};text-transform:uppercase;white-space:nowrap;">Don&rsquo;t Pull Me</td></tr></table></td></tr>
+            <tr><td align="right"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${Y};padding:8px 10px;font-family:${PIXEL};font-size:10px;font-weight:bold;letter-spacing:1px;color:${INK};text-transform:uppercase;white-space:nowrap;">${opts.tag ?? "Don&rsquo;t Pull Me"}</td></tr></table></td></tr>
             <tr><td align="right" style="padding-top:9px;font-family:${PIXEL};font-size:9px;letter-spacing:1px;color:${Y};text-transform:uppercase;white-space:nowrap;">${opts.kicker}</td></tr>
           </table>
         </td>
@@ -83,15 +83,16 @@ const button = (label: string, href: string) =>
   </td></tr></table>`;
 
 /** sign-off: my sketched face, name and site, then why they got this */
-const footer = `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+const signoff = (thanks: string, why: string) => `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
   <td valign="middle" style="padding-right:14px;"><img src="${SITE}/images/brand/email-face.png" width="56" height="56" alt="" style="display:block;border:0;width:56px;height:56px;border-radius:50%;"></td>
   <td valign="middle" style="font-family:${SANS};font-size:13px;line-height:1.5;color:#cfcfcf;">
-    Thanks for pulling my strings.<br>
+    ${thanks}<br>
     <strong style="color:#fdfdfb;">Vishnu R Prem</strong> &middot; Product Design Lead<br>
     <a href="${SITE}" style="color:${Y};text-decoration:underline;">vishnurprem.com</a>
   </td>
 </tr></table>
-<p style="margin:16px 0 0;font-family:${SANS};font-size:11px;line-height:1.6;color:#7a7a7a;">You got this because you saved a score in Don&rsquo;t Pull Me on my portfolio. Only your name is shown on the leaderboard.</p>`;
+<p style="margin:16px 0 0;font-family:${SANS};font-size:11px;line-height:1.6;color:#7a7a7a;">${why}</p>`;
+const footer = signoff("Thanks for pulling my strings.", "You got this because you saved a score in Don&rsquo;t Pull Me on my portfolio. Only your name is shown on the leaderboard.");
 
 /** the verification code, before a score is saved */
 export function codeEmail(name: string, code: string) {
@@ -139,5 +140,29 @@ export function scoreEmail(name: string, score: number, best: number, rank: numb
     subject,
     text: `Hey ${name},\n\n${top10 ? `New high score! You're #${rank} on the Don't Pull Me leaderboard.` : `You scored ${s} points in Don't Pull Me.`}\nScore: ${s} · Best: ${b} · Rank: #${rank}\n\nPlay again: ${SITE}/#play\n\nThanks for pulling my strings.\nVishnu R Prem\n${SITE}\n`,
     html: shell({ preheader: top10 ? `You're #${rank} on the leaderboard with ${s}` : `You scored ${s}`, kicker: top10 ? "&#9733; High score &#9733;" : "Game over", body, footer }),
+  };
+}
+
+/** Brewbot's code: confirms the email before a coffee request reaches Vishnu */
+export function coffeeCodeEmail(name: string, code: string) {
+  const n = esc(name || "there");
+  const digits = code.split("").map((d) =>
+    `<td style="padding:0 3px;"><div style="width:40px;height:52px;line-height:52px;text-align:center;background:#1c1c1f;border:3px solid ${Y};font-family:${PIXEL};font-size:22px;color:#fff;">${d}</div></td>`,
+  ).join("");
+  const body = `
+    <p style="margin:0 0 6px;font-family:${PIXEL};font-size:10px;color:${PINK};text-transform:uppercase;letter-spacing:1px;">Hi ${n} &#9749;</p>
+    <h1 style="margin:0 0 18px;font-family:${PIXEL};font-size:18px;line-height:1.5;color:#fff;font-weight:normal;">Your Brewbot<br>code</h1>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr>${digits}</tr></table>
+    <p style="margin:0 0 22px;font-family:${SANS};font-size:15px;line-height:1.6;color:#cfcfcf;">Type this into the Brewbot chat to send your coffee chat request to Vishnu. It works for 15 minutes. If you didn&rsquo;t ask for it, just ignore this email.</p>`;
+  return {
+    subject: `${code} is your Brewbot code`,
+    text: `Hi ${name || "there"},\n\nYour Brewbot code is ${code}\n\nType it into the chat to send your coffee chat request. It works for 15 minutes. If you didn't ask for it, ignore this email.\n\nVishnu R Prem\n${SITE}\n`,
+    html: shell({
+      preheader: `Your code is ${code}`,
+      tag: "Coffee with Vishnu",
+      kicker: "Verify your email",
+      body,
+      footer: signoff("Talk soon.", "You got this because someone asked Brewbot for a coffee chat on vishnurprem.com with this address."),
+    }),
   };
 }

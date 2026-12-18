@@ -100,6 +100,12 @@
 .chip:active { transform: translate(2px, 2px); box-shadow: none; }
 .chip:focus-visible, .send:focus-visible, .primary:focus-visible, .link:focus-visible, .close:focus-visible { outline: 2px solid #0b0b0b; outline-offset: 2px; }
 
+/* small escape hatches under a question: back, another way to meet, a new code */
+.quick { align-self: flex-start; display: flex; flex-wrap: wrap; gap: .35rem .9rem; animation: in .25s ease-out both; }
+.quick button { padding: .15rem 0; border: 0; background: none; color: #555; font: inherit; font-size: .8rem; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+.quick button:hover { color: #0b0b0b; }
+.quick button:focus-visible { outline: 2px solid #0b0b0b; outline-offset: 2px; }
+
 .ticket { align-self: stretch; margin-top: .3rem; padding: .9rem; background: #0b0b0b; color: #fff; border: 2px dashed #ffd43b; animation: in .3s ease-out both; }
 .ticketHead { font-family: var(--ff-pixel), monospace; font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; color: #ffd43b; }
 .ticket dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; margin: .7rem 0 .9rem; font-size: .85rem; }
