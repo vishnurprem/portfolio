@@ -16,7 +16,7 @@ const sans = Inter({ subsets: ["latin"], variable: "--ff-inter", display: "swap"
 
 /** search results: Google shows about 155 characters */
 const description =
-  "Product design lead from Kerala, India. 12+ years in product, brand and motion. I take messy problems, build something the team can try, and help it ship.";
+  "Vishnu R Prem is a Product Design Lead from Kerala, India with 12+ years in product, brand and motion. Case studies in logistics, social audio and B2B AI.";
 /** share cards: most platforms cut at about 125 characters; this is the LinkedIn cover's line */
 const shareDescription = "I design products. I build what I imagine. 12+ years in product, brand and motion, from Kerala, India.";
 
