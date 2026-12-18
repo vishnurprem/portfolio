@@ -35,7 +35,7 @@ export const testimonials: Testimonial[] = [
     initials: "KD",
     tone: "yellow",
     pull: "a real team player who I’m confident will add value wherever he goes next",
-    look: "note",
+    look: "oz",
   },
   {
     quote:

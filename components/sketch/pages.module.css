@@ -2065,7 +2065,10 @@
   background: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px);
 }
 .testimonials li[data-look="oz"] .tMark { color: #2a2a2a; }
-.testimonials li[data-look="oz"] .tPull { font-size: clamp(2.2rem, 3.8vw, 3.2rem); }
+.testimonials li[data-look="oz"]:nth-child(odd) { rotate: -0.8deg; }
+.testimonials:has(li[data-look="oz"]) { align-items: stretch; }
+.testimonials li[data-look="oz"] { justify-content: flex-start; }
+.testimonials li[data-look="oz"] .tWho { margin-top: auto; }
 .testimonials li[data-look="oz"] .tPull span {
   background: linear-gradient(90deg, #ff4fa3, #ffd43b 30%, #4ade80 55%, #00e5ff 80%, #7b2cff) 100% 0 / 0% 100% no-repeat, #8a8a8a;
   -webkit-background-clip: text;
