@@ -1194,8 +1194,8 @@
   scroll-margin-top: calc(var(--bz) + 5rem);
   min-width: 0;
 }
-.section > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto):not(.protoRow):not([data-wide]),
-:global(.deepBody) > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto):not(.protoRow):not([data-wide]) {
+.section > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto):not(.protoRow):not([data-wide]):not(dialog),
+:global(.deepBody) > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto):not(.protoRow):not([data-wide]):not(dialog) {
   max-width: 46rem;
 }
 .section + .section {
@@ -1714,7 +1714,7 @@
 .projectBody {
   max-width: 60rem;
 }
-.projectBody > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto) {
+.projectBody > :not(.figure):not(.figurePairWrap):not(.phones):not(.proto):not(dialog) {
   max-width: 46rem;
 }
 .original {

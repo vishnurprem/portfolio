@@ -508,10 +508,16 @@
   }
 }
 
+/* sized to sit inside the CRT screen, never under its bezel */
 .dialog {
-  width: min(96vw, 1600px);
-  max-width: none;
-  max-height: 94vh;
+  --dlg-h: calc(100dvh - var(--bz, 0px) * 2 - 2rem);
+  position: fixed;
+  inset: 0;
+  margin: auto; /* the global reset zeroes margins, which pinned the dialog top-left */
+  width: fit-content;
+  height: fit-content;
+  max-width: min(calc(100vw - var(--bz, 0px) * 2 - 2rem), 1600px);
+  max-height: var(--dlg-h);
   padding: 0;
   border: 0;
   border-radius: 12px;
@@ -551,14 +557,27 @@
   background: var(--accent);
 }
 .dialogBody {
-  max-height: calc(94vh - 62px);
+  display: flex;
+  justify-content: center;
+  max-height: calc(var(--dlg-h) - 62px);
   overflow: auto;
   background: #f2f2ee;
 }
+/* the whole image is always visible: shrink to fit the height or the width, whichever runs out first */
 .dialogBody img {
   display: block;
-  width: 100%;
+  width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: calc(var(--dlg-h) - 62px);
+  object-fit: contain;
+}
+/* videos have no natural size, so a video dialog gets one: as wide as fits, but short enough for 16:9 */
+.dialog:has(.dialogVideo) {
+  width: min(calc(100vw - var(--bz, 0px) * 2 - 2rem), 1600px, calc((var(--dlg-h) - 62px) * 16 / 9));
+}
+.dialogBody:has(.dialogVideo) {
+  display: block;
 }
 .dialogVideo {
   position: relative;

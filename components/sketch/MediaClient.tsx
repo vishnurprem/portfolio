@@ -39,7 +39,7 @@ function useDialog() {
 
 function Dialog({ d, label, children }: { d: ReturnType<typeof useDialog>; label: string; children: ReactNode }) {
   return (
-    <dialog ref={d.ref} className={c.dialog} aria-label={label} onClick={d.onBackdrop}>
+    <dialog ref={d.ref} className={c.dialog} aria-label={label} onClick={d.onBackdrop} data-no-parallax>
       <div className={c.dialogBar}>
         <p>{label}</p>
         <button type="button" className={c.dialogClose} onClick={d.close} autoFocus>

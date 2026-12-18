@@ -13,9 +13,6 @@ export function StoryModeLink({ size = "md" }: { size?: "md" | "lg" }) {
       </span>
       <span className={s.text}>
         <span className={s.label}>Story Mode</span>
-        <span className={s.sub} aria-hidden="true">
-          press start <span className={s.caret}>▶</span>
-        </span>
       </span>
     </Link>
   );
