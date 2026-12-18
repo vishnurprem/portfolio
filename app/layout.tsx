@@ -18,7 +18,7 @@ const sans = Inter({ subsets: ["latin"], variable: "--ff-inter", display: "swap"
 const description =
   "Product design lead from Kerala, India. 12+ years in product, brand and motion. I take messy problems, build something the team can try, and help it ship.";
 /** share cards: most platforms cut at about 125 characters; this is the LinkedIn cover's line */
-const shareDescription = "I design products from scratch to use. 12+ years in product, brand and motion, from Kerala, India.";
+const shareDescription = "I design products. I build what I imagine. 12+ years in product, brand and motion, from Kerala, India.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
