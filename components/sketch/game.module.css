@@ -168,8 +168,12 @@
 .dialog .panel button.linkButton:disabled { opacity: .5; cursor: default; }
 /* five rules now: they wrap on narrow panels */
 .rules { grid-template-columns: repeat(5, 1fr); row-gap: 1rem; }
-.rules li { align-content: start; text-align: center; padding: 0 .2rem; }
-.rules b { font-size: 1.45rem; }
+/* every rule on the same three rows: icon, label (room for two lines), points */
+.rules li { grid-template-rows: 2.8rem 1.9rem auto; align-items: center; align-content: start; gap: .35rem; text-align: center; padding: 0 .2rem; }
+.rules li > .pixel, .rules li > .ruleHead, .rules li > .ruleLogo { margin: 0; align-self: center; }
+.rules li > .ruleLogo { height: 2.6rem; }
+.rules span { line-height: 1.6; }
+.rules b { margin-top: 0; font-size: 1.45rem; line-height: 1; }
 @media (max-width: 520px) { .rules { grid-template-columns: repeat(3, 1fr); } .rules li:nth-child(4) { border-left: 0; } }
 /* my head, as it flies in the game: the first expression from the sprite sheet on a white disc */
 .rules .ruleHead {
