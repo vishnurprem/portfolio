@@ -53,9 +53,10 @@ export default function SketchHome() {
             Product Design Lead <span aria-hidden="true">·</span> {profile.location}
           </p>
           <p className={`${s.heroLead} ${s.enter}`} style={{ ["--e" as string]: 3 }}>
-            I&apos;m a product designer with 12+ years in product, brand and motion. Give me a messy problem and I&apos;ll make something the team
-            can actually try, get everyone to agree on it, and help it ship. I still design every day, I build my own prototypes, and I use AI where
-            it saves time.
+            I help founders and product teams turn complex ideas into working products.
+            <span style={{ display: "block", marginTop: "0.75em" }}>
+              12+ years in product design, leading teams, building prototypes and working closely with engineering from discovery to delivery.
+            </span>
           </p>
           <p className={`${s.ctaRow} ${s.enter}`} style={{ ["--e" as string]: 4 }}>
             <Link href="#work" className={s.btn}>
