@@ -2069,6 +2069,20 @@
 .testimonials:has(li[data-look="oz"]) { align-items: stretch; }
 .testimonials li[data-look="oz"] { justify-content: flex-start; }
 .testimonials li[data-look="oz"] .tWho { margin-top: auto; }
+/* portraits: black and white, then colour with the headline */
+.tPhoto {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--accent);
+  filter: grayscale(1);
+  transition: filter 1.6s ease 0.3s;
+}
+.testimonials li[data-in="true"] .tPhoto,
+.testimonials li:hover .tPhoto { filter: none; }
+@media (prefers-reduced-motion: reduce) { .tPhoto { transition: none; } }
 /* name, role and relationship read as one tight block */
 .testimonials .tName { line-height: 1.25; }
 .testimonials .tRole { margin-top: 0.2rem; line-height: 1.3; }

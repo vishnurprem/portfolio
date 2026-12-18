@@ -60,7 +60,7 @@ export function Testimonials() {
               </p>
             </blockquote>
             <div className={s.tWho}>
-              <Avatar t={t} />
+              {t.photo ? <img className={s.tPhoto} src={t.photo} alt={t.name} width={64} height={64} loading="lazy" /> : <Avatar t={t} />}
               <div>
                 <p className={s.tName}>
                   {t.href ? (

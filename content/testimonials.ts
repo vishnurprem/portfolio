@@ -2,8 +2,8 @@
  * Testimonials, shown on the home and About pages.
  *
  * Only genuine, attributed words from Vishnu's résumé or LinkedIn, quoted exactly.
- * Never paraphrase into a quote, never invent one. People are shown with an
- * illustrated avatar, not a photo (both are senior leaders; no real portraits).
+ * Never paraphrase into a quote, never invent one. Portraits only when Vishnu
+ * supplies them (both CEOs' photos came from him); otherwise an illustrated avatar.
  * The client product is never named in an attribution.
  */
 export type Testimonial = {
@@ -21,6 +21,8 @@ export type Testimonial = {
   pull?: string;
   /** card style: a taped paper note, or the black "black and white to colour" card */
   look?: "note" | "oz";
+  /** a real portrait, supplied by Vishnu; falls back to the illustrated avatar */
+  photo?: string;
   href?: string;
 };
 
@@ -36,6 +38,7 @@ export const testimonials: Testimonial[] = [
     tone: "yellow",
     pull: "a real team player who I’m confident will add value wherever he goes next",
     look: "oz",
+    photo: "/images/testimonials/karl-dooner.webp",
   },
   {
     quote:
@@ -48,5 +51,6 @@ export const testimonials: Testimonial[] = [
     tone: "yellow",
     pull: "from black and white to color",
     look: "oz",
+    photo: "/images/testimonials/damian-mingle.webp",
   },
 ];
