@@ -23,9 +23,9 @@ const description =
 const shareDescription =
   "I turn messy product problems into prototypes teams can test, then help them ship. 12+ years in product, brand and motion.";
 /** what LinkedIn, WhatsApp and Slack show in bold under the image */
-const shareTitle = "Vishnu R Prem — Hands-on Product Design Lead · Design, Code & AI";
+const shareTitle = "Vishnu R Prem — Product Design Lead & AI Builder";
 /** the browser tab and Google's blue link (about 60 characters) */
-const homeTitle = "Vishnu R Prem — Product Design Lead · UX, Prototyping & AI";
+const homeTitle = "Vishnu R Prem — Product Design Lead & AI Builder";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
