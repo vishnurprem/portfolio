@@ -86,7 +86,7 @@ export default function AboutPage() {
               <StoryModeLink size="lg" />
             </p>
           </div>
-          <div className={s.lifeScreen} aria-hidden="true"><span>STORY MODE</span><i>PRESS START</i></div>
+          <div className={s.lifeScreen} aria-hidden="true"><span>STORY MODE</span></div>
         </div>
       </section>
 

@@ -1879,9 +1879,15 @@
 @media (prefers-reduced-motion: reduce) { .btnArcadeIcon { animation: none; } }
 
 /* About: Story Mode invite */
-.lifeInvite { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding: clamp(1.5rem, 4vw, 3rem); border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: var(--paper); }
-.lifePixel { margin: 0 0 .8rem; font-family: var(--ff-pixel), monospace; font-size: .6rem; text-transform: uppercase; letter-spacing: .06em; }
-.lifeScreen { position: relative; display: grid; place-items: center; align-content: center; gap: 1rem; aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 45%, #2b0d52, #0b0418 75%); border: 10px solid var(--ink); border-radius: 14px; box-shadow: inset 0 0 40px rgba(0,229,255,.25); overflow: hidden; }
+/* same black card as Brewbot's on Contact: scanlines, rounded, yellow offset shadow */
+.lifeInvite { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding: clamp(1.6rem, 4vw, 3rem); background: #0b0b0b; color: #fff; border-radius: 18px; box-shadow: 0 0 0 1.5px #0b0b0b, 8px 8px 0 #ffd43b; }
+.lifeInvite::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+.lifeInvite > * { position: relative; }
+.lifeInvite p { color: rgba(255,255,255,.75); }
+.lifeInvite .ctaRow { color: inherit; }
+.lifePixel { margin: 0 0 .8rem; font-family: var(--ff-pixel), monospace; font-size: .56rem; text-transform: uppercase; letter-spacing: .08em; }
+.lifeInvite .lifePixel { color: #ffd43b; }
+.lifeScreen { position: relative; display: grid; place-items: center; align-content: center; gap: 1rem; aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 45%, #2b0d52, #0b0418 75%); border: 10px solid #222; border-radius: 14px; box-shadow: inset 0 0 40px rgba(0,229,255,.25); overflow: hidden; }
 .lifeScreen::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.25) 2px 3px); pointer-events: none; }
 .lifeScreen span { font-family: var(--ff-pixel), monospace; font-size: clamp(1.1rem, 2.6vw, 1.8rem); color: #ffe14d; text-shadow: 3px 3px 0 #ff2f86, 0 0 14px rgba(255,225,77,.6); }
 .lifeScreen i { font-style: normal; font-family: var(--ff-pixel), monospace; font-size: .6rem; color: #00e5ff; animation: arcBlink2 1.1s steps(1) infinite; }
