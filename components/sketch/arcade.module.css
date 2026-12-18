@@ -38,7 +38,9 @@
   animation: glare 5.5s ease-in-out infinite;
   animation-delay: calc(2s + var(--i) * .6s);
 }
-@keyframes glare { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+/* moved with transform, not `left`: same sweep (-60% to 130% of the tile = 475% of the streak's
+   own 40% width) without a layout every frame */
+@keyframes glare { 0%, 70% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(475%) skewX(-18deg); } }
 @media (hover: hover) {
   .stat:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 10px 0 -2px var(--accent); }
   .stat:hover .iconWrap { animation-duration: .5s; }

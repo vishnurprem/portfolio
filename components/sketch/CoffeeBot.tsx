@@ -171,7 +171,10 @@ export function CoffeeBot() {
         el.style.right = `${right}px`;
       } else if (perched) place();
     };
-    window.addEventListener("scroll", checkPerch, { passive: true });
+    // at most once a frame while scrolling: checkPerch measures layout
+    let perchFrame = 0;
+    const onScroll = () => { if (!perchFrame) perchFrame = requestAnimationFrame(() => { perchFrame = 0; checkPerch(); }); };
+    window.addEventListener("scroll", onScroll, { passive: true });
     const perchPoll = window.setInterval(checkPerch, 700); // page changes, resizes
 
     const stop = () => {
@@ -203,7 +206,8 @@ export function CoffeeBot() {
       window.clearTimeout(timer);
       window.clearInterval(arrive);
       window.clearInterval(perchPoll);
-      window.removeEventListener("scroll", checkPerch);
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(perchFrame);
       window.removeEventListener("resize", keepInside);
       el.removeEventListener("pointerenter", stop);
       el.removeEventListener("focus", stop);

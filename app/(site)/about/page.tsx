@@ -5,11 +5,13 @@ import { Scribble } from "@/components/sketch/Doodles";
 import { StoryModeLink } from "@/components/sketch/StoryMode";
 import { Testimonials } from "@/components/sketch/Testimonials";
 import s from "@/components/sketch/pages.module.css";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "About", alternates: { canonical: "/about" },
-  description: "Vishnu R Prem, product design lead from Kerala, India. 12+ years in product, brand and motion, starting from marketing and QA and growing into leading design teams.",
-};
+export const metadata = pageMeta({
+  title: "About",
+  path: "/about",
+  description: "Vishnu R Prem, Product Design Lead from Kerala, India. 12+ years, from marketing and QA to leading design teams across product, brand and motion.",
+});
 
 /** Dates exactly as known: an unknown start is omitted, an unknown end shows the start only. */
 function dates(start: string | null, end: string | null) {

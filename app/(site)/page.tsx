@@ -106,7 +106,7 @@ export default function SketchHome() {
           {featured.map((c, i) => (
             <Link key={c.slug} href={`/work/${c.slug}`} className={s.workCard} data-reveal data-flip={i % 2 ? "true" : "false"}>
               <div className={s.workMedia}>
-                <Image src={c.hero.src} alt={c.hero.alt} width={c.hero.w} height={c.hero.h} sizes="(max-width: 860px) 90vw, 40vw" />
+                <Image src={c.hero.src} alt={c.hero.alt} width={c.hero.w} height={c.hero.h} sizes="(max-width: 860px) 84vw, 40vw" />
               </div>
               <div className={s.workText}>
                 <p className={s.workIndex}>{String(i + 1).padStart(2, "0")}</p>

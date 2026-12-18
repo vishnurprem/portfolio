@@ -568,7 +568,7 @@ export function HangingBadge() {
                   alt={`Vishnu: ${EXPRESSIONS[frame]}`}
                   width={1774}
                   height={887}
-                  sizes="800px"
+                  sizes="(max-width: 700px) 540px, 770px"
                   preload
                   draggable={false}
                   onError={() => setArtFailed(true)}

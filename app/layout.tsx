@@ -31,7 +31,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
   title: {
     default: homeTitle,
-    template: "%s — Vishnu R Prem, Product Design Lead",
+    // short, so case-study titles fit Google's ~60 characters
+    template: "%s — Vishnu R Prem",
   },
   description,
   applicationName: "Vishnu R Prem",

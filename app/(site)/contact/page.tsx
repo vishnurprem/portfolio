@@ -3,11 +3,13 @@ import { Scribble } from "@/components/sketch/Doodles";
 import { ContactForm } from "@/components/sketch/ContactForm";
 import { BrewbotCard } from "@/components/sketch/BrewbotCard";
 import s from "@/components/sketch/pages.module.css";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Contact", alternates: { canonical: "/contact" },
-  description: "Get in touch with Vishnu R Prem, product designer.",
-};
+export const metadata = pageMeta({
+  title: "Contact",
+  path: "/contact",
+  description: "Get in touch with Vishnu R Prem, a hands-on Product Design Lead from Kerala, India. Send a message here or find him on LinkedIn.",
+});
 
 export default function ContactPage() {
   const links = [

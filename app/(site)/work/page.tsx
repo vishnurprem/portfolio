@@ -2,11 +2,13 @@ import { caseStudies, projects, type Project } from "@/content/sketch";
 import { Scribble } from "@/components/sketch/Doodles";
 import { WorkBrowser, type WorkCat, type WorkItem } from "@/components/sketch/WorkBrowser";
 import s from "@/components/sketch/pages.module.css";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Work", alternates: { canonical: "/work" },
+export const metadata = pageMeta({
+  title: "Work",
+  path: "/work",
   description: "Work by Vishnu R Prem: case studies for Palletline, SpeedRadio, ProTwin and a B2B AI staffing platform, plus UX & UI, motion and branding projects.",
-};
+});
 
 const CAT: Record<Project["group"], WorkCat> = {
   "UX case studies": "ux",
