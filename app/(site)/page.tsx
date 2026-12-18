@@ -136,6 +136,8 @@ export default function SketchHome() {
         </p>
       </section>
 
+      <Testimonials />
+
       {/* ---- How I work ---- */}
       <section className={s.container} aria-labelledby="how-title">
         <header className={s.sectionHead} data-reveal>
@@ -156,8 +158,6 @@ export default function SketchHome() {
           ))}
         </ol>
       </section>
-
-      <Testimonials />
 
       {/* ---- More work ---- */}
       <section className={s.container} aria-labelledby="more-title">
