@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GameAudio } from "./game-audio";
 import { SHAPES } from "./Doodles";
-import { SketchGameEngine, clamp, NAME_CHIPS, NAME_BONUS, DOODLE_POINTS, CHIP_POINTS } from "./game-engine";
+import { SketchGameEngine, clamp, NAME_CHIPS, NAME_BONUS, DOODLE_POINTS, GOLD_POINTS, HEAD_POINTS, CHIP_POINTS } from "./game-engine";
 import { fetchBoard, Leaderboard, SaveScore, type Entry } from "./ScoreBoard";
 import s from "./game.module.css";
 
 type Phase = "ready" | "countdown" | "playing" | "paused" | "over";
 const BEST_KEY = "vrp-dont-pull-me-best-v1";
 const EMPTY = { score: 0, level: 1, hits: 0, chips: 0, warmup: 6 };
+/** colour doodles use the site's arcade palette */
+const GOLD_COLORS = ["#ff4fa3", "#00b8d4", "#f59e0b", "#7b2cff", "#16a34a"];
 
 /** 8x8 pixel icons for the rules: "#" white, "y" yellow. */
 const PX = {
@@ -18,10 +20,10 @@ const PX = {
   chip: ["###.....", "#yy#....", "#yyy##..", ".#yyyy#.", "..#yyy#.", "..#yy#..", "...##...", "........"],
   crown: ["y..y..y.", "yy.yy.yy", "yyyyyyyy", "yyyyyyyy", "y#yy#yyy", "yyyyyyyy", "........", "########"],
 };
-function Pixel({ rows }: { rows: string[] }) {
+function Pixel({ rows, tint }: { rows: string[]; tint?: string }) {
   return (
     <svg className={s.pixel} viewBox="0 0 8 8" aria-hidden="true" shapeRendering="crispEdges">
-      {rows.flatMap((r, y) => [...r].map((c, x) => (c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === "y" ? "var(--accent)" : "#fff"} />)))}
+      {rows.flatMap((r, y) => [...r].map((c, x) => (c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === "y" ? tint ?? "var(--accent)" : "#fff"} />)))}
     </svg>
   );
 }
@@ -69,7 +71,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
   const [boardOn, setBoardOn] = useState(false);
   const [runToken, setRunToken] = useState("");
   const [myRank, setMyRank] = useState<number | undefined>();
-  const [final, setFinal] = useState({ score: 0, hits: 0, chips: 0 });
+  const [final, setFinal] = useState({ score: 0, hits: 0, chips: 0, golds: 0, heads: 0 });
   const loadBoard = () => fetchBoard().then((b) => { setTop(b.top); setBoardOn(b.enabled); setRunToken(b.token); });
   // sound: synthesised effects + chiptune loop; starts on "Let's play", remembers mute
   const audio = useRef<GameAudio | null>(null);
@@ -106,6 +108,8 @@ function GameSession({ onExit }: { onExit: () => void }) {
     const rect = stage.current?.getBoundingClientRect();
     if (!rect) return;
     engine.current = new SketchGameEngine(rect.width, rect.height);
+    // development only: lets a test place doodles and heads directly
+    if (process.env.NODE_ENV !== "production") (window as unknown as { __dpm?: SketchGameEngine }).__dpm = engine.current;
     setRunToken(""); setMyRank(undefined); loadBoard();
     clearInput(); setHud(EMPTY); resume();
   };
@@ -208,9 +212,44 @@ function GameSession({ onExit }: { onExit: () => void }) {
         }
         ctx.translate(d.warning > 0 ? x : d.x, d.y);
         if (!reducedRef.current) ctx.rotate(Math.sin(g.elapsed + d.id) * .22);
-        ctx.scale(d.r * 2 / 40, d.r * 2 / 40); ctx.translate(-20, -20);
-        ctx.lineWidth = 1.5; ctx.strokeStyle = "#262621";
-        if (paths[d.shape]) ctx.stroke(paths[d.shape]);
+        if (d.face !== undefined) {
+          // one of my sketched heads: a white sticker disc with an ink ring; cracked after the first hit
+          const r = d.r;
+          ctx.fillStyle = "#fdfdfb"; ctx.strokeStyle = "#171713"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          if (atlas.complete && atlas.naturalWidth) {
+            const fw = atlas.naturalWidth / 4, fh = atlas.naturalHeight / 2;
+            ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(atlas, (d.face % 4) * fw, Math.floor(d.face / 4) * fh, fw, fh, -r * 1.05, -r * 1.02, r * 2.1, r * 2.1);
+            ctx.restore();
+          }
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+          if (d.hp === 1) {
+            ctx.strokeStyle = "#a14a31"; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
+            ctx.beginPath(); ctx.moveTo(-r * .15, -r); ctx.lineTo(r * .05, -r * .45); ctx.lineTo(-r * .2, -r * .1); ctx.lineTo(r * .2, r * .3); ctx.lineTo(r * .05, r * .65); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-r * .2, -r * .1); ctx.lineTo(-r * .6, r * .05); ctx.stroke();
+          } else {
+            // a small "x2" tag: takes two hits
+            ctx.fillStyle = "#ffd43b"; ctx.strokeStyle = "#171713"; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(r * .45, -r * 1.05, r * .75, r * .5, 3); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#111"; ctx.font = `bold ${r * .34}px ${serif}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("x2", r * .825, -r * .8);
+          }
+        } else {
+          ctx.scale(d.r * 2 / 40, d.r * 2 / 40); ctx.translate(-20, -20);
+          if (d.gold) {
+            // colour doodle: same drawing, in the site's arcade colours, with a soft glow; worth more
+            const c = GOLD_COLORS[d.id % GOLD_COLORS.length];
+            ctx.fillStyle = c + "33"; ctx.beginPath(); ctx.arc(20, 20, 21, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = 2.6; ctx.strokeStyle = c;
+            if (paths[d.shape]) ctx.stroke(paths[d.shape]);
+            ctx.lineWidth = .9; ctx.strokeStyle = "#171713";
+            if (paths[d.shape]) ctx.stroke(paths[d.shape]);
+          } else {
+            ctx.lineWidth = 1.5; ctx.strokeStyle = "#262621";
+            if (paths[d.shape]) ctx.stroke(paths[d.shape]);
+          }
+        }
         ctx.restore();
       }
       const a = g.anchor;
@@ -259,18 +298,18 @@ function GameSession({ onExit }: { onExit: () => void }) {
           const y = (keys.current.has("ArrowDown") ? 1 : 0) - (keys.current.has("ArrowUp") ? 1 : 0);
           g.aim({ x: g.card.x + x * 30, y: g.card.y + y * 30 });
         }
-        const hits = g.hits, chips = g.chips, level = g.level;
+        const hits = g.hits + g.golds + g.heads, chips = g.chips, level = g.level;
         g.step(dt);
         const a = audio.current;
         if (a) {
-          if (g.hits > hits) a.pop();
+          if (g.hits + g.golds + g.heads > hits) a.pop();
           if (g.chips > chips) { a.crack(); if (g.chips === NAME_CHIPS) a.fanfare(); }
           if (g.level !== level) a.setTempo(g.level);
         }
         if (g.over) {
           clearInput(); changePhase("over"); a?.gameOver();
-          setFinal({ score: g.score, hits: g.hits, chips: g.chips });
-          setHud({ score: g.score, level: g.level, hits: g.hits, chips: g.chips, warmup: 0 });
+          setFinal({ score: g.score, hits: g.hits, chips: g.chips, golds: g.golds, heads: g.heads });
+          setHud({ score: g.score, level: g.level, hits: g.hits + g.golds + g.heads, chips: g.chips, warmup: 0 });
           if (g.score > bestRef.current) {
             bestRef.current = g.score; setBest(g.score);
             try { localStorage.setItem(BEST_KEY, String(g.score)); } catch { setStorageAvailable(false); }
@@ -278,7 +317,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
         }
       }
       if (now - reportAt > 100) {
-        setHud({ score: g.score, level: g.level, hits: g.hits, chips: g.chips, warmup: Math.ceil(g.warmup) }); reportAt = now;
+        setHud({ score: g.score, level: g.level, hits: g.hits + g.golds + g.heads, chips: g.chips, warmup: Math.ceil(g.warmup) }); reportAt = now;
       }
       draw(g); raf = requestAnimationFrame(tick);
     };
@@ -352,17 +391,25 @@ function GameSession({ onExit }: { onExit: () => void }) {
           <span className={s.hand}>{phase === "ready" ? "Player 1 · ready" : phase === "paused" ? "Paused" : "Game over"}</span>
           <h3 className={s.panelTitle}>{phase === "ready" ? "Go on. Pull it." : phase === "paused" ? "Holding that thought." : "The string got caught."}          </h3>
           {phase === "ready" ? <>
-            <p>Drag and release my ID card to smash the flying doodles. Chip away at my name, a piece per hit. If a doodle touches the string, it’s game over.</p>
+            <p>Grab my ID card and fling it at the flying doodles. Colour ones turn up from level 3, and my head takes two hits. Throw the card at my name to chip it away. It gets faster every level, and if a doodle touches the string, it’s game over.</p>
             <ul className={s.rules}>
               <li style={{ ["--i" as string]: 0 }}>
                 <Pixel rows={PX.star} />
                 <span>Doodle</span><b>+{DOODLE_POINTS}</b>
               </li>
               <li style={{ ["--i" as string]: 1 }}>
+                <Pixel rows={PX.star} tint="#ff4fa3" />
+                <span>Colour doodle</span><b>+{GOLD_POINTS}</b>
+              </li>
+              <li style={{ ["--i" as string]: 2 }}>
+                <span className={s.ruleHead} aria-hidden="true" />
+                <span>My head ×2</span><b>+{HEAD_POINTS}</b>
+              </li>
+              <li style={{ ["--i" as string]: 3 }}>
                 <Pixel rows={PX.chip} />
                 <span>Name chip</span><b>+{CHIP_POINTS}</b>
               </li>
-              <li style={{ ["--i" as string]: 2 }}>
+              <li style={{ ["--i" as string]: 4 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img className={s.ruleLogo} src="/images/brand/logo-script.svg" alt="" width={1070} height={787} />
                 <span>Whole name</span><b>+{NAME_BONUS}</b>
@@ -380,7 +427,7 @@ function GameSession({ onExit }: { onExit: () => void }) {
             <p>{hud.hits} doodles smashed · {hud.chips} of {NAME_CHIPS} name chips</p>
             <p className={s.small}>{storageAvailable ? `Best on this browser: ${best.toLocaleString()}` : "Browser storage is unavailable. This score lasts for this visit."}</p>
             {boardOn && final.score > 0 && runToken && (
-              <SaveScore key={runToken} score={final.score} hits={final.hits} chips={final.chips} token={runToken}
+              <SaveScore key={runToken} score={final.score} hits={final.hits} chips={final.chips} golds={final.golds} heads={final.heads} token={runToken}
                 onSaved={(t, rank) => { setTop(t); setMyRank(rank); audio.current?.coin(); }} />
             )}
             <button type="button" className={s.primary} onClick={begin}>One more round <span aria-hidden="true">↻</span></button>

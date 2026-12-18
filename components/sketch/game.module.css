@@ -161,6 +161,24 @@
 /* the whole-name rule shows the actual script logo, in yellow on the dark panel */
 .rules .ruleLogo { width: auto; height: 2.6rem; margin: -.25rem 0 .2rem; filter: brightness(0) saturate(100%) invert(84%) sepia(52%) saturate(1000%) hue-rotate(358deg) brightness(103%); animation: bob 1.4s steps(2) infinite; animation-delay: .4s; }
 @media (prefers-reduced-motion: reduce) { .rules .ruleLogo { animation: none; } }
+/* the email code: big, spaced pixel digits */
+.saveForm input.codeInput { font-family: var(--ff-pixel), monospace; font-size: 1.2rem; letter-spacing: .5em; text-align: center; padding: .7rem .5rem .6rem 1rem; }
+.dialog .panel button.linkButton { display: inline; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: var(--accent); font: inherit; letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+.dialog .panel button.linkButton:hover { background: none; color: #ffe066; }
+.dialog .panel button.linkButton:disabled { opacity: .5; cursor: default; }
+/* five rules now: they wrap on narrow panels */
+.rules { grid-template-columns: repeat(5, 1fr); row-gap: 1rem; }
+.rules li { align-content: start; text-align: center; padding: 0 .2rem; }
+.rules b { font-size: 1.45rem; }
+@media (max-width: 520px) { .rules { grid-template-columns: repeat(3, 1fr); } .rules li:nth-child(4) { border-left: 0; } }
+/* my head, as it flies in the game: the first expression from the sprite sheet on a white disc */
+.rules .ruleHead {
+  width: 2.4rem; height: 2.4rem; margin-bottom: .35rem; border-radius: 50%;
+  background: #fdfdfb url(/images/vishnu-expressions.png) 0 0 / 400% 200% no-repeat;
+  border: 2px solid var(--accent);
+  animation: bob 1.4s steps(2) infinite; animation-delay: .2s;
+}
+@media (prefers-reduced-motion: reduce) { .rules .ruleHead { animation: none; } }
 /* offline banner across the top of the game */
 .offline { flex: none; margin: 0; padding: .55rem 1rem .5rem; text-align: center; background: #0b0b0b; color: var(--accent); border-bottom: 2px solid var(--accent); font-family: var(--ff-pixel), monospace; font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; }
 .offline span { display: inline-block; animation: blinkTxt 1s steps(1) infinite; }

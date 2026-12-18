@@ -1,22 +1,28 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { esc, resendKey, sendMail } from "@/lib/mail";
+import { sendMail } from "@/lib/mail";
 import { redis, redisConfigured } from "@/lib/redis";
-import { CHIP_COOLDOWN, NAME_CHIPS, scoreFrom } from "@/components/sketch/game-engine";
+import { CHIP_COOLDOWN, MIN_SPAWN, NAME_CHIPS, scoreFrom } from "@/components/sketch/game-engine";
+import {
+  BOARD, CODE_TRIES, EMAIL, checkRun, codeKey, codeMatches, emailId, normEmail, player, proofFor, proofMatches, scoreEmail, signRun,
+} from "@/lib/scores";
 
 /**
  * "Don't Pull Me" leaderboard.
  *
  *   GET  -> { top: [{ name, score }], token }   top 10, plus a signed run token for the next game
- *   POST { token, name, email, score, hits, chips } -> { ok, rank, best }
+ *   POST { token, name, email, score, hits, golds, heads, chips, code?, proof? } -> { ok, rank, best, proof }
  *
  * Only the name is ever shown. Emails are stored privately (one entry per email, best score kept)
  * and used once per save to send the player their score.
  *
+ * Every save needs a verified email: either the 6-digit code from /api/scores/verify, or the proof
+ * the browser was given the last time that address was verified. That keeps junk names and
+ * made-up addresses off the board.
+ *
  * Anti-cheat, without pretending to be cheat-proof:
  *   - Signed, single-use run token fetched when a game starts; the score must arrive within 2 hours.
- *   - The score must add up from its parts (10 per doodle, 15 per name chip, +150 for the whole name).
- *   - Doodle hits are capped by how long the run token has existed (doodles spawn no faster than ~0.85s).
+ *   - The score must add up from its parts (doodles, colour doodles, heads, name chips, name bonus).
+ *   - Doodle hits are capped by how long the run token has existed (doodles spawn no faster than MIN_SPAWN).
  *   - Rate limits per IP (saves) and per email address (emails sent), shared across servers via Redis.
  *   - Name rules and a small word filter.
  */
@@ -24,14 +30,8 @@ import { CHIP_COOLDOWN, NAME_CHIPS, scoreFrom } from "@/components/sketch/game-e
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const BOARD = "dpm:board";
-const player = (id: string) => `dpm:player:${id}`;
 const MAX_AGE_MS = 2 * 60 * 60 * 1000;
-const SITE = "https://www.vishnurprem.com";
-
-const secret = () => process.env.SCORES_SECRET || process.env.CONTACT_SECRET || resendKey() || "dev-only-secret";
-const sign = (ts: string) => createHmac("sha256", secret()).update(`scores:${ts}`).digest("hex");
-const fail = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
+const fail = (status: number, error: string, extra: Record<string, unknown> = {}) => NextResponse.json({ ok: false, error, ...extra }, { status });
 const off = () => fail(503, "The leaderboard isn't switched on yet.");
 
 async function top10() {
@@ -49,7 +49,7 @@ async function top10() {
 
 export async function GET() {
   const ts = Date.now().toString();
-  const token = `${ts}.${sign(ts)}`;
+  const token = `${ts}.${signRun(ts)}`;
   if (!redisConfigured()) return NextResponse.json({ top: [], token, enabled: false }, { headers: { "Cache-Control": "no-store" } });
   try {
     return NextResponse.json({ top: await top10(), token, enabled: true }, { headers: { "Cache-Control": "no-store" } });
@@ -59,7 +59,6 @@ export async function GET() {
   }
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const NAME = /^[\p{L}\p{N} .'_-]{2,24}$/u;
 // a short list is enough to stop the obvious; anything else can be removed by hand in Upstash
 const BLOCKED = /(fuck|shit|bitch|cunt|nigg|fag|rape|porn|sex|dick|pussy|asshole|bastard|whore|slut|https?:|www\.)/i;
@@ -78,34 +77,50 @@ export async function POST(req: NextRequest) {
   }
 
   // run token
-  const token = String(body.token ?? "");
-  const [ts, sig] = token.split(".");
-  const expected = ts ? sign(ts) : "";
-  if (!sig || sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected)))
-    return fail(400, "That game couldn't be verified. Play another round to save.");
+  const [ts, sig] = String(body.token ?? "").split(".");
+  if (!checkRun(ts, sig)) return fail(400, "That game couldn't be verified. Play another round to save.");
   const age = Date.now() - Number(ts);
   if (!Number.isFinite(age) || age < 0 || age > MAX_AGE_MS) return fail(400, "That game is too old to save. Play another round.");
 
   // fields
   const name = String(body.name ?? "").trim().replace(/\s+/g, " ");
-  const email = String(body.email ?? "").trim().toLowerCase();
+  const email = normEmail(body.email);
   if (!NAME.test(name) || BLOCKED.test(name)) return fail(400, "Pick a name of 2–24 letters or numbers.");
   if (!EMAIL.test(email) || email.length > 120) return fail(400, "That email doesn't look right.");
 
   // the score has to add up
   const score = Number(body.score), hits = Number(body.hits), chips = Number(body.chips);
-  if (![score, hits, chips].every(Number.isInteger) || hits < 0 || chips < 0 || chips > NAME_CHIPS)
+  const golds = Number(body.golds ?? 0), heads = Number(body.heads ?? 0);
+  if (![score, hits, chips, golds, heads].every(Number.isInteger) || [hits, chips, golds, heads].some((n) => n < 0) || chips > NAME_CHIPS)
     return fail(400, "That score doesn't add up.");
-  if (score !== scoreFrom(hits, chips)) return fail(400, "That score doesn't add up.");
+  if (score !== scoreFrom(hits, chips, golds, heads)) return fail(400, "That score doesn't add up.");
   // one chip per hit, never faster than the game's cooldown
   if (chips > 2 + Math.floor(age / (CHIP_COOLDOWN * 1000))) return fail(400, "That score doesn't add up.");
   if (score <= 0) return fail(400, "Score at least one point to get on the board.");
-  // 8 doodles are on screen at the start; after that one spawns at most every 0.85s of play
-  if (hits > 10 + Math.floor(age / 800)) return fail(400, "That score doesn't add up.");
+  // 8 doodles are on screen at the start; after that one spawns at most every MIN_SPAWN seconds
+  if (hits + golds + heads > 10 + Math.floor(age / (MIN_SPAWN * 1000))) return fail(400, "That score doesn't add up.");
 
   try {
+    const id = emailId(email);
+
+    // the email has to be verified: a fresh code, or this browser's proof from an earlier code
+    const code = String(body.code ?? "").trim();
+    const proof = String(body.proof ?? "");
+    if (!proofMatches(email, proof)) {
+      if (!code) return fail(400, "Verify your email to save.", { needCode: true });
+      const raw = (await redis(["GET", codeKey(id)]))[0] as string | null;
+      if (!raw) return fail(400, "That code has expired. Send a new one.", { needCode: true });
+      const stored = JSON.parse(raw) as { h: string; tries: number };
+      if (!codeMatches(email, code, stored.h)) {
+        const tries = stored.tries + 1;
+        if (tries >= CODE_TRIES) await redis(["DEL", codeKey(id)]);
+        else await redis(["SET", codeKey(id), JSON.stringify({ ...stored, tries }), "KEEPTTL"]);
+        return fail(400, tries >= CODE_TRIES ? "Too many wrong codes. Send a new one." : "That code isn't right. Check the email and try again.", { needCode: true });
+      }
+      await redis(["DEL", codeKey(id)]);
+    }
+
     const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
-    const id = createHash("sha256").update(email).digest("hex").slice(0, 24);
     const [fresh, ipCount, , mailCount] = await redis(
       ["SET", `dpm:tok:${sig}`, "1", "NX", "PX", MAX_AGE_MS],
       ["INCR", `dpm:ip:${ip}`],
@@ -120,11 +135,11 @@ export async function POST(req: NextRequest) {
     const best = Math.max(prev, score);
     await redis(
       ["ZADD", BOARD, best, id],
-      ["HSET", player(id), "name", name, "email", email, "best", best, "last", score, "at", new Date().toISOString()],
+      ["HSET", player(id), "name", name, "email", email, "best", best, "last", score, "verified", "1", "at", new Date().toISOString()],
     );
     const rank = Number((await redis(["ZREVRANK", BOARD, id]))[0]) + 1;
 
-    // one score email per save, at most 5 per address a day
+    // one score email per save, at most 5 per address a day; a top-10 finish gets the high-score version
     let emailed = false;
     if (Number(mailCount) <= 5) {
       const sent = await sendMail({ to: email, ...scoreEmail(name, score, best, rank) });
@@ -132,51 +147,9 @@ export async function POST(req: NextRequest) {
       if (!sent.ok) console.error("scores: email failed", sent.status, sent.detail);
     }
 
-    return NextResponse.json({ ok: true, rank, best, emailed, top: await top10() });
+    return NextResponse.json({ ok: true, rank, best, emailed, proof: proofFor(email), top: await top10() });
   } catch (e) {
     console.error("scores: save failed", e);
     return fail(502, "Couldn't save just now. Please try again.");
   }
-}
-
-function scoreEmail(name: string, score: number, best: number, rank: number) {
-  const n = esc(name);
-  const s = score.toLocaleString("en-US");
-  const b = best.toLocaleString("en-US");
-  const beatBest = score >= best;
-  const subject = `You scored ${s} in Don't Pull Me`;
-  const text = `Hey ${name},
-
-You scored ${s} points in Don't Pull Me.
-${beatBest ? "That's your best yet." : `Your best is still ${b}.`} You're #${rank} on the leaderboard.
-
-Think you can do better? ${SITE}
-
-Thanks for pulling my strings.
-Vishnu R Prem
-${SITE}
-`;
-  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f4f3ee;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f3ee;padding:32px 12px;">
-<tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fdfdfb;border:1.5px solid #111;border-radius:22px;">
-<tr><td style="padding:32px 32px 8px;font-family:Georgia,'Times New Roman',serif;color:#111;">
-<p style="margin:0 0 6px;font-family:'Segoe Print','Comic Sans MS',cursive;font-size:16px;color:#555;">a little mischief by Vishnu</p>
-<h1 style="margin:0;font-size:30px;line-height:1.15;font-weight:normal;">Don&rsquo;t Pull Me.</h1>
-</td></tr>
-<tr><td style="padding:16px 32px 0;font-family:Arial,Helvetica,sans-serif;color:#111;font-size:16px;line-height:1.55;">
-<p style="margin:0 0 18px;">Hey ${n},</p>
-<p style="margin:0 0 6px;">You scored</p>
-<p style="margin:0 0 18px;font-family:Georgia,'Times New Roman',serif;font-size:56px;line-height:1;"><span style="box-shadow:inset 0 -18px 0 #ffd43b;">${s}</span> <span style="font-size:20px;">points</span></p>
-<p style="margin:0 0 6px;">${beatBest ? "That&rsquo;s your best yet." : `Your best is still <strong>${b}</strong>.`}</p>
-<p style="margin:0 0 24px;">You&rsquo;re <strong>#${rank}</strong> on the leaderboard.</p>
-<p style="margin:0 0 28px;"><a href="${SITE}" style="display:inline-block;background:#111;color:#fdfdfb;text-decoration:none;padding:13px 24px;border-radius:999px;font-size:15px;">Play again &nbsp;&#8599;</a></p>
-</td></tr>
-<tr><td style="padding:0 32px 28px;font-family:Arial,Helvetica,sans-serif;color:#555;font-size:13px;line-height:1.5;border-top:1px dashed #cfcdc4;">
-<p style="margin:18px 0 0;">Thanks for pulling my strings.<br><span style="color:#111;">Vishnu R Prem</span> &middot; <a href="${SITE}" style="color:#111;">vishnurprem.com</a></p>
-<p style="margin:12px 0 0;font-size:12px;">You got this because you saved a score on my portfolio. Your email isn&rsquo;t shown on the leaderboard.</p>
-</td></tr>
-</table>
-</td></tr></table></body></html>`;
-  return { subject, text, html };
 }
