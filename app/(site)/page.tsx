@@ -17,10 +17,8 @@ import { Testimonials } from "@/components/sketch/Testimonials";
 import cb from "@/components/sketch/coffee.module.css";
 import s from "@/components/sketch/pages.module.css";
 
+// title and description: the site defaults in app/layout.tsx (written for the home page)
 export const metadata = {
-  title: { absolute: "Vishnu R Prem — Product Design Lead, Kerala, India" },
-  description:
-    "Vishnu R Prem is a Product Design Lead from Kerala, India with 12+ years in product, brand and motion. Case studies in logistics, social audio and B2B AI.",
   alternates: { canonical: "/" },
 };
 

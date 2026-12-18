@@ -14,16 +14,23 @@ const serif = Instrument_Serif({
 });
 const sans = Inter({ subsets: ["latin"], variable: "--ff-inter", display: "swap" });
 
+/* Positioning from the brief: a hands-on product design lead who turns messy problems into
+   testable prototypes with design, code and AI, for senior, lead and consulting roles. */
 /** search results: Google shows about 155 characters */
 const description =
-  "Vishnu R Prem is a Product Design Lead from Kerala, India with 12+ years in product, brand and motion. Case studies in logistics, social audio and B2B AI.";
-/** share cards: most platforms cut at about 125 characters; this is the LinkedIn cover's line */
-const shareDescription = "I design products. I build what I imagine. 12+ years in product, brand and motion, from Kerala, India.";
+  "Vishnu R Prem is a hands-on Product Design Lead from Kerala. 12+ years turning messy product problems into testable prototypes with design, code and AI.";
+/** share cards: most platforms cut at about 125 characters (LinkedIn shows only the title) */
+const shareDescription =
+  "I turn messy product problems into prototypes teams can test, then help them ship. 12+ years in product, brand and motion.";
+/** what LinkedIn, WhatsApp and Slack show in bold under the image */
+const shareTitle = "Vishnu R Prem — Hands-on Product Design Lead · Design, Code & AI";
+/** the browser tab and Google's blue link (about 60 characters) */
+const homeTitle = "Vishnu R Prem — Product Design Lead · UX, Prototyping & AI";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
   title: {
-    default: "Vishnu R Prem — Product Design Lead, Kerala, India",
+    default: homeTitle,
     template: "%s — Vishnu R Prem, Product Design Lead",
   },
   description,
@@ -33,9 +40,15 @@ export const metadata: Metadata = {
   keywords: [
     "Vishnu R Prem",
     "Vishnu Prem",
+    "product design lead",
+    "senior product designer",
+    "design lead",
+    "product design consultant",
     "product designer",
     "UX designer",
     "UI designer",
+    "AI prototyping",
+    "design systems",
     "product designer Kerala",
     "UX designer India",
     "design portfolio",
@@ -48,12 +61,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Vishnu R Prem",
-    title: "Vishnu R Prem — Product Design Lead",
+    title: shareTitle,
     description: shareDescription,
     locale: "en_IN",
     url: "/",
   },
-  twitter: { card: "summary_large_image", title: "Vishnu R Prem — Product Design Lead", description: shareDescription },
+  twitter: { card: "summary_large_image", title: shareTitle, description: shareDescription },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   formatDetection: { telephone: false },
 };
