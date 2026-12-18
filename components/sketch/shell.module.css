@@ -136,10 +136,9 @@
   width: auto;
   height: clamp(30px, 3.6vw, 40px);
 }
-/* on the home page the hero logo flies up into this spot; hide this one until it lands */
-.logo img {
-  transition: opacity 0.15s linear;
-}
+/* on the home page the hero logo flies up into this spot; hide this one until it lands.
+   The swap is instant (no fade): the flying copy hides in the same frame this one shows,
+   so any fade left a blank blink between them. */
 :global(html[data-hero-logo="away"]) .logo img {
   opacity: 0;
 }
