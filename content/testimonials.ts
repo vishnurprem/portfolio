@@ -17,6 +17,10 @@ export type Testimonial = {
   initials: string;
   /** avatar accent */
   tone: "yellow" | "ink";
+  /** the line pulled out as the card's headline. Must be an exact substring of the quote. */
+  pull?: string;
+  /** card style: a taped paper note, or the black "black and white to colour" card */
+  look?: "note" | "oz";
   href?: string;
 };
 
@@ -30,6 +34,8 @@ export const testimonials: Testimonial[] = [
     source: "Résumé",
     initials: "KD",
     tone: "yellow",
+    pull: "a real team player who I’m confident will add value wherever he goes next",
+    look: "note",
   },
   {
     quote:
@@ -39,6 +45,8 @@ export const testimonials: Testimonial[] = [
     relationship: "Relaying investors’ feedback on the staffing platform prototype",
     source: "Résumé",
     initials: "DM",
-    tone: "ink",
+    tone: "yellow",
+    pull: "from black and white to color",
+    look: "oz",
   },
 ];

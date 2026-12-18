@@ -1988,6 +1988,104 @@
   width: 4rem;
   height: 4rem;
 }
+
+/* ---- testimonials, two looks: a taped paper note and the "black and white to colour" card ---- */
+.testimonials {
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: clamp(1.6rem, 3.5vw, 2.6rem);
+  align-items: start;
+  padding-top: 1rem;
+}
+.testimonials li {
+  position: relative;
+  gap: 1.4rem;
+  padding: clamp(1.6rem, 3.4vw, 2.4rem);
+}
+.tMark {
+  position: absolute;
+  top: -0.32em;
+  left: clamp(1rem, 2.6vw, 1.8rem);
+  font-family: var(--serif);
+  font-size: clamp(6rem, 11vw, 8.5rem);
+  line-height: 1;
+  pointer-events: none;
+}
+.tPull {
+  margin: 1.4rem 0 0;
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.tPull::first-letter { text-transform: uppercase; }
+.testimonials blockquote p {
+  font-size: clamp(1rem, 1.25vw, 1.1rem);
+  line-height: 1.55;
+}
+.testimonials mark {
+  background: linear-gradient(transparent 55%, var(--accent) 55% 92%, transparent 92%);
+  color: inherit;
+}
+
+/* the note: paper, a strip of tape, slightly off-square, ink offset shadow */
+.testimonials li[data-look="note"] {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 8px 8px 0 var(--ink);
+  rotate: -0.8deg;
+}
+.testimonials li[data-look="note"]::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  right: 18%;
+  width: 7.5rem;
+  height: 26px;
+  background: rgb(255 212 59 / 0.75);
+  rotate: 3deg;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.12);
+}
+.testimonials li[data-look="note"] .tMark { color: var(--accent); -webkit-text-stroke: 2px var(--ink); }
+
+/* the oz card: black and white until it's on screen, then the line fills with colour */
+.testimonials li[data-look="oz"] {
+  border-radius: 18px;
+  background: #0b0b0b;
+  color: #fdfdfb;
+  box-shadow: 0 0 0 1.5px #0b0b0b, 8px 8px 0 var(--accent);
+  rotate: 0.8deg;
+  overflow: hidden;
+}
+.testimonials li[data-look="oz"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px);
+}
+.testimonials li[data-look="oz"] .tMark { color: #2a2a2a; }
+.testimonials li[data-look="oz"] .tPull { font-size: clamp(2.2rem, 3.8vw, 3.2rem); }
+.testimonials li[data-look="oz"] .tPull span {
+  background: linear-gradient(90deg, #ff4fa3, #ffd43b 30%, #4ade80 55%, #00e5ff 80%, #7b2cff) 100% 0 / 0% 100% no-repeat, #8a8a8a;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-size 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+}
+.testimonials li[data-look="oz"][data-in="true"] .tPull span,
+.testimonials li[data-look="oz"]:hover .tPull span {
+  background-size: 100% 100%;
+  background-position: 0 0;
+}
+.testimonials li[data-look="oz"] blockquote p { color: rgb(255 255 255 / 0.72); }
+.testimonials li[data-look="oz"] mark { background: none; color: #fff; }
+.testimonials li[data-look="oz"] .tRole { color: rgb(255 255 255 / 0.65); }
+.testimonials li[data-look="oz"] .tSource { color: var(--accent); }
+.testimonials li[data-look="oz"] .tAvatar path:first-child { stroke: #fdfdfb; }
+@media (prefers-reduced-motion: reduce) {
+  .testimonials li[data-look="oz"] .tPull span { transition: none; background-size: 100% 100%; }
+}
 /* ---- arcade style for every remaining button-like control ---- */
 .readMore {
   min-height: 48px; padding: .9rem 1.15rem .82rem; border: 2px solid var(--ink); border-radius: 0;

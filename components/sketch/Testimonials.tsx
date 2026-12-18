@@ -35,10 +35,29 @@ export function Testimonials() {
         </h2>
       </header>
       <ul className={s.testimonials}>
-        {testimonials.map((t, i) => (
-          <li key={t.name} data-reveal style={{ ["--i" as string]: i }}>
+        {testimonials.map((t, i) => {
+          // the pulled line is always an exact piece of the quote; it's marked where it sits in the full text
+          const at = t.pull ? t.quote.indexOf(t.pull) : -1;
+          return (
+          <li key={t.name} data-reveal data-look={t.look ?? "note"} style={{ ["--i" as string]: i }}>
+            <span className={s.tMark} aria-hidden="true">“</span>
+            {at >= 0 && (
+              <p className={s.tPull} aria-hidden="true">
+                <span>{t.pull}</span>
+              </p>
+            )}
             <blockquote>
-              <p>“{t.quote}”</p>
+              <p>
+                “{at >= 0 ? (
+                  <>
+                    {t.quote.slice(0, at)}
+                    <mark>{t.pull}</mark>
+                    {t.quote.slice(at + t.pull!.length)}
+                  </>
+                ) : (
+                  t.quote
+                )}”
+              </p>
             </blockquote>
             <div className={s.tWho}>
               <Avatar t={t} />
@@ -58,7 +77,8 @@ export function Testimonials() {
               </div>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );
