@@ -1,10 +1,11 @@
 /* the cookie note: a small sketch-style card, bottom left, above Brewbot's frame */
 .card {
   position: fixed;
-  left: max(1rem, env(safe-area-inset-left));
-  bottom: calc(1.6rem + env(safe-area-inset-bottom));
+  /* inside the rounded black frame, clear of its corner */
+  left: max(2.2rem, env(safe-area-inset-left));
+  bottom: calc(2.6rem + env(safe-area-inset-bottom));
   z-index: 60;
-  width: min(22rem, calc(100vw - 2rem));
+  width: min(22rem, calc(100vw - 4.4rem));
   padding: 1rem 1.1rem 1.05rem;
   background: #fdfdfb;
   color: #0b0b0b;
