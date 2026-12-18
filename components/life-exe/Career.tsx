@@ -54,10 +54,10 @@ export function Career() {
           <h2>Never a <em>straight line.</em></h2>
         </div>
         <div className={s.patches}>
-          <span><Patch big="2012" small="MAKING THINGS" ribbon="SINCE" fill="#7a1631" edge="#ffb300" tilt={-8} /></span>
-          <span><Patch big="QA" small="TRAINED EYE" fill="#1d4ed8" edge="#00e5ff" shape="shield" tilt={6} /></span>
-          <span><Patch big="FIGMA" small="BETA KID" fill="#12042e" edge="#ff4fa3" shape="blob" tilt={-4} /></span>
-          <span><Patch big="$5M" small="ONE PROTOTYPE" ribbon="PITCH" fill="#0f5132" edge="#ffd43b" tilt={9} /></span>
+          <span><Patch big="2012" small="MAKING THINGS" ribbon="SINCE" shape="coin" tone="yellow" tilt={-6} /></span>
+          <span><Patch big="QA" small="TRAINED EYE" shape="shield" tone="cyan" tilt={4} /></span>
+          <span><Patch big="FIGMA" small="BETA KID" shape="hex" tone="pink" tilt={-3} /></span>
+          <span><Patch big="$5M" small="ONE PROTOTYPE" ribbon="PITCH" shape="rosette" tone="green" tilt={6} /></span>
         </div>
         <div className={s.careerRoad} aria-hidden="true" />
         <ol className={s.careerStrip}>

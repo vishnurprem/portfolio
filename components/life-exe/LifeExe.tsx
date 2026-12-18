@@ -353,7 +353,7 @@ export function LifeExe() {
       <Career />
 
       <section id="ai" className={s.aiSec} aria-label="Chapter 07: Imagination, unlocked">
-        <span className={s.aiPatch}><Patch big="AI-NATIVE" small="BUILDER" fill="#12042e" edge="#ff2fb3" shape="blob" tilt={-8} /></span>
+        <span className={s.aiPatch}><Patch big="AI" small="NATIVE BUILDER" ribbon="POWER-UP" shape="rosette" tone="pink" tilt={-8} /></span>
         <span className={s.pixel}>07 · imagination, unlocked</span>
         <h2 className={s.aiTitle}>Ideas were never the problem.<br /><em>Hands were.</em></h2>
         <p className={s.aiLead}>For years I needed developers, animators, 3D folks and very patient friends to bring my ideas to life. They made me better. Now the tools have caught up, and I can build more of it myself. The taste and the curiosity? Still homemade.</p>

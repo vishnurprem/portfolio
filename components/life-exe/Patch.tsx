@@ -1,78 +1,96 @@
 "use client";
 import { useId } from "react";
 
-/** Glossy arcade rank emblems: jewel ring, wings / crystals, top + bottom gem. */
-type Props = { big: string; small?: string; ribbon?: string; fill: string; edge: string; ink?: string; shape?: "scallop" | "blob" | "shield"; tilt?: number };
+/**
+ * Career badges: one family of enamel pins in the site's own language (ink outline, hard offset
+ * shadow, flat colour from the palette). Every badge has the same anatomy, so the set reads as a
+ * system: a silhouette, a coloured band with an arched label, a dark centre with the big pixel
+ * number, and a ribbon. Only the silhouette and the colour change from badge to badge.
+ */
+type Shape = "coin" | "shield" | "hex" | "rosette";
+type Tone = "yellow" | "cyan" | "pink" | "green";
+type Props = { big: string; small?: string; ribbon?: string; shape?: Shape; tone?: Tone; tilt?: number };
 
-const PALETTES = {
-  scallop: { hi: "#fff3a6", mid: "#f5b40f", lo: "#a8610a", wing2: "#8b3fd6", gem: "#c44dff" }, // gold
-  shield: { hi: "#dff4ff", mid: "#5fb4ff", lo: "#1d4fd8", wing2: "#9fd8ff", gem: "#bfe9ff" }, // crystal
-  blob: { hi: "#ffd6ea", mid: "#ff5fa8", lo: "#b5175e", wing2: "#ff9ccb", gem: "#ff2f86" }, // pink
+const TONES: Record<Tone, { c: string; deep: string }> = {
+  yellow: { c: "#ffd43b", deep: "#c98a00" },
+  cyan: { c: "#00e5ff", deep: "#0089a8" },
+  pink: { c: "#ff4fa3", deep: "#b8125e" },
+  green: { c: "#4ade80", deep: "#15803d" },
 };
 
-function Wing({ side, n, c1, c2 }: { side: 1 | -1; n: number; c1: string; c2: string }) {
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const a = -55 + i * (95 / (n - 1));
-    out.push(
-      <path key={i} d="M0 0C6 -6 20 -8 30 -4C22 2 10 4 0 0Z" fill={i % 2 ? c2 : c1} stroke="rgba(0,0,0,.25)" strokeWidth=".6"
-        transform={`translate(${50 + side * 22} 50) scale(${side} 1) rotate(${a})`} />,
-    );
+const INK = "#111";
+const CX = 60;
+const CY = 58;
+
+function rosette() {
+  const pts: string[] = [];
+  const n = 24;
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 ? 49 : 55;
+    pts.push(`${(CX + Math.cos(a) * r).toFixed(2)},${(CY + Math.sin(a) * r).toFixed(2)}`);
   }
-  return <g>{out}</g>;
+  return `M${pts.join("L")}Z`;
 }
 
-export function Patch({ big, small, ribbon, ink = "#fff", shape = "scallop", tilt = 0 }: Props) {
+const SHAPES: Record<Shape, string> = {
+  coin: `M${CX - 53} ${CY}a53 53 0 1 0 106 0a53 53 0 1 0 -106 0Z`,
+  shield: "M60 3L108 15V56C108 86 88 104 60 114C32 104 12 86 12 56V15Z",
+  hex: "M60 2L109 30V86L60 114L11 86V30Z",
+  rosette: rosette(),
+};
+
+export function Patch({ big, small, ribbon, shape = "coin", tone = "yellow", tilt = 0 }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const P = PALETTES[shape];
-  const crystal = shape === "shield";
+  const T = TONES[tone];
+  const body = SHAPES[shape];
+  const bigSize = Math.min(16, 44 / big.length);
+  const dotted = shape === "coin" || shape === "rosette";
+
   return (
-    <svg viewBox="-4 -4 108 108" style={{ rotate: `${tilt}deg`, overflow: "visible", filter: "drop-shadow(0 5px 0 rgba(0,0,0,.25)) drop-shadow(0 0 10px rgba(255,255,255,.25))" }} role="img" aria-label={[ribbon, big, small].filter(Boolean).join(" ")}>
+    <svg viewBox="0 0 124 126" style={{ rotate: `${tilt}deg`, overflow: "visible" }} role="img" aria-label={[ribbon, big, small].filter(Boolean).join(" ")}>
       <defs>
-        <linearGradient id={`m${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={P.hi} /><stop offset=".45" stopColor={P.mid} /><stop offset="1" stopColor={P.lo} /></linearGradient>
-        <radialGradient id={`d${id}`} cx=".4" cy=".3" r=".8"><stop offset="0" stopColor={P.mid} /><stop offset=".7" stopColor={P.lo} /><stop offset="1" stopColor="#1a0838" /></radialGradient>
-        <linearGradient id={`w${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={P.hi} /><stop offset="1" stopColor={P.mid} /></linearGradient>
+        <radialGradient id={`disc${id}`} cx=".38" cy=".32" r=".8">
+          <stop offset="0" stopColor="#2c2c2c" />
+          <stop offset="1" stopColor={INK} />
+        </radialGradient>
+        <path id={`arc${id}`} d={`M${CX - 38} ${CY}A38 38 0 0 1 ${CX + 38} ${CY}`} />
       </defs>
 
-      {crystal ? (
-        [-1, 1].map((s) => (
-          <g key={s} transform={`translate(50 0) scale(${s} 1) translate(-50 0)`}>
-            <path d="M24 30L6 22L14 46Z" fill={`url(#w${id})`} stroke={P.lo} strokeWidth=".8" />
-            <path d="M22 52L2 50L16 66Z" fill={P.wing2} stroke={P.lo} strokeWidth=".8" />
-            <path d="M28 70L12 80L32 80Z" fill={`url(#w${id})`} stroke={P.lo} strokeWidth=".8" />
-            <path d="M34 16L22 4L40 12Z" fill={P.wing2} stroke={P.lo} strokeWidth=".8" />
-          </g>
-        ))
-      ) : (
-        <>
-          <Wing side={-1} n={shape === "scallop" ? 6 : 5} c1={`url(#w${id})`} c2={P.wing2} />
-          <Wing side={1} n={shape === "scallop" ? 6 : 5} c1={`url(#w${id})`} c2={P.wing2} />
-        </>
+      {/* hard offset shadow, like every card and button on the site */}
+      <path d={body} fill={INK} transform="translate(4 5)" />
+      {/* enamel body */}
+      <path d={body} fill={T.c} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+      {/* minted dot ring on the round pins */}
+      {dotted && <circle cx={CX} cy={CY} r="48.5" fill="none" stroke={INK} strokeWidth="1.8" strokeDasharray="0 4.6" strokeLinecap="round" opacity=".55" />}
+
+      {/* arched label on the band */}
+      {small && (
+        <text fontFamily="var(--ff-pixel), monospace" fontSize="5.4" fill={INK} letterSpacing=".2">
+          <textPath href={`#arc${id}`} startOffset="50%" textAnchor="middle">{small}</textPath>
+        </text>
       )}
 
-      <circle cx="50" cy="48" r="31" fill={`url(#m${id})`} stroke="rgba(0,0,0,.3)" strokeWidth=".8" />
-      <circle cx="50" cy="48" r="25" fill={`url(#d${id})`} stroke={P.lo} strokeWidth="1.2" />
-      <path d="M30 40A22 22 0 0 1 66 30" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="2.2" strokeLinecap="round" />
+      {/* dark centre */}
+      <circle cx={CX} cy={CY} r="31" fill={INK} />
+      <circle cx={CX} cy={CY} r="28" fill={`url(#disc${id})`} stroke={T.c} strokeWidth="1.4" />
+      {/* enamel shine */}
+      <path d={`M${CX - 19} ${CY - 5}A20 20 0 0 1 ${CX - 4} ${CY - 20}`} fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".32" />
 
-      <path d="M50 10L57 17L50 24L43 17Z" fill={`url(#m${id})`} stroke={P.lo} strokeWidth=".8" />
-      <path d="M50 12L54 17L50 17Z" fill="rgba(255,255,255,.7)" />
+      {/* the big number, pixel type with a coloured offset like the Story Mode title */}
+      <text x={CX + 1.6} y={CY + bigSize * 0.36 + 1.6} textAnchor="middle" fontFamily="var(--ff-pixel), monospace" fontSize={bigSize} fill={T.deep}>{big}</text>
+      <text x={CX} y={CY + bigSize * 0.36} textAnchor="middle" fontFamily="var(--ff-pixel), monospace" fontSize={bigSize} fill={T.c}>{big}</text>
 
-      {ribbon ? (
-        <g>
-          <path d="M14 76H86L81 83L86 90H14L19 83Z" fill={`url(#m${id})`} stroke={P.lo} strokeWidth="1" />
-          <text x="50" y="86" textAnchor="middle" fontFamily="var(--ff-pixel), monospace" fontSize="5" fill="#1a0838">{ribbon}</text>
-        </g>
-      ) : shape === "blob" ? (
-        <path d="M50 88C40 80 42 72 47 73C49 73 50 75 50 76C50 75 51 73 53 73C58 72 60 80 50 88Z" fill={P.gem} stroke="#fff" strokeWidth="1.2" />
-      ) : (
-        <g>
-          <path d="M50 72L58 77V85L50 90L42 85V77Z" fill={`url(#m${id})`} stroke={P.lo} strokeWidth="1" />
-          <path d="M50 76L54 81L50 86L46 81Z" fill={P.gem} />
-        </g>
-      )}
-
-      <text x="50" y={small ? 51 : 54} textAnchor="middle" fontFamily="var(--ff-pixel), monospace" fontSize={big.length > 6 ? 7 : big.length > 4 ? 9 : 13} fill={ink} stroke="rgba(0,0,0,.55)" strokeWidth="1.2" paintOrder="stroke">{big}</text>
-      {small && <text x="50" y="62" textAnchor="middle" fontFamily="var(--ff-pixel), monospace" fontSize="3.8" fill={ink} opacity=".9">{small}</text>}
+      {/* ribbon: the same on every badge; stars when there's no word to put on it */}
+      <g>
+        <path d="M14 98H28V116L21 111L14 116Z" fill={T.deep} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" transform="translate(-2 0)" />
+        <path d="M92 98H106V116L99 111L92 116Z" fill={T.deep} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" transform="translate(2 0)" />
+        <rect x="22" y="94" width="76" height="16" fill={INK} transform="translate(3 3)" />
+        <rect x="22" y="94" width="76" height="16" fill="#fdfdfb" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
+        <text x={CX} y="104.6" textAnchor="middle" fontFamily="var(--ff-pixel), monospace" fontSize={ribbon ? 5.6 : 6} fill={INK} letterSpacing=".5">
+          {ribbon ?? "★ ★ ★"}
+        </text>
+      </g>
     </svg>
   );
 }
